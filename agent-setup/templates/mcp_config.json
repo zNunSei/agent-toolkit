@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "headroom": {
+      "command": "C:\\Users\\Cassio\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\headroom.EXE",
+      "args": [
+        "mcp",
+        "serve"
+      ]
+    },
+    "claude-mem": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\Cassio\\.claude\\plugins\\marketplaces\\thedotmack\\plugin\\scripts\\mcp-server.cjs"
+      ]
+    },
+    "omnibridge": {
+      "command": "C:\\Users\\Cassio\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\omnibridge.EXE",
+      "args": [
+        "serve"
+      ]
+    }
+  }
+}

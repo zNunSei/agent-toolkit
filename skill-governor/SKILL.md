@@ -1,0 +1,37 @@
+---
+name: skill-governor
+description: Review AI agent skills before installation using NVIDIA SkillSpector and source-aware semantic review. Use when asked whether a skill or downloaded skill folder is safe, trustworthy, installable, over-permissioned, or malicious, or when scanning skills with skillspector or skill-inspector.
+---
+
+# Skill Governor
+
+Audits third-party AI agent skills and plugins before installation to prevent malicious execution, data exfiltration, and excessive permissions.
+
+## Execution Standards
+
+- **Zero-Trust Default**: Treat external skills as untrusted until audited with a clear `APPROVE` verdict.
+- **Quota-Saving Review**: Use FreeLLMAPI (`audit_with_freellmapi.py`) for semantic review to preserve Gemini credits.
+- **Reference Routing**:
+  - Security threat model and attack vectors: [threat-model.md](references/threat-model.md)
+  - Verdict classification and audit checklist: [audit-rules.md](references/audit-rules.md)
+
+## Fast-Path CLI Tools
+
+```bash
+# Semantic audit via local FreeLLMAPI (zero external quota)
+python C:\Projetos\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py <skill_folder_or_skill.md>
+
+# Check environment readiness and installed analyzers
+python C:\Projetos\agent-toolkit\skill-governor\scripts\audit_readiness.py
+
+# Forge a new secure skill scaffold adhering to hub standards
+python C:\Projetos\agent-toolkit\skill-governor\scripts\forge_skill.py <nome-da-skill>
+```
+
+## Audit Protocol
+
+1. Run `audit_with_freellmapi.py` against target folder or manifest.
+2. Check findings against [audit-rules.md](references/audit-rules.md).
+3. If verdict is `BLOCKED`, reject immediately and detail the malicious vector.
+4. If verdict is `MANUAL_REVIEW_REQUIRED`, show the developer the exact lines flagged.
+5. If verdict is `APPROVE`, proceed with installation.

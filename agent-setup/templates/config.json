@@ -1,0 +1,116 @@
+{
+  "plugins": {
+    "android-cli-plugin": {
+      "enabled": false,
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/android-cli-plugin",
+        "marketplace": "antigravity-plugins-official",
+        "version": "1.0.16625370"
+      }
+    },
+    "gcalendar": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gcalendar",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.8"
+      }
+    },
+    "gdocs": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gdocs",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.9"
+      }
+    },
+    "gdrive": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gdrive",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.11"
+      }
+    },
+    "gemini-api": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gemini-api",
+        "marketplace": "antigravity-plugins-official",
+        "version": "2.9.0"
+      }
+    },
+    "gmail": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gmail",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.7"
+      }
+    },
+    "google-antigravity-sdk": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/google-antigravity-sdk",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.9"
+      }
+    },
+    "google_maps_platform": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/google_maps_platform",
+        "marketplace": "antigravity-plugins-official",
+        "version": "1.0.0"
+      }
+    },
+    "gsheets": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gsheets",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.8"
+      }
+    },
+    "gslides": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gslides",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.8"
+      }
+    },
+    "swarm": {
+      "enabled": true
+    }
+  },
+  "sidecars": {
+    "android-cli-plugin/compose-preview": {
+      "projectId": "12b63338-9004-41fc-b85e-06bd395ce1cf",
+      "schemaVersion": 1
+    },
+    "android-cli-plugin/device-hub": {
+      "projectId": "7c5a3723-36fb-4630-ab80-08e07a820313",
+      "schemaVersion": 1
+    },
+    "swarm/swarm_board": {
+      "projectId": "efd63bbc-6ecd-441e-9a21-a594f2fc3170",
+      "resolvedPermissions": {},
+      "schemaVersion": 1
+    }
+  },
+  "userSettings": {
+    "autoExecutionPolicy": "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER",
+    "contrast": "CONTRAST_LEVEL_STRONG",
+    "conversationWidth": "CONVERSATION_WIDTH_DEFAULT",
+    "customThemeSeedsDark": {
+      "background": "#141617",
+      "codeForegroundOverride": "#a9b665",
+      "foregroundOverride": "#E5A958",
+      "primary": "#F2C17D"
+    },
+    "enableSoundsForSpecialEvents": true,
+    "enableTerminalSandbox": false,
+    "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW",
+    "permissionGrantsV2Migrated": true,
+    "permissionPreset": "AGENT_PERMISSION_PRESET_TURBO",
+    "remoteControlEnabled": true,
+    "remoteControlHostname": "desktop-r8t5bou-radiant-dust",
+    "sandboxEnabledAtV2Migration": false,
+    "screenReaderMode": true,
+    "themeMode": "THEME_MODE_DARK",
+    "useAiCredits": false,
+    "voiceName": "Tari"
+  }
+}

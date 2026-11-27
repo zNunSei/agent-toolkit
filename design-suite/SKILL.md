@@ -1,0 +1,71 @@
+---
+name: design-suite
+description: >-
+  Unified Frontend Design & Motion Intelligence Hub. Combines Taste-Skill (art direction, editorial layouts,
+  and anti-AI-slop frontend), Transitions.dev (GPU-accelerated CSS transition tokens and 43+ motion patterns),
+  React Bits (animated backgrounds, text effects, and interactive components), Astryx (Meta's React 19+ StyleX
+  agent-ready component system), and UI/UX Pro Max (design systems, 194 product palettes, accessibility WCAG AA).
+allowed-tools:
+  - run_command
+  - read_file
+  - write_file
+  - edit_file
+---
+
+# UI/UX Pro Max — Design, Taste & Motion Suite (`design-suite`)
+
+The definitive frontend design and animation intelligence for web, mobile, and desktop applications.
+
+## 1. Core Design Pillars
+
+### A. Enterprise & Agent-Ready Components (`meta/astryx`)
+- **React 19+ & StyleX Architecture**: 150+ accessible components with pre-compiled atomic CSS in layers (`@layer astryx-base`).
+- **Zero Lock-in**: Works with pure CSS, Tailwind `className`, or typed `xstyle` (StyleX).
+- **Instant Theming**: CSS custom properties cascade (`var(--color-...)`) with zero re-renders on theme/dark-mode switches.
+- **Agent CLI**: Non-blocking `init` (creates `AGENTS.md` contracts) and `swizzle <Component>` to eject source directly into project.
+- Full guide: [`references/astryx-guide.md`](references/astryx-guide.md).
+
+### B. Art Direction & Anti-AI Slop (`taste-skill`)
+- **No Template Clichés**: Avoid the generic AI-generated look (repetitive purple-on-black cards, floating 3D balls, bloated hero copy).
+- **One System, Equal Edges**: Enforce strict vertical rhythm and symmetrical outer margins.
+- **Dealt Moments**: Dedicate one memorable, focused moment per screen rather than competing micro-animations.
+- **Editorial Typography & Hierarchy**: Bold contrast between display titles and legible body copy.
+- Full guide: [`references/art-direction-taste.md`](references/art-direction-taste.md).
+
+### C. Motion Tokens & GPU Transitions (`transitions.dev`)
+- **Compositor-Only Motion**: Animate strictly with `transform` and `opacity` to avoid layout recalculation (zero CLS).
+- **Standard Motion Tokens**:
+  ```css
+  :root {
+    --duration-instant: 100ms;
+    --duration-fast: 180ms;
+    --duration-normal: 260ms;
+    --duration-slow: 400ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  ```
+- **43+ Transition Patterns**: Modals, dropdowns, sliding tabs, skeleton loaders, error shakes, and reveals.
+- Full guide: [`references/transitions-tokens.md`](references/transitions-tokens.md).
+
+### D. Interactive Components & Animations (`react-bits`)
+- **Text Animations**: `BlurText`, `DecryptedText`, `CountUp`, `CircularText`, `EchoText`.
+- **Interactive UI Bits**: `BorderGlow`, `CardNav`, `CardSwap`, `BounceCards`, `AnimatedList`, `BubbleMenu`.
+- **Dynamic Backgrounds & FX**: `Aurora`, `Balatro`, `Beams`, `DarkVeil`, `ClickSpark`, `BlobCursor`.
+- Full catalog: [`references/react-bits-catalog.md`](references/react-bits-catalog.md).
+
+### E. Design Systems & Interaction Integrity (`ui-ux-pro-max`)
+- **Accessibility**: Minimum 4.5:1 text contrast (WCAG 2.2 AA), touch targets 44×44px, `prefers-reduced-motion`.
+- **Click-Path Audit**: 4-state lifecycle (`Idle` → `Loading` → `Success/Error` → `Settled`) and double-submit prevention.
+
+### F. Gemini 4 Frontend Discipline (`google-gemini/demolab`)
+- **Typography & Layout Limits**: At most 2 font families (`tabular-nums` instead of a 3rd mono font), at most 3 body size steps, zero `<13px` text above the fold, and direct live-content opening for dashboards/tools.
+- **Zero Decorative Clutter**: No eyebrow kickers, no decorative badges/chips, no nested card-in-card borders, and max 1 primary CTA per section.
+- Full checklist: [`references/gemini-frontend-guide.md`](references/gemini-frontend-guide.md).
+
+## 2. Fast Search Tool
+Query design patterns, transitions, react-bits components, astryx guides, or palettes directly from the shell:
+```powershell
+python C:\Projetos\agent-toolkit\design-suite\scripts\search.py "<query>" [--domain astryx|taste|transition|react-bits|color|typography]
+```

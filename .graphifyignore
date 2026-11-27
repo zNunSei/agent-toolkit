@@ -1,0 +1,10 @@
+node_modules/
+target/
+dist/
+.git/
+.venv/
+__pycache__/
+*.exe
+*.dll
+*.rgba
+*.ico
