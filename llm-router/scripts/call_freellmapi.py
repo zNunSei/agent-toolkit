@@ -330,6 +330,7 @@ def main() -> int:
     )
     parser.add_argument("--prompt", default=None, help="User prompt (required unless --stop or --status is passed)")
     parser.add_argument("--system", default=None, help="Optional system prompt")
+    parser.add_argument("--skill", action="append", default=[], help="Skill name (from agent-toolkit) or SKILL.md path to inject")
     parser.add_argument("--file", default=None, help="Optional file path to append as context")
     parser.add_argument(
         "--compress",
@@ -419,13 +420,22 @@ def main() -> int:
         else:
             target_base_url = f"http://127.0.0.1:{port}/v1"
 
-        # Prepare anti-slop system prompt
-        final_system = args.system
+        # Prepare anti-slop system prompt + optional skills
+        system_parts = []
         if not args.no_anti_slop:
-            if final_system:
-                final_system = f"{ANTI_SLOP_SYSTEM_PROMPT}\n\n{final_system}"
-            else:
-                final_system = ANTI_SLOP_SYSTEM_PROMPT
+            system_parts.append(ANTI_SLOP_SYSTEM_PROMPT)
+        if args.system:
+            system_parts.append(args.system)
+        toolkit_root = Path(__file__).resolve().parents[2]
+        for skill_name in args.skill:
+            skill_path = Path(skill_name)
+            if not skill_path.is_file():
+                skill_path = toolkit_root / skill_name / "SKILL.md"
+            if not skill_path.exists():
+                print(f"Erro: skill '{skill_name}' não encontrada em {skill_path}", file=sys.stderr)
+                return 2
+            system_parts.append(f"--- Skill: {skill_name} ---\n{skill_path.read_text(encoding='utf-8')}")
+        final_system = "\n\n".join(system_parts) if system_parts else None
 
         try:
             body, routed_via, server_compress = call_chat(
