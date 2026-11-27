@@ -32,3 +32,8 @@ python C:\Projetos\agent-toolkit\git-hygiene\scripts\pre_commit_gate.py
 rtk git status
 rtk git diff
 ```
+
+## Integração automática (Handoffs)
+- **Compressão e cota zero**: inspecionar diffs via `rtk` e gerar mensagens de commit via `llm-router` (`smart_commit.py`) seguindo `human-writer`.
+- **Validação pré-commit**: para mudanças não triviais de código, verificar escopo e minimalismo com `code-minimalist` (`verify_subagent_drift.py`).
+- **Pós-commit e memória**: após corrigir bugs complexos ou decisões arquiteturais, destilar o aprendizado com `memory-engine` (`distill_trajectory.py` / `ecosystem sync`).

@@ -82,6 +82,12 @@ Whenever evaluating or integrating any new engine, tool, or capability:
 - Reason: MCP servers permanently inject JSON schemas into the system prompt across every turn, wasting tens of thousands of tokens even while idle. CLI tools consume zero tokens of context until executed.
 - MCP is reserved strictly for persistent live bidirectional interfaces (OmniBridge CAD/BIM, Claude-Mem).
 
+### E. Skill Onboarding & Cross-Skill Handoff Gate
+Every skill added to `C:\Projetos\agent-toolkit` (external or newly forged) must pass:
+1. **Trust & Security Audit (`skill-governor`)**: Verify source reputation (`find-skills/references/evaluation-criteria.md`), minimal permissions, and run `audit_with_freellmapi.py`. Reject any `BLOCKED` verdict.
+2. **Hub & Handoff Integration**: Structure with `SKILL.md` + `references/` (`human-writer` + `code-minimalist`) and include an explicit `## Integração automática (Handoffs)` section routing to upstream/downstream skills (`llm-router`, `rtk`, `human-writer`, `office-suite`, `gdrive`, `git-hygiene`, etc.).
+3. **Sync**: Run `setup.ps1`, commit, and push `agent-toolkit`.
+
 ---
 
 ## 3. Unified Ecosystem Operations (`ecosystem` CLI)

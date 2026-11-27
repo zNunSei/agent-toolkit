@@ -30,3 +30,8 @@ python C:\Projetos\agent-toolkit\agent-setup\scripts\detect_stack.py [caminho_do
 3. Apply Ponytail minimalism: recommend the smallest set of automations that eliminates daily friction.
 4. If proposing third-party skills, audit them with `skill-governor` before configuration.
 5. Present the plan using the standardized report structure in [skills-reference.md](references/skills-reference.md).
+
+## Integração automática (Handoffs)
+- **Mapeamento estrutural**: acionar `code-graph` quando o repositório precisar de análise de dependências ou detecção de god nodes.
+- **Busca e auditoria de skills**: redirecionar descoberta para `find-skills` e validação obrigatória de segurança/confiabilidade para `skill-governor`.
+- **Redação e enxugamento**: formatar regras e planos com `human-writer` e `code-minimalist`, e versionar via `git-hygiene`.

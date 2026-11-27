@@ -66,3 +66,8 @@ Nunca execute despejos brutos de dados. Siga sempre o protocolo:
 1. `search` para varredura de índice (~50 tokens por item).
 2. `timeline` para contexto cronológico em torno de um ID.
 3. `get_observations` apenas para os registros estritamente selecionados.
+
+## 4. Integração automática (Handoffs)
+- **Redação de memórias**: seguir `human-writer` ao gravar ADRs e trajetórias em `bank-memory`.
+- **Backup e sincronização**: após destilar aprendizados, versionar `bank-memory` via `git-hygiene` (`ecosystem sync`) e enviar snapshot SQLite para `gdrive` (`ecosystem backup-mem`).
+- **Acionamento por outras skills**: recebe destilações de `rust-engineer`, `deep-research` e `git-hygiene` após bugs ou decisões estruturais.

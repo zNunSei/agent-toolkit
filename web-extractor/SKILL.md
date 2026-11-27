@@ -35,3 +35,8 @@ agent-reach doctor --text
 ## Supported Platforms
 
 `github`, `youtube`, `web`, `v2ex`, `bilibili`, `reddit`, `linkedin`, `xiaohongshu`, `xueqiu`, `boss`, `xiaoyuzhou`, `twitter`, `facebook`, `instagram`.
+
+## Integração automática (Handoffs)
+- **Investigação multi-fonte**: se a extração fizer parte de pesquisa ampla ou comparativa, escalar para `deep-research`.
+- **Síntese e economia de cota**: resumir transcrições ou threads longas via `llm-router` (`--compress stacked`) e formatar com `human-writer`.
+- **Arquivamento**: exportar relatórios ou transcrições consolidadas via `office-suite` -> `gdrive`.

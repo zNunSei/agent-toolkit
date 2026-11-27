@@ -35,3 +35,8 @@ python C:\Projetos\agent-toolkit\skill-governor\scripts\forge_skill.py <nome-da-
 3. If verdict is `BLOCKED`, reject immediately and detail the malicious vector.
 4. If verdict is `MANUAL_REVIEW_REQUIRED`, show the developer the exact lines flagged.
 5. If verdict is `APPROVE`, proceed with installation.
+
+## Integração automática (Handoffs)
+- **Motor de auditoria**: usa `llm-router` (`audit_with_freellmapi.py`) para análise semântica com cota zero.
+- **Entrada obrigatória**: recebe toda skill candidata de `find-skills`, `cli-generator` (`forge_cli_skill.py`) ou `agent-setup`.
+- **Pós-aprovação obrigatória**: garantir padrão Hub (`human-writer` + `code-minimalist`), presença da seção `## Integração automática (Handoffs)`, registro via `setup.ps1` e versionamento via `git-hygiene`.

@@ -48,3 +48,8 @@ node C:\Projetos\agent-toolkit\video-director\core\render\readcheck.mjs <pasta_d
 
 ## 3. Diretriz de produção
 Todo vídeo opera sobre o contrato determinístico de página: `window.render(t)` deve desenhar o estado exato no segundo `t`, permitindo renderização sem perda de quadros. O áudio é masterizado a -14 LUFS.
+
+## 4. Integração automática (Handoffs)
+- **Roteiro e textos em tela**: validar narração, legendas e títulos com `human-writer`.
+- **Direção de arte**: consultar `design-suite` para paletas, tipografia e ritmo visual.
+- **Entrega final**: enviar vídeos `.mp4` pesados para o Google Drive via `gdrive` (`antigravity-workspace/04_UPLOADS_E_EXPORTS`) em vez de manter binários no repositório.

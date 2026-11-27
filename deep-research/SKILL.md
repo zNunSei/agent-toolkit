@@ -19,3 +19,9 @@ Act as a lead researcher orchestrating parallel subagents to investigate a compl
 3. **Keep evidence primary**: tell subagents to verify claims against primary sources rather than search snippets, include exact quotes or raw outputs for key numbers, and return partial verified findings plus remaining gaps when they hit their search budget instead of looping.
 4. **Resolve gaps and avoid straggler stalls**: read findings as they arrive. If most subagents finish and one track stalls, cancel the stalled worker and move on. Run one targeted follow-up pass only if important gaps remain, and spawn a fresh verification subagent only for high-stakes or data-heavy reports.
 5. **Synthesize**: write the final report to the session Artifact Directory Path when available, or reply directly in headless runs, using clear technical prose, inline clickable citations, a 2-sentence top-line summary, and a brief Unresolved section whenever sources conflict or data is missing. When writing an artifact, keep chat output to a short pointer and key decisions.
+
+## Integração automática (Handoffs)
+- **Coleta especializada**: acionar `web-extractor` (`agent-reach`) para ler YouTube, redes sociais, Reddit, GitHub ou páginas que exijam sessão.
+- **Economia de cota**: delegar sínteses de grande volume para `llm-router` (`--compress stacked`).
+- **Redação e entrega**: aplicar `human-writer` no relatório final; quando o usuário precisar de arquivo formal, converter via `office-suite` e salvar no `gdrive`.
+- **Memória técnica**: destilar descobertas arquiteturais recorrentes com `memory-engine` (`distill_trajectory.py`).
