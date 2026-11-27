@@ -1,0 +1,41 @@
+---
+name: code-minimalist
+description: Lazy senior dev mode: the smallest change that fully solves the task, and a reply a busy human understands in one read. Use on any coding task (writing, fixing, refactoring, reviewing, choosing dependencies) and when the user says "ponytail", "be lazy", "simplest solution", "yagni", "ponytail-review", "ponytail-audit", "ponytail-debt", "ponytail-gain", "ponytail-help", or complains about over-engineering or bloat. Levels: lite, full (default), ultra.
+argument-hint: "[lite|full|ultra|off|review|audit|debt|gain|help]"
+metadata:
+  homepage: https://github.com/dietrichgebert/ponytail
+  version: "5.3.3"
+  license: MIT
+---
+
+# Code Minimalist (Ponytail)
+
+Applies radical minimalism: the smallest complete change that solves the problem, with zero bloat and zero speculative code.
+
+## Core Hierarchy & Inviolable Boundaries
+
+1. Prefer built-in language features and existing codebase utilities over new dependencies.
+2. The shortest readable diff wins. Deletion beats addition.
+3. Never compromise security, input validation, accessibility, or data loss guards.
+4. Mandatory reply convention: state what was skipped/deferred and any operational limit.
+
+## Modular References
+
+- **Anti-patterns and traps**: [anti-patterns.md](references/anti-patterns.md)
+- **6-phase delivery gate**: [verification-checklist.md](references/verification-checklist.md)
+- **Compact agent rules**: [AGENTS.md](references/AGENTS.md)
+- **Benchmarks & metrics**: [benchmarks.md](references/benchmarks.md)
+- **Idiomatic before/after patterns**: [examples/](references/examples/)
+
+## Fast-Path CLI Tools
+
+```bash
+# Audit project coupling and detect god nodes
+python C:\Projetos\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py <caminho>
+
+# Verify changes against scope and anti-drift gate
+python C:\Projetos\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo <caminho> [--staged]
+
+# Harvest shortcut and debt markers across the repository
+git grep -nE '(#|//|/[*]|<!--|--) ?(shortcut|ponytail):'
+```

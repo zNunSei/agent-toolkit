@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""
+ecosystem.py - Unified CLI Operations Hub for the Antigravity Agent Ecosystem.
+Provides single-command access to all key tools and workflows.
+
+Commands:
+    ecosystem audit [--verbose]     -> Run MetaHarness readiness scorecard (0-100)
+    ecosystem distill               -> Distill problem/solution into bank-memory (ReasoningBank)
+    ecosystem lint <target>         -> Check text/markdown for AI slop (human-writer)
+    ecosystem drift [--repo <p>]    -> Verify subagent changes against scope & bloat
+    ecosystem review [--staged]     -> Adversarial review gate (Octopus/Karpathy/Superpowers)
+    ecosystem commit                -> Generate clean conventional commit via FreeLLMAPI
+    ecosystem sync                  -> Backup bank-memory knowledge graph to GitHub
+    ecosystem stats                 -> Show sccache Rust build accelerator stats
+    ecosystem server [start|stop]   -> Manage local FreeLLMAPI server lifecycle
+"""
+
+import sys
+import argparse
+import subprocess
+from pathlib import Path
+
+SKILLS_DIR = Path(r"C:\Projetos\agent-toolkit")
+
+SCRIPT_AUDIT = SKILLS_DIR / "skill-governor" / "scripts" / "audit_readiness.py"
+SCRIPT_DISTILL = SKILLS_DIR / "memory-engine" / "scripts" / "distill_trajectory.py"
+SCRIPT_LINT = SKILLS_DIR / "human-writer" / "scripts" / "check_ai_slop.py"
+SCRIPT_DRIFT = SKILLS_DIR / "code-minimalist" / "scripts" / "verify_subagent_drift.py"
+SCRIPT_REVIEW = SKILLS_DIR / "code-minimalist" / "scripts" / "adversarial_review.py"
+SCRIPT_COMMIT = SKILLS_DIR / "git-hygiene" / "scripts" / "smart_commit.py"
+SCRIPT_SYNC = Path(r"C:\Projetos\bank-memory\sync_memory.py")
+SCRIPT_MEM_DRIVE = SKILLS_DIR / "memory-engine" / "scripts" / "sync_claude_mem_drive.py"
+SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"
+SCRIPT_AGENT = SKILLS_DIR / "llm-router" / "scripts" / "sdk_agent.py"
+
+def run_py(script_path: Path, args: list[str]) -> int:
+    if not script_path.exists():
+        print(f"Erro: Script não encontrado em {script_path}", file=sys.stderr)
+        return 1
+    cmd = [sys.executable, str(script_path)] + args
+    proc = subprocess.run(cmd, check=False)
+    return proc.returncode
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="ecosystem",
+        description="Unified Operations Hub for Antigravity & Skills Monorepo."
+    )
+    subparsers = parser.add_subparsers(dest="subcommand", help="Disponíveis:")
+
+    # 1. audit
+    p_audit = subparsers.add_parser("audit", help="Auditar prontidão do ecossistema de agentes (0-100)")
+    p_audit.add_argument("--verbose", "-v", action="store_true", help="Exibir detalhes de cada verificação")
+    p_audit.add_argument("--json", action="store_true", help="Saída em formato JSON")
+
+    # 2. distill
+    p_distill = subparsers.add_parser("distill", help="Destilar heurística de raciocínio no bank-memory")
+    p_distill.add_argument("--task", "-t", required=True, help="Descrição do problema")
+    p_distill.add_argument("--solution", "-s", required=True, help="Solução que funcionou")
+    p_distill.add_argument("--title", default="trajetoria", help="Slug ou título do registro")
+    p_distill.add_argument("--model", default="fast", help="Modelo router (fast/smart)")
+
+    # 3. lint
+    p_lint = subparsers.add_parser("lint", help="Verificar texto/markdown com o linter anti-slop")
+    p_lint.add_argument("target", help="Arquivo .md, .txt ou .docx")
+
+    # 4. drift
+    p_drift = subparsers.add_parser("drift", help="Verificar barreira anti-drift em subagentes/branches")
+    p_drift.add_argument("--repo", default=".", help="Caminho do repositório")
+    p_drift.add_argument("--staged", action="store_true", help="Inspecionar apenas arquivos staged")
+
+    # review / consensus
+    p_review = subparsers.add_parser("review", aliases=["consensus"], help="Revisão adversarial multi-modelo (Octopus / Karpathy / Superpowers)")
+    p_review.add_argument("--repo", default=".", help="Caminho do repositório")
+    p_review.add_argument("--staged", action="store_true", help="Inspecionar apenas arquivos staged")
+    p_review.add_argument("--target", help="Arquivo específico para revisão")
+    p_review.add_argument("--model", default="smart", help="Modelo router FreeLLMAPI (fast/smart)")
+
+    # 5. commit
+    subparsers.add_parser("commit", help="Gerar Conventional Commit com IA cota zero")
+
+    # 6. sync
+    p_sync = subparsers.add_parser("sync", help="Sincronizar bank-memory com o GitHub")
+    p_sync.add_argument("--pull-only", action="store_true", help="Apenas puxar atualizações")
+
+    # 7. stats
+    subparsers.add_parser("stats", help="Exibir estatísticas do cache de compilação sccache")
+
+    # 8. server
+    p_server = subparsers.add_parser("server", help="Gerenciar status do servidor local FreeLLMAPI")
+    p_server.add_argument("action", choices=["status", "start", "stop"], default="status", nargs="?")
+
+    # 9. setup
+    subparsers.add_parser("setup", help="Inicializar junções de skills e GEMINI.md no ambiente local")
+
+    # 10. agent (Google Antigravity SDK + FreeLLMAPI)
+    subparsers.add_parser("agent", help="Executar agente autônomo Antigravity SDK via FreeLLMAPI")
+
+    # 11. backup-mem / restore-mem (claude-mem.db <-> Google Drive)
+    subparsers.add_parser("backup-mem", help="Fazer backup seguro do claude-mem.db para o Google Drive")
+    subparsers.add_parser("restore-mem", help="Restaurar claude-mem.db do Google Drive")
+
+    args, remaining = parser.parse_known_args()
+
+    if not args.subcommand:
+        parser.print_help()
+        return 0
+
+    if args.subcommand == "audit":
+        audit_args = ["--auto-start"]
+        if args.verbose:
+            audit_args.append("--verbose")
+        if args.json:
+            audit_args.append("--json")
+        return run_py(SCRIPT_AUDIT, audit_args)
+
+    elif args.subcommand == "distill":
+        return run_py(SCRIPT_DISTILL, ["--task", args.task, "--solution", args.solution, "--title", args.title, "--model", args.model])
+
+    elif args.subcommand == "lint":
+        return run_py(SCRIPT_LINT, [args.target])
+
+    elif args.subcommand == "drift":
+        drift_args = ["--repo", args.repo]
+        if args.staged:
+            drift_args.append("--staged")
+        return run_py(SCRIPT_DRIFT, drift_args)
+
+    elif args.subcommand in ("review", "consensus"):
+        rev_args = ["--repo", args.repo, "--model", args.model]
+        if args.staged:
+            rev_args.append("--staged")
+        if args.target:
+            rev_args.extend(["--target", args.target])
+        return run_py(SCRIPT_REVIEW, rev_args)
+
+    elif args.subcommand == "commit":
+        return run_py(SCRIPT_COMMIT, remaining)
+
+    elif args.subcommand == "sync":
+        sync_args = []
+        if args.pull_only:
+            sync_args.append("--pull-only")
+        return run_py(SCRIPT_SYNC, sync_args)
+
+    elif args.subcommand == "stats":
+        return subprocess.run(["sccache", "--show-stats"], check=False).returncode
+
+    elif args.subcommand == "server":
+        if args.action == "status":
+            return run_py(SCRIPT_SERVER, ["--status"])
+        elif args.action == "stop":
+            return run_py(SCRIPT_SERVER, ["--stop"])
+        else:
+            return run_py(SCRIPT_SERVER, ["--start"])
+
+    elif args.subcommand == "setup":
+        ps1_script = SKILLS_DIR / "setup.ps1"
+        if ps1_script.exists():
+            return subprocess.run(["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ps1_script)], check=False).returncode
+        print("Erro: setup.ps1 não encontrado", file=sys.stderr)
+        return 1
+
+    elif args.subcommand == "agent":
+        return run_py(SCRIPT_AGENT, remaining)
+
+    elif args.subcommand == "backup-mem":
+        return run_py(SCRIPT_MEM_DRIVE, ["--backup"])
+
+    elif args.subcommand == "restore-mem":
+        return run_py(SCRIPT_MEM_DRIVE, ["--restore"])
+
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,66 @@
+# Git Ignore: Skills Monorepo
+
+# Environment & Credentials
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+.session_email
+
+# Python Caches & Virtual Environs
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.pytest_cache/
+.coverage
+
+# Node & Package Managers
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# System & OS
+Thumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Temporary & Build Caches
+*.pid
+.freellmapi.pid
+.tmp*
+*.tmp
+*.pdf
+graphify-out/
+ErrorReports/
+target/
+dist/
+build/
+
+# Backward compatibility aliases (local NTFS junctions)
+/ui-ux-pro-max
+/artcraft-suite
+/FreeLLMAPI
+/claude-mem
+/git-flow-keeper
+/SkillSpector
+/agent-reach
+/cli-anything
+/headroom
+/rust-pilot
+/ponytail
+/lemo-opuscar
+/antigravity-setup
+/graphify
+/task-observer

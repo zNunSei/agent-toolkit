@@ -1,0 +1,16 @@
+{
+  "skills-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python C:/Projetos/agent-toolkit/.agents/scripts/skills_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
