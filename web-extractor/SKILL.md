@@ -38,5 +38,6 @@ agent-reach doctor --text
 
 ## Integração automática (Handoffs)
 - **Investigação multi-fonte**: se a extração fizer parte de pesquisa ampla ou comparativa, escalar para `deep-research`.
+- **Vídeos curtos e tendências**: ao caçar pautas, transcrições ou referências de Reels/TikTok/Shorts, redirecionar para `short-video-studio`.
 - **Síntese e economia de cota**: resumir transcrições ou threads longas via `llm-router` (`--compress stacked`) e formatar com `human-writer`.
 - **Arquivamento**: exportar relatórios ou transcrições consolidadas via `office-suite` -> `gdrive`.

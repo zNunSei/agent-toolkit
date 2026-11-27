@@ -22,6 +22,7 @@ Act as a lead researcher orchestrating parallel subagents to investigate a compl
 
 ## Integração automática (Handoffs)
 - **Coleta especializada**: acionar `web-extractor` (`agent-reach`) para ler YouTube, redes sociais, Reddit, GitHub ou páginas que exijam sessão.
+- **Tendências para vídeos curtos**: ao pesquisar nichos ou formatos virais para Reels/TikTok/Shorts, encaminhar para `short-video-studio`.
 - **Economia de cota**: delegar sínteses de grande volume para `llm-router` (`--compress stacked`).
 - **Redação e entrega**: aplicar `human-writer` no relatório final; quando o usuário precisar de arquivo formal, converter via `office-suite` e salvar no `gdrive`.
 - **Memória técnica**: destilar descobertas arquiteturais recorrentes com `memory-engine` (`distill_trajectory.py`).

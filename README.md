@@ -24,6 +24,8 @@ agent-toolkit/
 ├── cli-generator/     # CLI-Anything: transformação de software desktop em CLIs com modo --json e REPL
 ├── skill-governor/    # NVIDIA SkillSpector: auditoria de segurança de skills e scaffold via forge
 ├── video-director/    # Lemo-Opuscar: direção e renderização de filmes e animações em código (99 estilos)
+├── short-video-studio/# Vídeos verticais 9:16 (Reels/TikTok/Shorts): radar, receitas, FFmpeg e Remotion
+├── social-distribution/# Adaptação de ganchos/legendas, validação 9:16 e publicação com aprovação
 ├── web-extractor/     # Agent Reach: leitura e extração estruturada de 10+ plataformas sem scraping
 ├── rust-engineer/     # Arquitetura Rust, migrações SQLx, automação E2E desktop Windows e sccache
 ├── git-hygiene/       # Conventional commits via IA local e barreira pre-commit contra vazamentos
