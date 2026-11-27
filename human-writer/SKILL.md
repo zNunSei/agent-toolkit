@@ -34,4 +34,5 @@ python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py --text "O
 ## Integração automática (Handoffs)
 - **Geração com cota zero**: para rascunhos longos ou revisão em lote, acionar `llm-router` (já aplica filtro anti-slop por padrão).
 - **Documentos e entregáveis**: após validar o texto, redirecionar para `office-suite` (DOCX/PDF/PPTX) ou `gdocs`/`gslides` e arquivar via `gdrive`.
+- **Redes sociais e vídeos curtos**: validar ganchos e legendas de `short-video-studio` e `social-distribution`.
 - **Engenharia e código**: atua automaticamente sobre saídas de `civil-suite`, `deep-research`, `code-minimalist` e `git-hygiene`.

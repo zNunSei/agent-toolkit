@@ -52,4 +52,5 @@ Todo vídeo opera sobre o contrato determinístico de página: `window.render(t)
 ## 4. Integração automática (Handoffs)
 - **Roteiro e textos em tela**: validar narração, legendas e títulos com `human-writer`.
 - **Direção de arte**: consultar `design-suite` para paletas, tipografia e ritmo visual.
+- **Vídeos curtos 9:16 e redes**: quando o alvo for Reels, TikTok ou Shorts, seguir especificações `9:16` de `short-video-studio` e publicar via `social-distribution`.
 - **Entrega final**: enviar vídeos `.mp4` pesados para o Google Drive via `gdrive` (`antigravity-workspace/04_UPLOADS_E_EXPORTS`) em vez de manter binários no repositório.
