@@ -69,3 +69,9 @@ Query design patterns, transitions, react-bits components, astryx guides, or pal
 ```powershell
 python C:\Projetos\agent-toolkit\design-suite\scripts\search.py "<query>" [--domain astryx|taste|transition|react-bits|color|typography]
 ```
+
+## 3. Integração automática (Handoffs)
+- **Implementação limpa**: aplicar `code-minimalist` para gerar apenas o menor diff funcional sem dependências supérfluas.
+- **Desktop Rust (`egui`)**: em apps Windows nativos, combinar com `rust-engineer` (`references/egui-windows-desktop.md`).
+- **Animações e mídia**: para vídeos explicativos ou vinhetas programáticas, redirecionar para `video-director`.
+- **Fechamento**: validar build/testes e versionar via `git-hygiene`.

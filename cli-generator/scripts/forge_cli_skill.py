@@ -12,8 +12,8 @@ import subprocess
 from pathlib import Path
 
 SKILLS_ROOT = Path(r"C:\Projetos\agent-toolkit")
-FORGE_SCRIPT = SKILLS_ROOT / "skill-forge" / "scripts" / "forge_skill.py"
-AUDIT_SCRIPT = SKILLS_ROOT / "SkillSpector" / "scripts" / "audit_with_freellmapi.py"
+FORGE_SCRIPT = SKILLS_ROOT / "skill-governor" / "scripts" / "forge_skill.py"
+AUDIT_SCRIPT = SKILLS_ROOT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
 
 CLI_SKILL_TEMPLATE = """---
 name: {name}
@@ -43,6 +43,11 @@ Automate {app_title} operations directly from the shell or agent tool execution 
 ## 3. Subprocess Safety
 - Subprocesses are sandboxed to the project directory.
 - All exit codes and errors are handled and reported cleanly.
+
+## 4. Integração automática (Handoffs)
+- **Execução**: comprimir saídas longas com `rtk` e seguir `code-minimalist`.
+- **Auditoria obrigatória**: validar esta skill com `skill-governor` antes do uso em produção.
+- **Versionamento**: finalizar alterações via `git-hygiene`.
 """
 
 def main():

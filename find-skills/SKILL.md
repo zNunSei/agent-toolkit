@@ -26,3 +26,8 @@ python C:\Projetos\agent-toolkit\find-skills\scripts\find_skills_cli.py find <te
 # Instalação assistida com auditoria semântica integrada
 python C:\Projetos\agent-toolkit\find-skills\scripts\find_skills_cli.py install <owner/repo@skill>
 ```
+
+## Integração automática (Handoffs)
+- **Auditoria obrigatória de confiabilidade**: toda skill candidata deve ser validada contra `references/evaluation-criteria.md` (reputação, origem, downloads) e auditada por `skill-governor` (`audit_with_freellmapi.py`). Rejeitar imediatamente qualquer veredito `BLOCKED`.
+- **Padronização pós-aprovação**: adaptar ao padrão Hub (`human-writer` + `code-minimalist`) e adicionar a seção `## Integração automática (Handoffs)` conectando-a às demais skills.
+- **Registro**: salvar apenas em `C:\Projetos\agent-toolkit`, rodar `setup.ps1` e versionar via `git-hygiene`.

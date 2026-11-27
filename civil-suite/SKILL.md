@@ -101,3 +101,9 @@ Carregue os arquivos de referência apenas quando a tarefa correspondente for ac
 
 ## 3. Padrão redacional
 Todas as minutas, memoriais e especificações seguem o padrão `human-writer`: dados métricos objetivos, verbo copulativo direto, eliminação de clichês e títulos em sentence case.
+
+## 4. Integração automática (Handoffs)
+- **Análise extensa**: delegar leitura de editais, contratos e normas longas para `llm-router` (`--compress stacked`).
+- **Redação e revisão**: passar memoriais, RDOs e laudos por `human-writer` (`check_ai_slop.py`).
+- **Documentos e entregáveis**: gerar `.docx`, `.xlsx`, `.pptx` ou `.pdf` finais com `office-suite` e enviar automaticamente para o Google Drive (`gdrive`, pasta `civil-core`).
+- **Código e scripts**: alterações em calculadoras ou pipelines passam por `code-minimalist` e `git-hygiene`.

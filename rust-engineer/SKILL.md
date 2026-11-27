@@ -36,3 +36,9 @@ python C:\Projetos\agent-toolkit\rust-engineer\scripts\rust_check.py clippy
 # Unit and integration test runner
 python C:\Projetos\agent-toolkit\rust-engineer\scripts\rust_check.py test
 ```
+
+## Integração automática (Handoffs)
+- **Compressão de build/testes**: executar todos os comandos `cargo` via `rtk`.
+- **Minimalismo e arquitetura**: revisar diffs com `code-minimalist` e usar `code-graph` quando precisar inspecionar dependências entre crates/módulos.
+- **Interface desktop (`egui`)**: alinhar contraste (>= 4.5:1) e hierarquia visual com `design-suite`.
+- **Fechamento e memória**: commitar via `git-hygiene` e destilar correções de bugs complexos com `memory-engine` (`distill_trajectory.py`).

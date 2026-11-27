@@ -37,3 +37,8 @@ headroom savings
 # Inlines and compresses payload before querying FreeLLMAPI
 python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --file data.json --prompt "Analyze"
 ```
+
+## Integração automática (Handoffs)
+- **Camada de terminal**: atuar em conjunto com `rtk` (RTK comprime stdout/stderr; Headroom comprime JSON, código e histórico).
+- **Inferência com cota zero**: enviar payloads comprimidos diretamente para `llm-router` (`--compress stacked`).
+- **Consumo por skills**: suporta `office-suite` (`extract_doc.py`) e `code-graph` (`graphify_headroom.py`).

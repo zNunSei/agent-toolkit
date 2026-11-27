@@ -4,13 +4,18 @@
    - Use o mínimo possível da cota dos modelos do Antigravity. Reserve o modelo principal apenas para orquestração de ferramentas (`edit_file`, `write_file`, `run_command`) e respostas curtas.
    - Delegue análises extensas, leitura em lote, resumos, revisões de código, geração de textos longos e raciocínio denso para `python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."` ou para agentes autônomos com acesso a arquivos via `python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py agent --prompt "..."`.
    - Os scripts já ligam o servidor `FreeLLMAPI` (porta `3001`) automaticamente em segundo plano via `ensure_freellmapi.py` sempre que necessário; não peça para o usuário iniciar manualmente.
-2. Checagem obrigatória de skills: antes de iniciar qualquer tarefa, verifique a lista `<skills>` disponível e leia a `SKILL.md` correspondente (ex: `civil-suite`, `office-suite`, `design-suite`, `deep-research`, `human-writer`, `code-minimalist`, `llm-router`, `gdrive`).
-3. Transparência de execução: ao final de toda resposta com ações, código ou análise, inclua o bloco **Transparência de execução** informando:
+2. Checagem e encadeamento obrigatório de skills: antes de iniciar qualquer tarefa, verifique a lista `<skills>` disponível, leia a `SKILL.md` correspondente e siga sua seção `Integração automática (Handoffs)` para redirecionar automaticamente para a próxima skill do fluxo (ex.: `deep-research` -> `human-writer` -> `office-suite` -> `gdrive`; `rust-engineer` -> `code-minimalist` -> `git-hygiene`).
+3. Governança obrigatória para novas skills: antes de adicionar ou instalar qualquer nova skill (externa via `find-skills`/GitHub ou criada localmente via `skill-governor`/`cli-generator`), execute este fluxo obrigatório:
+   - Avalie origem, reputação e downloads (`find-skills/references/evaluation-criteria.md`), permissões e código com `python C:\Projetos\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py <pasta>`, rejeitando qualquer veredito `BLOCKED`.
+   - Estruture a skill no padrão Hub & Modular References, seguindo `human-writer` e `code-minimalist`.
+   - Adicione a seção `## Integração automática (Handoffs)` conectando a nova skill às skills produtoras, consumidoras e de verificação do ecossistema, atualizando as skills parceiras quando necessário.
+   - Salve apenas em `C:\Projetos\agent-toolkit`, rode `setup.ps1`, faça `commit` e `push`.
+4. Transparência de execução: ao final de toda resposta com ações, código ou análise, inclua o bloco **Transparência de execução** informando:
    - Skills utilizadas: nomes das skills ativadas (ou `nenhuma`).
    - Modelos de IA: modelo ativo no Antigravity (nome legível), subagentes acionados e modelos chamados via `FreeLLMAPI`/`llm-router` (ou `nenhum`).
    - Economia estimada de cota: estimativa simples baseada apenas no que já rodou (`FreeLLMAPI`/`sdk_agent.py`, `rtk`, compressão `stacked`), sem executar chamadas extras para medir.
-4. Higiene contínua (zero arquivos residuais): nunca deixe scripts temporários, zips, logs, `*.tmp`, `*.bak` ou pastas soltas em `C:\Projetos\` ou nos repositórios. Use o diretório `scratch` da conversa para rascunhos, limpe `C:\Projetos\lab\` e envie PDFs pesados e entregáveis para o Google Drive. Sempre informe quanto espaço/quantidade de arquivos foi limpo.
-5. Verificação e escrita:
+5. Higiene contínua (zero arquivos residuais): nunca deixe scripts temporários, zips, logs, `*.tmp`, `*.bak` ou pastas soltas em `C:\Projetos\` ou nos repositórios. Use o diretório `scratch` da conversa para rascunhos, limpe `C:\Projetos\lab\` e envie PDFs pesados e entregáveis para o Google Drive. Sempre informe quanto espaço/quantidade de arquivos foi limpo.
+6. Verificação e escrita:
    - Nunca declare código ou correção como pronto sem executar o comando de verificação/teste e ler a saída fresca no mesmo turno.
    - Siga `human-writer` (BLUF, direto, sem clichês de IA, títulos em português em sentence case) e `code-minimalist` (menor diff funcional).
 

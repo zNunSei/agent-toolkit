@@ -42,6 +42,14 @@ Para manter o consumo de tokens enxuto, carregue os arquivos de referência apen
 ## 2. Padrões de execução
 - **Ponytail minimalism**: a menor alteração funcional completa, sem código especulativo ou dependências supérfluas.
 - **Padrão human-writer**: redação objetiva, verbo copulativo direto, eliminação de clichês e títulos em sentence case.
+
+## 3. Integração automática (Handoffs)
+- **Entrada (quem aciona esta skill)**: `<skills_ou_gatilhos_de_entrada>`
+- **Saída (próxima skill automática)**:
+  - Redação e revisão de texto: `human-writer`
+  - Economia de cota em análises longas: `llm-router`
+  - Entrega em documentos ou Drive: `office-suite` -> `gdrive`
+  - Versionamento após alterações: `git-hygiene`
 """
 
 def main():
@@ -78,7 +86,7 @@ def main():
     print(f"Skill '{args.name}' scaffolded at: {skill_dir} seguindo o padrao Hub & Modular References.")
 
     # Run audit
-    audit_script = Path(r"C:\Projetos\agent-toolkit\SkillSpector\scripts\audit_with_freellmapi.py")
+    audit_script = Path(r"C:\Projetos\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py")
     if audit_script.exists():
         print("Running security audit via SkillSpector + FreeLLMAPI...")
         subprocess.run([sys.executable, str(audit_script), str(skill_dir)], check=False)

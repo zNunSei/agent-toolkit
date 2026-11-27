@@ -39,3 +39,9 @@ python C:\Projetos\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.p
 # Harvest shortcut and debt markers across the repository
 git grep -nE '(#|//|/[*]|<!--|--) ?(shortcut|ponytail):'
 ```
+
+## Integração automática (Handoffs)
+- **Análise estrutural prévia**: consultar `code-graph` quando precisar medir acoplamento ou localizar god nodes antes de refatorar.
+- **Verificação por linguagem**: em projetos Rust, executar `rust-engineer` (`rtk cargo check`, `clippy`, `test`).
+- **Redação e resposta**: aplicar `human-writer` em comentários, documentações e relatórios técnicos.
+- **Fechamento**: validar anti-drift e concluir o commit via `git-hygiene`.

@@ -25,3 +25,8 @@ python C:\Projetos\agent-toolkit\office-suite\scripts\extract_doc.py <arquivo>
 ## Writing Quality Standards
 
 All generated text, reports, and slides strictly follow `human-writer` anti-slop rules: zero conversational filler, direct verbs, and clean sentence case in Portuguese.
+
+## Integração automática (Handoffs)
+- **Extração e compressão**: usar `token-compressor` + `rtk` (`extract_doc.py`) ao ingerir PDFs ou planilhas extensas, e `llm-router` para resumir o conteúdo.
+- **Redação obrigatória**: validar todo texto gerado com `human-writer` antes da exportação final.
+- **Entrega e arquivamento**: enviar os artefatos finais (`.pdf`, `.docx`, `.xlsx`, `.pptx`) para o Google Drive via `gdrive` (ou `gdocs`/`gsheets`/`gslides` para edição colaborativa).

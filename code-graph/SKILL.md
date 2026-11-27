@@ -72,3 +72,8 @@ python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_headroom.py query "
 Se o diretório `graphify-out/graph.json` já existir no projeto e o usuário fizer uma pergunta arquitetural sobre o sistema, não reconstrua o grafo:
 1. Execute `graphify query "<pergunta>"` ou use o script de consulta compactada.
 2. Responda fundamentando-se nas conexões e nós estruturais retornados.
+
+## 4. Integração automática (Handoffs)
+- **Execução com cota zero**: rotulação semântica usa `llm-router` (`graphify_freellm.py`) e consultas usam `token-compressor` (`graphify_headroom.py`).
+- **Acoplamento e god nodes**: ao detectar god nodes ou ciclos, redirecionar para `code-minimalist` (ou `rust-engineer` em projetos Rust) para refatoração mínima.
+- **Automação contínua**: configurar hooks pós-commit em conjunto com `git-hygiene`.

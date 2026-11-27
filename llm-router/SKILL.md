@@ -30,3 +30,8 @@ python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --status
 # Explicit server stop (only when user asks)
 python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
 ```
+
+## Integração automática (Handoffs)
+- **Compressão empilhada**: usa `token-compressor` (Headroom) + `rtk` via `--compress stacked` por padrão.
+- **Qualidade textual**: aplica automaticamente as regras de `human-writer` na saída (exceto com `--no-anti-slop`).
+- **Skills consumidoras**: fornece inferência de cota zero para `skill-governor`, `deep-research`, `code-graph`, `git-hygiene` e `civil-suite`.

@@ -34,3 +34,7 @@ rtk git diff
 rtk json <file_or_url>
 rtk gain                  # Cumulative token savings scorecard
 ```
+
+## Integração automática (Handoffs)
+- **Payload estruturado**: quando a saída for JSON denso, código ou histórico longo de chat, combinar com `token-compressor` (Headroom).
+- **Uso automático por skills**: alimenta `rust-engineer` (`rtk cargo`), `git-hygiene` (`rtk git`), `office-suite` (`extract_doc.py`) e `llm-router` (`--compress stacked`).
