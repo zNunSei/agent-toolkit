@@ -9,6 +9,7 @@ Delegates heavy reasoning, code generation, and analysis to the local FreeLLMAPI
 
 ## Quota-Saving Rules
 
+- **Complexity-Aware Routing**: Use `--model fast` for short triage/extraction (`< 10k chars`) and `--model smart` for deep reasoning, code review, or large contexts (`>= 10k chars`), always with `--compress stacked`.
 - **Default Delegation**: Delegate heavy reasoning, drafting, code generation, and long file analysis to FreeLLMAPI.
 - **Model Reporting**: Always report which model/provider executed the task via `routed_via`.
 - **Multi-Chat Safety**: Never kill or stop the shared server process automatically.
