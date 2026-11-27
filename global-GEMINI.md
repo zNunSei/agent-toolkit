@@ -1,13 +1,16 @@
 # Regras globais do ecossistema Antigravity (`~/.gemini/GEMINI.md`)
 
-1. Checagem obrigatória de skills: antes de iniciar qualquer tarefa, verifique a lista `<skills>` disponível e leia a `SKILL.md` correspondente (ex: `civil-suite`, `office-suite`, `design-suite`, `deep-research`, `human-writer`, `code-minimalist`, `llm-router`, `gdrive`).
-2. Transparência de execução: ao final de toda resposta com ações, código ou análise, inclua o bloco **Transparência de execução** informando:
+1. Economia máxima de cota (FreeLLMAPI prioritário):
+   - Use o mínimo possível da cota dos modelos do Antigravity. Reserve o modelo principal apenas para orquestração de ferramentas (`edit_file`, `write_file`, `run_command`) e respostas curtas.
+   - Delegue análises extensas, leitura em lote, resumos, revisões de código, geração de textos longos e raciocínio denso para `python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."` ou para agentes autônomos com acesso a arquivos via `python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py agent --prompt "..."`.
+   - Os scripts já ligam o servidor `FreeLLMAPI` (porta `3001`) automaticamente em segundo plano via `ensure_freellmapi.py` sempre que necessário; não peça para o usuário iniciar manualmente.
+2. Checagem obrigatória de skills: antes de iniciar qualquer tarefa, verifique a lista `<skills>` disponível e leia a `SKILL.md` correspondente (ex: `civil-suite`, `office-suite`, `design-suite`, `deep-research`, `human-writer`, `code-minimalist`, `llm-router`, `gdrive`).
+3. Transparência de execução: ao final de toda resposta com ações, código ou análise, inclua o bloco **Transparência de execução** informando:
    - Skills utilizadas: nomes das skills ativadas (ou `nenhuma`).
    - Modelos de IA: modelo ativo no Antigravity (nome legível), subagentes acionados e modelos chamados via `FreeLLMAPI`/`llm-router` (ou `nenhum`).
    - Economia estimada de cota: estimativa simples baseada apenas no que já rodou (`FreeLLMAPI`/`sdk_agent.py`, `rtk`, compressão `stacked`), sem executar chamadas extras para medir.
-3. Higiene contínua (zero arquivos residuais): nunca deixe scripts temporários, zips, logs, `*.tmp`, `*.bak` ou pastas soltas em `C:\Projetos\` ou nos repositórios. Use o diretório `scratch` da conversa para rascunhos, limpe `C:\Projetos\lab\` e envie PDFs pesados e entregáveis para o Google Drive. Sempre informe quanto espaço/quantidade de arquivos foi limpo.
-4. Economia de cota, verificação e escrita:
-   - Delegue raciocínio denso, resumos e geração longa para `call_freellmapi.py --model smart --compress stacked` ou para agentes headless com `ecosystem agent` (`sdk_agent.py` via `FreeLLMAPI` com `BudgetConfig`) em varreduras e análises em lote.
+4. Higiene contínua (zero arquivos residuais): nunca deixe scripts temporários, zips, logs, `*.tmp`, `*.bak` ou pastas soltas em `C:\Projetos\` ou nos repositórios. Use o diretório `scratch` da conversa para rascunhos, limpe `C:\Projetos\lab\` e envie PDFs pesados e entregáveis para o Google Drive. Sempre informe quanto espaço/quantidade de arquivos foi limpo.
+5. Verificação e escrita:
    - Nunca declare código ou correção como pronto sem executar o comando de verificação/teste e ler a saída fresca no mesmo turno.
    - Siga `human-writer` (BLUF, direto, sem clichês de IA, títulos em português em sentence case) e `code-minimalist` (menor diff funcional).
 
