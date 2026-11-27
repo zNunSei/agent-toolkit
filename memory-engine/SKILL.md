@@ -45,7 +45,7 @@ npx claude-mem logs
 ```
 
 ### B. Destilação de aprendizado contínuo (ReasoningBank)
-Consolida soluções de problemas complexos em heurísticas permanentes no `bank-memory`:
+Consolida soluções de problemas complexos em heurísticas permanentes no `bank-memory`, separando **instincts globais** (padrões de ferramenta/estilo reutilizáveis) de **instincts de projeto** (regras específicas de `civil-core`, `athletics-hub`, etc.):
 ```powershell
 python C:\Projetos\agent-toolkit\memory-engine\scripts\distill_trajectory.py --task "<problema>" --solution "<solucao>" --title "<slug>"
 ```

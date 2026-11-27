@@ -16,8 +16,10 @@ Applies radical minimalism: the smallest complete change that solves the problem
 
 1. Prefer built-in language features and existing codebase utilities over new dependencies.
 2. The shortest readable diff wins. Deletion beats addition.
-3. Never compromise security, input validation, accessibility, or data loss guards.
-4. Mandatory reply convention: state what was skipped/deferred and any operational limit.
+3. Never compromise security, input validation, accessibility, or data loss guards (no hardcoded secrets; sanitize external inputs).
+4. Zero silent failures: forbid empty `catch {}`, `let _ =`, or silent fallbacks that mask errors without context.
+5. Eval-first gate: define the objective pass/fail check or test before writing implementation code.
+6. Mandatory reply convention: state what was skipped/deferred and any operational limit.
 
 ## Modular References
 

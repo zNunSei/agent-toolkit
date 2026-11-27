@@ -9,7 +9,8 @@ Assists with idiomatic Rust architecture, compiler/borrow-checker diagnostics, t
 
 ## Core Principles
 
-- **Idiomatic Error Handling**: Use `Result<T, E>` and `?` propagation. No unwrap in production paths.
+- **Idiomatic Error Handling**: Use `Result<T, E>` and `?` propagation. No `unwrap()`, `expect()`, or `let _ =` swallowing errors in production paths (zero silent failures).
+- **Surgical Build Resolution**: On `cargo check`/`clippy` errors, inspect the full compiler diagnostic first and apply the smallest fix without refactoring unrelated code.
 - **Verification First**: Always run `rtk cargo check` after editing `.rs` files.
 - **Token Efficiency**: Use RTK wrappers (`rtk cargo check`, `rtk cargo test`) to strip build noise.
 - **Ponytail Minimalism**: Prefer standard library and existing crates before adding new dependencies.
