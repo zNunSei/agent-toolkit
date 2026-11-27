@@ -86,7 +86,8 @@ Whenever evaluating or integrating any new engine, tool, or capability:
 Every skill added to `C:\Projetos\agent-toolkit` (external or newly forged) must pass:
 1. **Trust & Security Audit (`skill-governor`)**: Verify source reputation (`find-skills/references/evaluation-criteria.md`), minimal permissions, and run `audit_with_freellmapi.py`. Reject any `BLOCKED` verdict.
 2. **Hub & Handoff Integration**: Structure with `SKILL.md` + `references/` (`human-writer` + `code-minimalist`) and include an explicit `## Integração automática (Handoffs)` section routing to upstream/downstream skills (`llm-router`, `rtk`, `human-writer`, `office-suite`, `gdrive`, `git-hygiene`, etc.).
-3. **Sync**: Run `setup.ps1`, commit, and push `agent-toolkit`.
+3. **Directed Anti-Loop Handoffs**: Follow each activated skill's `Integração automática (Handoffs)` section sequentially without cycles (at most 1 round-trip for review pairs such as `code-minimalist` ↔ `code-graph` or `rust-engineer` ↔ `code-minimalist`).
+4. **Sync**: Run `setup.ps1`, commit, and push `agent-toolkit`.
 
 ---
 
@@ -145,17 +146,17 @@ For technical drafting, infrastructure design, and territorial analysis, agents 
 
 | Layer | Repository / Location | Purpose |
 |---|---|---|
-| **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`) | Skills, `GEMINI.md`, `AGENTS.md` (mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
+| **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`) | Skills, `AGENTS.md` (single rules source, mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
 | **Local Runtimes & Binaries** | `zNunSei/projetos-tools` (`C:\Projetos\tools`) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`) |
 | **Declarative Memory** | `zNunSei/bank-memory` (`C:\Projetos\bank-memory`) | Cross-session ADRs, project memory, and distilled trajectories |
 | **Documents & Deliverables** | Google Drive (`Projetos`: `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`) | Docs, sheets, PDFs, DWG/RDO deliverables (via `gdrive`/`gdocs`/`gsheets`) |
 
 ### Single Source of Truth & Sync Rules
-- **No `~/.gemini/skills` or duplicate `GEMINI.md`**: Do NOT save or link skills in `C:\Users\Cassio\.gemini\skills`, and do NOT create `~/.gemini/config/GEMINI.md` or `~/.gemini/GEMINI.md`. All skills live strictly in `C:\Projetos\agent-toolkit` (registered via `~/.gemini/config/skills.json`), and rules come strictly from `C:\Projetos\AGENTS.md` and `C:\Projetos\agent-toolkit\GEMINI.md`.
+- **No `~/.gemini/skills` or duplicate `GEMINI.md`**: Do NOT save or link skills in `C:\Users\Cassio\.gemini\skills`, and do NOT create `~/.gemini/config/GEMINI.md` or `~/.gemini/GEMINI.md`. All skills live strictly in `C:\Projetos\agent-toolkit` (registered via `~/.gemini/config/skills.json`), and `C:\Projetos\AGENTS.md` is the single active rules file.
 - **Keep GitHub synchronized**: After modifying skills, rules, tools, or memory on any machine, commit and push `agent-toolkit`, `projetos-tools`, and `bank-memory` so every computer stays aligned.
 - **New machine `.env` check**: When setting up on a new computer, if `C:\Projetos\tools\freellmapi\.env` does not exist, immediately alert the user to create it with `FREELLMAPI_API_KEY=...` before starting `FreeLLMAPI`.
 - **Workspace hygiene (zero residual files)**: Never leave temporary scripts, logs, zips, `*.tmp`, `*.bak`, or cloned research folders inside `C:\Projetos\` or project repos. Use the conversation scratch directory for throwaway scripts, upload heavy reference PDFs/deliverables to Google Drive, and clean `C:\Projetos\lab\` and temporary files before concluding any task.
-- **Execution transparency (skills & models)**: At the end of every task response, report objectively which **skills** were used (or `none`) and which **AI models** ran (the active Antigravity model in human-readable form, any subagent models, and any `FreeLLMAPI`/`llm-router` models invoked).
+- **Execution transparency (skills, models & quota)**: At the end of every task response, report objectively which **skills** were used (or `none`), which **AI models** ran (the active Antigravity model in human-readable form, any subagent models, and any `FreeLLMAPI`/`llm-router` models invoked), and a simple **estimated quota savings** note based only on what already ran (`FreeLLMAPI`, `rtk`, `stacked` compression).
 
 ### Google Drive Folder Map (`Projetos` = `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`)
 

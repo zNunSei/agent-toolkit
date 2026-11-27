@@ -35,14 +35,17 @@ if (Test-Path $LegacySkillsDir) {
     }
 }
 
-# 2. Registrar agent-toolkit em ~/.gemini/config/skills.json
+# 2. Registrar todas as skills de agent-toolkit em ~/.gemini/config/skills.json
 $SkillsJsonPath = Join-Path $ConfigDir "skills.json"
-$ToolkitPosix = $ToolkitDir -replace "\\", "/"
-$SkillsConfig = @{ entries = @(@{ path = $ToolkitPosix }) } | ConvertTo-Json -Depth 3
+$SkillEntries = Get-ChildItem -Path $ToolkitDir -Directory |
+    Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
+    Sort-Object Name |
+    ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
+$SkillsConfig = @{ entries = @($SkillEntries) } | ConvertTo-Json -Depth 3
 Set-Content -Path $SkillsJsonPath -Value $SkillsConfig -Encoding UTF8
-Write-Host "  [REGISTRADO] $ToolkitPosix em $SkillsJsonPath" -ForegroundColor Green
+Write-Host "  [REGISTRADO] $($SkillEntries.Count) skills em $SkillsJsonPath" -ForegroundColor Green
 
-# 3. Copiar AGENTS.md para o diretório pai (ex: C:\Projetos\AGENTS.md)
+# 3. Copiar AGENTS.md para o diretório pai (ex: C:\Projetos\AGENTS.md) como fonte única de regras
 $SourceAgents = Join-Path $ToolkitDir "AGENTS.md"
 $WorkspaceRoot = Split-Path $ToolkitDir -Parent
 $TargetAgents = Join-Path $WorkspaceRoot "AGENTS.md"
@@ -52,18 +55,12 @@ if (Test-Path $SourceAgents) {
     Write-Host "  [SINCRONIZADO] AGENTS.md copiado para $TargetAgents" -ForegroundColor Green
 }
 
-# 4. Instalar regra global única em ~/.gemini/GEMINI.md e remover duplicata em config/GEMINI.md
-$SourceGlobalGemini = Join-Path $ToolkitDir "global-GEMINI.md"
-$TargetGlobalGemini = Join-Path $GeminiHome "GEMINI.md"
-if (Test-Path $SourceGlobalGemini) {
-    Copy-Item -Path $SourceGlobalGemini -Destination $TargetGlobalGemini -Force
-    Write-Host "  [SINCRONIZADO] Regra global instalada em $TargetGlobalGemini" -ForegroundColor Green
-}
-
-$ObsoleteConfigGemini = Join-Path $ConfigDir "GEMINI.md"
-if (Test-Path $ObsoleteConfigGemini) {
-    Remove-Item -Path $ObsoleteConfigGemini -Force
-    Write-Host "  [LIMPO] Removido arquivo duplicado: $ObsoleteConfigGemini" -ForegroundColor DarkGray
+# 4. Remover GEMINI.md duplicados (regra única vem de C:\Projetos\AGENTS.md)
+foreach ($ObsoleteGemini in @((Join-Path $GeminiHome "GEMINI.md"), (Join-Path $ConfigDir "GEMINI.md"))) {
+    if (Test-Path $ObsoleteGemini) {
+        Remove-Item $ObsoleteGemini -Force
+        Write-Host "  [LIMPO] Regra duplicada removida: $ObsoleteGemini" -ForegroundColor DarkGray
+    }
 }
 
 # 5. Ativar githooks anti-vazamento no repositório
