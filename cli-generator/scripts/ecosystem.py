@@ -13,6 +13,8 @@ Commands:
     ecosystem sync                  -> Backup bank-memory knowledge graph to GitHub
     ecosystem stats                 -> Show sccache Rust build accelerator stats
     ecosystem server [start|stop]   -> Manage local FreeLLMAPI server lifecycle
+    ecosystem index-memory          -> Generate/query L0/L1/L2 bank-memory indexes
+    ecosystem ratchet [--repo <p>]  -> Enforce non-regression quality baseline
 """
 
 import sys
@@ -24,9 +26,11 @@ SKILLS_DIR = Path(r"C:\Projetos\agent-toolkit")
 
 SCRIPT_AUDIT = SKILLS_DIR / "skill-governor" / "scripts" / "audit_readiness.py"
 SCRIPT_DISTILL = SKILLS_DIR / "memory-engine" / "scripts" / "distill_trajectory.py"
+SCRIPT_INDEX_MEM = SKILLS_DIR / "memory-engine" / "scripts" / "index_memory_tiers.py"
 SCRIPT_LINT = SKILLS_DIR / "human-writer" / "scripts" / "check_ai_slop.py"
 SCRIPT_DRIFT = SKILLS_DIR / "code-minimalist" / "scripts" / "verify_subagent_drift.py"
 SCRIPT_REVIEW = SKILLS_DIR / "code-minimalist" / "scripts" / "adversarial_review.py"
+SCRIPT_RATCHET = SKILLS_DIR / "code-minimalist" / "scripts" / "quality_ratchet.py"
 SCRIPT_COMMIT = SKILLS_DIR / "git-hygiene" / "scripts" / "smart_commit.py"
 SCRIPT_SYNC = Path(r"C:\Projetos\bank-memory\sync_memory.py")
 SCRIPT_MEM_DRIVE = SKILLS_DIR / "memory-engine" / "scripts" / "sync_claude_mem_drive.py"
@@ -100,6 +104,12 @@ def main():
     subparsers.add_parser("backup-mem", help="Fazer backup seguro do claude-mem.db para o Google Drive")
     subparsers.add_parser("restore-mem", help="Restaurar claude-mem.db do Google Drive")
 
+    # 12. index-memory (L0/L1/L2 progressive bank-memory index)
+    subparsers.add_parser("index-memory", help="Gerar/consultar índices L0/L1/L2 do bank-memory")
+
+    # 13. ratchet (non-regression quality baseline)
+    subparsers.add_parser("ratchet", help="Executar catraca de qualidade (.quality-baseline.json)")
+
     args, remaining = parser.parse_known_args()
 
     if not args.subcommand:
@@ -169,6 +179,12 @@ def main():
 
     elif args.subcommand == "restore-mem":
         return run_py(SCRIPT_MEM_DRIVE, ["--restore"])
+
+    elif args.subcommand == "index-memory":
+        return run_py(SCRIPT_INDEX_MEM, remaining)
+
+    elif args.subcommand == "ratchet":
+        return run_py(SCRIPT_RATCHET, remaining)
 
     return 0
 

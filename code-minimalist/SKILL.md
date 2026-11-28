@@ -38,6 +38,9 @@ python C:\Projetos\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py
 # Verify changes against scope and anti-drift gate
 python C:\Projetos\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo <caminho> [--staged]
 
+# Run non-regression quality ratchet (.quality-baseline.json)
+ecosystem ratchet --repo <caminho> [--init|--update]
+
 # Harvest shortcut and debt markers across the repository
 git grep -nE '(#|//|/[*]|<!--|--) ?(shortcut|ponytail):'
 ```

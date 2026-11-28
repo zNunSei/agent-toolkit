@@ -50,22 +50,28 @@ Consolida soluções de problemas complexos em heurísticas permanentes no `bank
 python C:\Projetos\agent-toolkit\memory-engine\scripts\distill_trajectory.py --task "<problema>" --solution "<solucao>" --title "<slug>"
 ```
 
-### C. Gestão do banco de memória declarativo
+### C. Gestão do banco de memória declarativo (camadas L0/L1/L2)
 ```powershell
 # Listar bancos de memória de projetos
 powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 list
 
-# Consultar índice estruturado de um projeto
-powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 read <projeto>
+# Gerar/atualizar índices L0 (.abstract.md) e L1 (.overview.md)
+ecosystem index-memory
+
+# Ler L0 ou L1 antes de abrir arquivos L2 completos
+ecosystem index-memory --read agent-toolkit --tier l0
+ecosystem index-memory --read agent-toolkit --tier l1
+
+# Busca com escopo de subárvore priorizando L0/L1
+ecosystem index-memory --search "<termo>" --scope trajectories
 ```
 
 ---
 
 ## 3. Diretriz de consulta progressiva
 Nunca execute despejos brutos de dados. Siga sempre o protocolo:
-1. `search` para varredura de índice (~50 tokens por item).
-2. `timeline` para contexto cronológico em torno de um ID.
-3. `get_observations` apenas para os registros estritamente selecionados.
+- **Claude-Mem**: `search` (~50 tokens/item) → `timeline` → `get_observations` apenas nos IDs escolhidos.
+- **Bank-Memory (`C:\Projetos\bank-memory`)**: ler `.abstract.md` (**L0**) e `.overview.md` (**L1**) antes de carregar arquivos Markdown completos (**L2**). Após alterar memórias, rodar `ecosystem index-memory`.
 
 ## 4. Integração automática (Handoffs)
 - **Redação de memórias**: seguir `human-writer` ao gravar ADRs e trajetórias em `bank-memory`.

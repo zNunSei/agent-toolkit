@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "debt_markers": 0,
+    "empty_catches": 11,
+    "oversized_files": 0,
+    "python_syntax_errors": 0
+  },
+  "schema_version": 1,
+  "scopes": [
+    "cli-generator/scripts",
+    "code-minimalist/scripts",
+    "git-hygiene/scripts",
+    "human-writer/scripts",
+    "llm-router/scripts",
+    "memory-engine/scripts/index_memory_tiers.py",
+    "memory-engine/scripts/distill_trajectory.py",
+    "office-suite/scripts",
+    "tests"
+  ],
+  "updated_at": "2026-11-28 02:52:01"
+}
