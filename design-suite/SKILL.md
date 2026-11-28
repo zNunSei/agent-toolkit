@@ -64,14 +64,23 @@ The definitive frontend design and animation intelligence for web, mobile, and d
 - **Zero Decorative Clutter**: No eyebrow kickers, no decorative badges/chips, no nested card-in-card borders, and max 1 primary CTA per section.
 - Full checklist: [`references/gemini-frontend-guide.md`](references/gemini-frontend-guide.md).
 
-## 2. Fast Search Tool
-Query design patterns, transitions, react-bits components, astryx guides, or palettes directly from the shell:
+### G. Portable Contracts (`DESIGN.md` & `SITE.md`)
+- **Single-File Design System**: Extract or maintain `DESIGN.md` (palette, CSS variables, typography, interaction states) and `SITE.md` (live route/screen manifest) locally without requiring a persistent Stitch MCP server.
+- Full workflow: [`references/design-md-and-site-md.md`](references/design-md-and-site-md.md).
+
+## 2. Fast Search & Extraction Tools
+Query design patterns or extract portable contracts and static HTML snapshots from the shell:
 ```powershell
 python C:\Projetos\agent-toolkit\design-suite\scripts\search.py "<query>" [--domain astryx|taste|transition|react-bits|color|typography]
+python C:\Projetos\agent-toolkit\design-suite\scripts\extract_design_md.py --project <caminho> --out DESIGN.md --site SITE.md
+python C:\Projetos\agent-toolkit\design-suite\scripts\extract_design_md.py --enhance-prompt "<pedido>" --design DESIGN.md
+python C:\Projetos\agent-toolkit\design-suite\scripts\extract_static_html.py http://localhost:3000 -o snapshot.html
 ```
 
 ## 3. Integração automática (Handoffs)
+- **Refino de especificação a cota zero**: acionar `llm-router` (`extract_design_md.py --enhance-prompt`) antes de gerar interfaces complexas.
 - **Implementação limpa**: aplicar `code-minimalist` para gerar apenas o menor diff funcional sem dependências supérfluas.
 - **Desktop Rust (`egui`)**: em apps Windows nativos, combinar com `rust-engineer` (`references/egui-windows-desktop.md`).
-- **Animações e mídia**: para vídeos explicativos ou vinhetas programáticas, redirecionar para `video-director`.
+- **Animações e walkthroughs de UI**: enviar `DESIGN.md` + capturas para `video-director` (`references/ui-walkthrough-remotion.md`).
+- **Entrega de snapshots**: arquivar snapshots HTML/PNG de revisão no Google Drive via `gdrive`.
 - **Fechamento**: validar build/testes e versionar via `git-hygiene`.

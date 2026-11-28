@@ -144,6 +144,8 @@ For technical drafting, infrastructure design, and territorial analysis, agents 
 ## 5. Security, Build Caches & Git Hygiene
 
 - Secret leak prevention: Files matching `.env*`, `*secret*`, `*token*`, `service-account*.json`, or `.session_email` are intercepted and blocked by `.githooks/pre-commit`.
+- Destructive command guard: `PreToolUse` hook (`skill-governor/scripts/validate_tool_call.py`) blocks catastrophic root/drive deletion, disk formatting, and unauthorized `FreeLLMAPI` shutdown while allowing normal build cleanup.
+- Local `.agents/` discovery: Never add `.agents/` to a project's `.gitignore` when Antigravity needs to index local hooks or rules; use `.git/info/exclude` instead.
 - Private repositories only: All remote synchronization to GitHub points to private repositories under the authenticated user.
 - Shared compiler cache (`sccache`): Rust compilation in `civil-core` and `athletics-hub` is globally cached. Do not disable or wipe the cache directory without explicit instruction.
 
