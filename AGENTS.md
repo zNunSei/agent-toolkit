@@ -59,7 +59,8 @@ Before marking non-trivial tasks as completed, execute the verification loop:
 2. Linter execution
 3. Unit tests pass
 4. Smoke test or manual CLI execution
-5. Git diff and credential scan
+5. Quality ratchet (`ecosystem ratchet --repo <path>`, whenever `.quality-baseline.json` exists)
+6. Git diff and credential scan
 
 ### B. Human Writer Standard (`human-writer`)
 Follow the enciclopedic writing standards defined in `agent-toolkit/human-writer/SKILL.md`:
@@ -89,6 +90,10 @@ Every skill added to `C:\Projetos\agent-toolkit` (external or newly forged) must
 3. **Directed Anti-Loop Handoffs**: Follow each activated skill's `Integração automática (Handoffs)` section sequentially without cycles (at most 1 round-trip for review pairs such as `code-minimalist` ↔ `code-graph` or `rust-engineer` ↔ `code-minimalist`).
 4. **Sync**: Run `setup.ps1`, commit, and push `agent-toolkit`.
 
+### F. Progressive Memory (L0/L1/L2) & Quality Ratchet
+- **Tiered Memory Reading**: Before opening full Markdown files (L2) in `C:\Projetos\bank-memory\`, read `.abstract.md` (L0) and `.overview.md` (L1) first (or run `ecosystem index-memory --read <project> --tier l0|l1` / `--search`). After updating memory files, regenerate indexes with `ecosystem index-memory`.
+- **Non-Regression Ratchet**: Repositories with `.quality-baseline.json` must pass `ecosystem ratchet` before commit. Never increase syntax errors, silent catches, debt markers, oversized files, or clippy warnings; tighten the baseline with `ecosystem ratchet --update` when metrics improve.
+
 ---
 
 ## 3. Unified Ecosystem Operations (`ecosystem` CLI)
@@ -101,6 +106,8 @@ The workspace provides the global `ecosystem` CLI command hub to orchestrate dev
 | `ecosystem commit` | Generates conventional git commits via local zero-quota AI |
 | `ecosystem review [--staged]` | Runs adversarial multi-model consensus gate (Octopus / Karpathy / Superpowers) |
 | `ecosystem distill -t "..." -s "..."` | Consolidates learnings into `bank-memory/trajectories/` |
+| `ecosystem index-memory [--search ...]` | Builds or queries L0/L1/L2 tiered summaries in `bank-memory/` |
+| `ecosystem ratchet [--init\|--update]` | Enforces non-regression quality metrics against `.quality-baseline.json` |
 | `ecosystem lint <file>` | Scans documents and code comments with the `human-writer` anti-slop linter |
 | `ecosystem drift [--staged]` | Validates subagent consensus and blocks unauthorized scope drift |
 | `ecosystem sync` | Backs up declarative memory banks to private GitHub repository |
