@@ -23,6 +23,7 @@ Consulte apenas o módulo de referência necessário para a fase atual do projet
 | Catálogo de 99 estilos | [`references/styles.md`](references/styles.md) | Escolha de direção de arte e estética visual |
 | Fluxo de direção em 6 etapas | [`references/workflow.md`](references/workflow.md) | Briefing, tratamento, validação de visual e produção |
 | Contrato técnico e ferramentas | [`references/contracts.md`](references/contracts.md) | Variáveis globais do `index.html` e scripts de renderização |
+| Walkthrough de interfaces | [`references/ui-walkthrough-remotion.md`](references/ui-walkthrough-remotion.md) | Transformar `DESIGN.md` e telas de apps em vídeos de demo |
 
 ---
 

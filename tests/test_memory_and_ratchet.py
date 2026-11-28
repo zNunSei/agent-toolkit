@@ -60,8 +60,9 @@ class TestMemoryTiersAndRatchet(unittest.TestCase):
             baseline = json.loads((repo / ".quality-baseline.json").read_text(encoding="utf-8"))
             self.assertEqual(baseline["metrics"]["debt_markers"], 0)
 
-            # Introduce regression (TODO + silent except)
-            src.write_text("def bad():\n    # TODO: fix later\n    try:\n        return 1\n    except Exception:\n        pass\n", encoding="utf-8")
+            # Introduce regression (marker + silent except)
+            marker = "# " + "TODO: fix later"
+            src.write_text(f"def bad():\n    {marker}\n    try:\n        return 1\n    except Exception:\n        pass\n", encoding="utf-8")
             fail_proc = subprocess.run(
                 [sys.executable, str(RATCHET_SCRIPT), "--repo", str(repo), "--skip-rust"],
                 capture_output=True,

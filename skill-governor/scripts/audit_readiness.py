@@ -49,7 +49,10 @@ def audit_llm_infra(auto_start: bool = False) -> dict:
     if not port_open and auto_start:
         ensure_script = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\ensure_freellmapi.py")
         if ensure_script.exists():
-            subprocess.run([sys.executable, str(ensure_script)], capture_output=True, timeout=15)
+            try:
+                subprocess.run([sys.executable, str(ensure_script)], capture_output=True, timeout=15, check=False)
+            except subprocess.TimeoutExpired:
+                details["auto_start"] = {"status": "WARN", "info": "ensure_freellmapi.py timed out after 15s"}
             port_open = is_port_open("127.0.0.1", 3001)
 
     if port_open:
@@ -59,12 +62,12 @@ def audit_llm_infra(auto_start: bool = False) -> dict:
         details["port_3001"] = {"status": "FAIL", "info": "Port 3001 not listening (FreeLLMAPI stopped)"}
 
     # 2. .env configuration
-    env_path = Path(r"C:\Projetos\agent-toolkit\FreeLLMAPI\.env")
+    env_path = Path(r"C:\Projetos\tools\freellmapi\.env")
     if env_path.exists() and "FREELLMAPI_API_KEY=" in env_path.read_text(encoding="utf-8", errors="ignore"):
         score += 8
-        details["env_key"] = {"status": "PASS", "info": "FREELLMAPI_API_KEY configured in .env"}
+        details["env_key"] = {"status": "PASS", "info": "FREELLMAPI_API_KEY configured in C:\\Projetos\\tools\\freellmapi\\.env"}
     else:
-        details["env_key"] = {"status": "WARN", "info": "API key missing or .env not found"}
+        details["env_key"] = {"status": "WARN", "info": "API key missing or C:\\Projetos\\tools\\freellmapi\\.env not found"}
 
     # 3. HTTP endpoint ping
     if port_open:
@@ -148,24 +151,38 @@ def audit_skills_integrity() -> dict:
         "token-compressor",
     ]
 
-    skills_dir = Path(r"C:\Users\Cassio\.gemini\skills")
-    if not skills_dir.exists():
-        details["skills_dir"] = {"status": "FAIL", "info": "Directory ~/.gemini/skills missing"}
-        return {"category": "Skills & Symlink Integrity", "score": 0, "max_score": max_score, "details": details}
+    skills_json = Path.home() / ".gemini" / "config" / "skills.json"
+    legacy_dir = Path.home() / ".gemini" / "skills"
+    if legacy_dir.exists():
+        details["legacy_skills_dir"] = {"status": "WARN", "info": "Deprecated ~/.gemini/skills exists; run 'ecosystem setup'"}
 
+    if not skills_json.exists():
+        details["skills_json"] = {"status": "FAIL", "info": "Missing ~/.gemini/config/skills.json (run 'ecosystem setup')"}
+        return {"category": "Skills & Contract Integrity", "score": 0, "max_score": max_score, "details": details}
+
+    try:
+        registered_paths = {
+            Path(e["path"]).name for e in json.loads(skills_json.read_text(encoding="utf-8-sig")).get("entries", [])
+            if isinstance(e, dict) and e.get("path")
+        }
+    except Exception as exc:
+        details["skills_json"] = {"status": "FAIL", "info": f"Invalid JSON in skills.json: {exc}"}
+        return {"category": "Skills & Contract Integrity", "score": 0, "max_score": max_score, "details": details}
+
+    toolkit_dir = Path(r"C:\Projetos\agent-toolkit")
     valid_count = 0
     for s in essential_skills:
-        p = skills_dir / s
-        if p.exists():
+        skill_md = toolkit_dir / s / "SKILL.md"
+        if s in registered_paths and skill_md.exists():
             valid_count += 1
-            details[s] = {"status": "PASS", "info": "Linked and target exists"}
+            details[s] = {"status": "PASS", "info": "Registered in skills.json and SKILL.md present"}
         else:
-            details[s] = {"status": "WARN", "info": "Link or skill directory missing"}
+            details[s] = {"status": "WARN", "info": "Missing in skills.json or SKILL.md"}
 
     pct = valid_count / len(essential_skills)
     score = round(pct * max_score)
 
-    return {"category": "Skills & Symlink Integrity", "score": score, "max_score": max_score, "details": details}
+    return {"category": "Skills & Contract Integrity", "score": score, "max_score": max_score, "details": details}
 
 def audit_linters_and_quality() -> dict:
     score = 0
@@ -175,20 +192,58 @@ def audit_linters_and_quality() -> dict:
     # 1. human-writer check_ai_slop.py
     slop_linter = Path(r"C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py")
     if slop_linter.exists():
-        score += 8
+        score += 4
         details["human_writer_linter"] = {"status": "PASS", "info": "check_ai_slop.py available"}
     else:
         details["human_writer_linter"] = {"status": "FAIL", "info": "check_ai_slop.py missing"}
 
-    # 2. code-minimalist graph audit
-    ponytail_audit = Path(r"C:\Projetos\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py")
-    if ponytail_audit.exists():
-        score += 7
-        details["code_minimalist_audit"] = {"status": "PASS", "info": "ponytail_graph_audit.py available"}
+    # 2. code-minimalist quality ratchet + graph audit
+    ratchet_script = Path(r"C:\Projetos\agent-toolkit\code-minimalist\scripts\quality_ratchet.py")
+    if ratchet_script.exists():
+        score += 4
+        details["quality_ratchet"] = {"status": "PASS", "info": "quality_ratchet.py available"}
     else:
-        details["code_minimalist_audit"] = {"status": "WARN", "info": "ponytail_graph_audit.py missing"}
+        details["quality_ratchet"] = {"status": "WARN", "info": "quality_ratchet.py missing"}
 
-    return {"category": "Quality & Anti-Slop Linters", "score": score, "max_score": max_score, "details": details}
+    # 3. PreToolUse safety hook + Antigravity hooks JSON validation (ag-kit doctor pattern)
+    safety_hook = Path(r"C:\Projetos\agent-toolkit\skill-governor\scripts\validate_tool_call.py")
+    hooks_files = [
+        Path.home() / ".gemini" / "config" / "hooks.json",
+        Path(r"C:\Projetos\agent-toolkit\.agents\hooks.json"),
+    ]
+    hooks_ok = safety_hook.exists()
+    for hf in hooks_files:
+        if hf.exists():
+            try:
+                json.loads(hf.read_text(encoding="utf-8-sig"))
+            except Exception as exc:
+                hooks_ok = False
+                details[f"json:{hf.name}"] = {"status": "FAIL", "info": f"Invalid JSON in {hf}: {exc}"}
+    if hooks_ok:
+        score += 4
+        details["pretooluse_safety"] = {"status": "PASS", "info": "validate_tool_call.py present and hooks.json valid"}
+    else:
+        details["pretooluse_safety"] = {"status": "WARN", "info": "Safety hook missing or hooks.json invalid"}
+
+    # 4. Placeholder scan in MCP config files (read-only)
+    mcp_candidates = [
+        Path.home() / ".gemini" / "antigravity" / "mcp_config.json",
+        Path.home() / ".gemini" / "config" / "mcp_config.json",
+    ]
+    placeholder_hits = []
+    for mcp_file in mcp_candidates:
+        if mcp_file.exists():
+            txt = mcp_file.read_text(encoding="utf-8", errors="ignore")
+            for marker in ("YOUR_API_KEY", "REPLACE_ME", "<API_KEY>"):
+                if marker in txt:
+                    placeholder_hits.append(f"{mcp_file.name}:{marker}")
+    if not placeholder_hits:
+        score += 3
+        details["mcp_placeholders"] = {"status": "PASS", "info": "No unresolved API key placeholders in MCP configs"}
+    else:
+        details["mcp_placeholders"] = {"status": "WARN", "info": f"Unresolved placeholders: {', '.join(placeholder_hits)}"}
+
+    return {"category": "Quality, Safety & Doctor Checks", "score": score, "max_score": max_score, "details": details}
 
 def main():
     parser = argparse.ArgumentParser(description="Audit local agent environment readiness (0-100).")
