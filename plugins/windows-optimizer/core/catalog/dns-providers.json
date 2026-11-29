@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "providers": [
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "description": "Alta velocidade e privacidade (sem filtragem)",
+      "ipv4": ["1.1.1.1", "1.0.0.1"],
+      "ipv6": ["2606:4700:4700::1111", "2606:4700:4700::1001"]
+    },
+    {
+      "id": "cloudflare-malware",
+      "name": "Cloudflare Security (Malware Block)",
+      "description": "Bloqueia domínios de malware mantendo baixa latência",
+      "ipv4": ["1.1.1.2", "1.0.0.2"],
+      "ipv6": ["2606:4700:4700::1112", "2606:4700:4700::1002"]
+    },
+    {
+      "id": "google",
+      "name": "Google Public DNS",
+      "description": "Alta disponibilidade global",
+      "ipv4": ["8.8.8.8", "8.8.4.4"],
+      "ipv6": ["2001:4860:4860::8888", "2001:4860:4860::8844"]
+    },
+    {
+      "id": "quad9",
+      "name": "Quad9 Security",
+      "description": "Privacidade (sem log) + bloqueio de ameaças/phishing",
+      "ipv4": ["9.9.9.9", "149.112.112.112"],
+      "ipv6": ["2620:fe::fe", "2620:fe::9"]
+    },
+    {
+      "id": "adguard",
+      "name": "AdGuard DNS (Ads & Trackers)",
+      "description": "Bloqueia anúncios e rastreadores em nível de DNS",
+      "ipv4": ["94.140.14.14", "94.140.15.15"],
+      "ipv6": ["2a10:50c0::ad1:ff", "2a10:50c0::ad2:ff"]
+    },
+    {
+      "id": "opendns",
+      "name": "Cisco OpenDNS",
+      "description": "Estável com proteção contra phishing",
+      "ipv4": ["208.67.222.222", "208.67.220.220"],
+      "ipv6": ["2620:119:35::35", "2620:119:53::53"]
+    }
+  ]
+}

@@ -19,7 +19,8 @@ C:\Projetos/
 ├── agent-toolkit/             # Unified Agent Skills & Tools Monorepo (NEVER use C:\Projetos\skills)
 │   ├── design-suite/          # Design systems, palettes, transitions tokens, React Bits
 │   ├── office-suite/          # Word (.docx), Excel (.xlsx), Deck (.pptx), PDF & images
-│   ├── plugins/civil-suite/   # Plugin bundle: CAD (AutoCAD/Civil 3D), Revit BIM, QGIS, OmniBridge MCP, earthwork
+│   ├── plugins/civil-suite/       # Plugin bundle: CAD (AutoCAD/Civil 3D), Revit BIM, QGIS, OmniBridge MCP, earthwork
+│   ├── plugins/windows-optimizer/ # Plugin bundle: Windows 10/11 diagnostics, safe debloat, UCPD Registry.pol, gaming, cleanup & rollback
 │   ├── llm-router/            # Local OpenAI router (FreeLLMAPI on port 3001) for zero-quota tasks
 │   ├── memory-engine/         # Episodic memory engine (Bun worker on port 37775)
 │   ├── git-hygiene/           # Conventional commits, diff inspection, secret leak prevention

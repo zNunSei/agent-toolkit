@@ -13,6 +13,7 @@ A estrutura do repositório organiza as capacidades em suítes técnicas e módu
 ```text
 agent-toolkit/
 ├── civil-suite/       # Infraestrutura, loteamentos, hidráulica, normas ABNT/PR, orçamentos e OmniBridge CAD/BIM
+├── plugins/windows-optimizer/ # Plugin bundle: diagnóstico, debloat seguro, privacidade (UCPD Registry.pol), gaming, RAM/disco, DNS e rollback
 ├── office-suite/      # WordCraft (.docx), GridCraft (.xlsx), DeckCraft (.pptx), PDFCraft e PhotoCraft
 ├── design-suite/      # Taste-Skill, Transitions.dev (43+ motion tokens), React Bits e WCAG AA
 ├── llm-router/        # Servidor FreeLLMAPI local (porta 3001) para roteamento com cota zero
