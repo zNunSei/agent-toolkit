@@ -75,12 +75,31 @@ Carregue os arquivos de referência apenas quando a tarefa correspondente for ac
 ### E. Orçamento, custos, campo e contratos
 - **Orçamento SINAPI / TCPO e BDI TCU:** `references/orcamento/` e `scripts/sinapi_calc.py`
 - **Importação SINAPI/SICRO, composições analíticas e GED:** `references/orcamento/sinapi_sicro_import.md`
+- **Auditoria de orçamento, quantitativos e estresse de produtividade:** `references/orcamento/auditoria_orcamento_e_quantitativos.md`
 - **Planejamento e controle (CPM/EVM/Curva S/Lookahead):** `references/planejamento/`
+- **Opções de sequenciamento e narrativa executiva de cronograma:** `references/planejamento/sequenciamento_e_narrativa.md`
 - **Canteiro e campo (RDO, RFI, Segurança NR-18):** `references/campo/` e `scripts/rdo_generator.py`
 - **Projetos, memoriais e BIM (IfcOpenShell / Clashes MEP):** `references/projetos_bim/` e `scripts/ifc_extractor.py`
-- **Contratos e pleitos (Lei 14.133 e Go/No-go):** `references/contratos/`
+- **Auditoria determinística de DXF, diff de revisões, zonas e CRS:** `references/projetos_bim/dxf_auditoria_e_diff.md` e `scripts/dxf_inspector.py`
+- **Contratos, construtibilidade, risco contratual e aditivos (Lei 14.133 / Go-No-Go):** `references/contratos/` (`risco_contratual_e_aditivos.md`, `matriz_go_no_go.md`, `notificacao_pleito.md`)
 
-### F. Engenharia orientada a dados (Data-Driven Construction - DDC)
+### F. Urbanismo quantitativo, masterplan e ruas completas
+- **Masterplan, desenho de quadras, densidade, CA/FAR e áreas verdes:** `references/urbanismo/masterplan_e_quadras.md`
+- **Ruas completas (NACTO), espaço público (Gehl) e análise de sítio (12 camadas):** `references/urbanismo/ruas_espaco_publico_nacto.md`
+- **Scripts executáveis:**
+  ```powershell
+  # Densidade urbana, CA efetivo, otimização de quadra, área verde (OMS) e Walk Score
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\urban_calc.py densidade --area 20000 --ca 2.5 --unidade 85
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\urban_calc.py quadra --comprimento 100 --largura 60 --testada 12 --via 14
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\urban_calc.py caminhabilidade --mercado 350 --parque 250 --escola 600 --intersecoes 140
+  # Auditoria DXF (saúde, diff de revisões, detecção de zonas/áreas e CRS fail-closed)
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\dxf_inspector.py health projeto.dxf
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\dxf_inspector.py diff rev00.dxf rev01.dxf
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\dxf_inspector.py zones loteamento.dxf --min-area 100
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\dxf_inspector.py crs topografia.dxf --crs EPSG:31982
+  ```
+
+### G. Engenharia orientada a dados (Data-Driven Construction - DDC)
 - **Metodologia DDC, QTO, IDS e carbono:** `references/ddc/ddc_data_driven_construction.md`
 - **Livro de referência (2ª edição em português):** `references/ddc/DDC_2ndEdition_Portuguese.pdf`
 - **Script executável:**
