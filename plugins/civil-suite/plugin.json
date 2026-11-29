@@ -1,0 +1,11 @@
+{
+  "name": "civil-suite",
+  "displayName": "Civil Engineering & Infrastructure Suite",
+  "version": "1.0.0",
+  "description": "Civil engineering, urban infrastructure (loteamentos, earthwork, water/sewer/drainage, paving, ABNT/Pato Branco/PR norms), and live desktop CAD/BIM/GIS automation via OmniBridge (AutoCAD, Civil 3D, Revit, QGIS).",
+  "suggestedPrompts": [
+    "Inspecionar a sessão aberta do AutoCAD/Civil 3D via OmniBridge e capturar screenshot do viewport",
+    "Calcular parâmetros urbanísticos (TO, CA, OODC) no Plano Diretor de Pato Branco para um lote",
+    "Dimensionar rede de drenagem pluvial ou esgoto sanitário conforme IDF Pato Branco e normas Sanepar/ABNT"
+  ]
+}

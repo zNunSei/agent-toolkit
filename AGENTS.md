@@ -19,7 +19,7 @@ C:\Projetos/
 ├── agent-toolkit/             # Unified Agent Skills & Tools Monorepo (NEVER use C:\Projetos\skills)
 │   ├── design-suite/          # Design systems, palettes, transitions tokens, React Bits
 │   ├── office-suite/          # Word (.docx), Excel (.xlsx), Deck (.pptx), PDF & images
-│   ├── civil-suite/           # CAD (AutoCAD/Civil 3D), Revit BIM, QGIS, EPANET, SWMM, earthwork
+│   ├── plugins/civil-suite/   # Plugin bundle: CAD (AutoCAD/Civil 3D), Revit BIM, QGIS, OmniBridge MCP, earthwork
 │   ├── llm-router/            # Local OpenAI router (FreeLLMAPI on port 3001) for zero-quota tasks
 │   ├── memory-engine/         # Episodic memory engine (Bun worker on port 37775)
 │   ├── git-hygiene/           # Conventional commits, diff inspection, secret leak prevention
@@ -116,28 +116,9 @@ The workspace provides the global `ecosystem` CLI command hub to orchestrate dev
 
 ---
 
-## 4. Live CAD, BIM & GIS Operations (`civil-suite` + `tools/omnibridge-mcp`)
+## 4. Live CAD, BIM & GIS Operations (`civil-suite` plugin)
 
-For technical drafting, infrastructure design, and territorial analysis, agents have access to dual execution pipelines:
-
-1. **Live Interactive Desktop (OmniBridge)**:
-   Connects directly to running sessions of AutoCAD 2027, Civil 3D, Revit, and QGIS on Windows.
-   - MCP tools: `cad_apps` (discovery), `cad_skill` (syntax guide), `cad_read` (inspection), `cad_modify` (single-transaction modifications), `cad_screenshot` (viewport verification).
-   - Fast CLI helper:
-     ```powershell
-     python C:\Projetos\agent-toolkit\civil-suite\scripts\omnibridge_civil.py status
-     python C:\Projetos\agent-toolkit\civil-suite\scripts\omnibridge_civil.py inspect <autocad|civil3d|revit|qgis>
-     python C:\Projetos\agent-toolkit\civil-suite\scripts\omnibridge_civil.py screenshot <app> -o viewport.png
-     python C:\Projetos\agent-toolkit\civil-suite\scripts\omnibridge_civil.py exec <app> -c "..." [--modify] [-s "Summary"]
-     ```
-   - Viewport verification requirement: Always capture and inspect viewport screenshots via `cad_screenshot` or `omnibridge_civil.py screenshot` before confirming technical drawings or BIM edits.
-
-2. **Headless Batch Processing (`accoreconsole` & ArtCraft)**:
-   For batch cleaning, DWG/DXF audits, or background exports without GUI:
-   ```powershell
-   python C:\Projetos\agent-toolkit\civil-suite\scripts\autocad_console.py -i input.dwg --audit --purge --dxfout output.dxf
-   python C:\Projetos\agent-toolkit\cli-generator\scripts\artcraft_bridge.py cad info drawing.dwg --json
-   ```
+Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screenshot verification rules, and headless `accoreconsole` batch scripts are bundled in the **`civil-suite` plugin** (`C:\Projetos\agent-toolkit\plugins\civil-suite\`), registered via `~/.gemini/config/plugins.json`. Enable or disable the `civil-suite` plugin in Antigravity Customizations to toggle its skill, rules, and `omnibridge` MCP server together.
 
 ---
 

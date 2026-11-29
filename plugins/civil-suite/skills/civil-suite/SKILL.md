@@ -22,10 +22,10 @@ Assistente técnico unificado de engenharia civil, infraestrutura de loteamentos
 ## 1. Conexão ao vivo com softwares de engenharia (OmniBridge)
 
 ```powershell
-python C:\Projetos\agent-toolkit\civil-suite\scripts\omnibridge_civil.py status
-python C:\Projetos\agent-toolkit\civil-suite\scripts\omnibridge_civil.py inspect <autocad|civil3d|revit|qgis>
-python C:\Projetos\agent-toolkit\civil-suite\scripts\omnibridge_civil.py screenshot <app> -o viewport.png
-python C:\Projetos\agent-toolkit\civil-suite\scripts\autocad_console.py -i input.dwg --audit --purge --dxfout output.dxf
+python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\omnibridge_civil.py status
+python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\omnibridge_civil.py inspect <autocad|civil3d|revit|qgis>
+python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\omnibridge_civil.py screenshot <app> -o viewport.png
+python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\autocad_console.py -i input.dwg --audit --purge --dxfout output.dxf
 ```
 
 ---
@@ -45,13 +45,13 @@ Carregue os arquivos de referência apenas quando a tarefa correspondente for ac
 - **Script executável:**
   ```powershell
   # Esgoto: declividade mínima por tensão trativa tau >= 1.0 Pa
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\infra_calc.py esgoto --vazao 2.0 [--dn 150]
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\infra_calc.py esgoto --vazao 2.0 [--dn 150]
   # Drenagem: intensidade IDF Pato Branco e vazão de pico Racional
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\infra_calc.py drenagem --area 3.5 --runoff 0.65 --tr 10 --tc 12
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\infra_calc.py drenagem --area 3.5 --runoff 0.65 --tr 10 --tc 12
   # Água: perda de carga Hazen-Williams e velocidade
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\infra_calc.py agua --vazao 5.0 --dn 75
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\infra_calc.py agua --vazao 5.0 --dn 75
   # Pavimentação: cálculo de tráfego N e espessura total equivalente H20 (DNER)
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\infra_calc.py pavimento --v0 800 --taxa 0.03 --anos 10 --fv 2.5 --cbr 6.0
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\infra_calc.py pavimento --v0 800 --taxa 0.03 --anos 10 --fv 2.5 --cbr 6.0
   ```
 
 ### B. Legislação municipal de Pato Branco (PR)
@@ -60,7 +60,7 @@ Carregue os arquivos de referência apenas quando a tarefa correspondente for ac
 - **Script executável:**
   ```powershell
   # Validação de TO, CA Básico/Máximo, Outorga Onerosa (OODC) e Permeabilidade
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\pato_branco_calc.py --zona ZUM --terreno 450 --projecao 280 --construida 750 --permeavel 80
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\pato_branco_calc.py --zona ZUM --terreno 450 --projecao 280 --construida 750 --permeavel 80
   ```
 
 ### C. Normas estaduais do Paraná
@@ -86,15 +86,15 @@ Carregue os arquivos de referência apenas quando a tarefa correspondente for ac
 - **Script executável:**
   ```powershell
   # Quantitativos (QTO) de modelo IFC para planilha e JSON
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\ddc_pipeline.py ifc-qto modelo.ifc -o quantitativo.xlsx
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\ddc_pipeline.py ifc-qto modelo.ifc -o quantitativo.xlsx
   # Extração de blocos e extensões lineares de CAD/DXF
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\ddc_pipeline.py dwg-qto desenho.dxf -o quantitativo.json
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\ddc_pipeline.py dwg-qto desenho.dxf -o quantitativo.json
   # Auditoria de integridade e requisitos de informação (IDS check)
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\ddc_pipeline.py ids-check modelo.ifc
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\ddc_pipeline.py ids-check modelo.ifc
   # Pegada de carbono incorporado (LCA A1-A3) por volume de materiais
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\ddc_pipeline.py co2-calc --concreto 350 --alvenaria 120 --asfalto 50
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\ddc_pipeline.py co2-calc --concreto 350 --alvenaria 120 --asfalto 50
   # Índices de prazo e custo de canteiro (EVM: SPI, CPI, SV, CV)
-  python C:\Projetos\agent-toolkit\civil-suite\scripts\ddc_pipeline.py kpi-calc --pv 500000 --ev 480000 --ac 495000
+  python C:\Projetos\agent-toolkit\plugins\civil-suite\skills\civil-suite\scripts\ddc_pipeline.py kpi-calc --pv 500000 --ev 480000 --ac 495000
   ```
 
 ---

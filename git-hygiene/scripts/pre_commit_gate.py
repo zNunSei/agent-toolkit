@@ -37,15 +37,22 @@ EXCLUDED_FROM_SLOP = [
     "agents.md",
 ]
 
-def get_staged_files(repo_path: Path) -> list[str]:
+def get_staged_entries(repo_path: Path) -> list[tuple[str, str]]:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo_path), "diff", "--name-only", "--cached"],
+            ["git", "-C", str(repo_path), "diff", "--cached", "--name-status", "-M"],
             capture_output=True,
             text=True,
             check=False,
         )
-        return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+        entries = []
+        for line in proc.stdout.splitlines():
+            parts = line.strip().split("\t")
+            if len(parts) >= 2:
+                status = parts[0]
+                path = parts[-1]
+                entries.append((status, path))
+        return entries
     except Exception:
         return []
 
@@ -55,9 +62,9 @@ def main():
     args = parser.parse_args()
 
     repo = Path(args.repo).resolve()
-    staged = get_staged_files(repo)
+    staged_entries = get_staged_entries(repo)
 
-    if not staged:
+    if not staged_entries:
         # Nothing staged, allow git commit to report 'no changes'
         return 0
 
@@ -67,16 +74,20 @@ def main():
 
     failures = []
 
-    # 1. Sensitive Files Check
-    for f in staged:
+    # 1. Sensitive Files Check (all non-deleted staged paths, including renames)
+    for status, f in staged_entries:
+        if status == "D":
+            continue
         f_lower = f.lower().replace("\\", "/")
         for forbidden in FORBIDDEN_FILES:
             if forbidden in f_lower:
                 failures.append(f"ARQUIVO PROTEGIDO: '{f}' parece conter credenciais/segredos sensíveis.")
 
-    # 2. Human Writer Anti-Slop Check on staged documents
+    # 2. Human Writer Anti-Slop Check on added/modified documents (skip pure R100 renames)
     if SLOP_LINTER.exists():
-        for f in staged:
+        for status, f in staged_entries:
+            if status in ("D", "R100"):
+                continue
             target_path = repo / f
             if any(target_path.name.lower() == exc.lower() for exc in EXCLUDED_FROM_SLOP):
                 continue
@@ -108,7 +119,7 @@ def main():
         print("\nCorrija os problemas acima antes de realizar o commit.\n")
         return 1
 
-    print(f"✓ Gate Aprovado: {len(staged)} arquivo(s) verificado(s) com sucesso.")
+    print(f"✓ Gate Aprovado: {len(staged_entries)} arquivo(s) verificado(s) com sucesso.")
     return 0
 
 if __name__ == "__main__":
