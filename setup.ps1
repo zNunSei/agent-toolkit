@@ -35,15 +35,30 @@ if (Test-Path $LegacySkillsDir) {
     }
 }
 
-# 2. Registrar todas as skills de agent-toolkit em ~/.gemini/config/skills.json
+# 2. Registrar todas as skills de agent-toolkit em ~/.gemini/config/skills.json (UTF-8 sem BOM)
+$Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $SkillsJsonPath = Join-Path $ConfigDir "skills.json"
 $SkillEntries = Get-ChildItem -Path $ToolkitDir -Directory |
     Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
     Sort-Object Name |
     ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
 $SkillsConfig = @{ entries = @($SkillEntries) } | ConvertTo-Json -Depth 3
-Set-Content -Path $SkillsJsonPath -Value $SkillsConfig -Encoding UTF8
+[System.IO.File]::WriteAllText($SkillsJsonPath, $SkillsConfig, $Utf8NoBom)
 Write-Host "  [REGISTRADO] $($SkillEntries.Count) skills em $SkillsJsonPath" -ForegroundColor Green
+
+# 2b. Registrar plugins locais de agent-toolkit/plugins em ~/.gemini/config/plugins.json (UTF-8 sem BOM)
+$ToolkitPluginsDir = Join-Path $ToolkitDir "plugins"
+$PluginsJsonPath = Join-Path $ConfigDir "plugins.json"
+$LocalPluginCount = 0
+if (Test-Path $ToolkitPluginsDir) {
+    $LocalPlugins = @(Get-ChildItem -Path $ToolkitPluginsDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "plugin.json") })
+    $LocalPluginCount = $LocalPlugins.Count
+    if ($LocalPluginCount -gt 0) {
+        $PluginsConfig = @{ entries = @(@{ path = ($ToolkitPluginsDir -replace "\\", "/") }) } | ConvertTo-Json -Depth 3
+        [System.IO.File]::WriteAllText($PluginsJsonPath, $PluginsConfig, $Utf8NoBom)
+        Write-Host "  [REGISTRADO] $LocalPluginCount plugin(s) locais em $PluginsJsonPath" -ForegroundColor Green
+    }
+}
 
 # 3. Copiar AGENTS.md para o diretório pai (ex: C:\Projetos\AGENTS.md) como fonte única de regras
 $SourceAgents = Join-Path $ToolkitDir "AGENTS.md"

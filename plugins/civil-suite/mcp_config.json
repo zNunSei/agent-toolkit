@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "omnibridge": {
+      "command": "C:\\Users\\Cassio\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\omnibridge.EXE",
+      "args": [
+        "serve"
+      ]
+    }
+  }
+}
