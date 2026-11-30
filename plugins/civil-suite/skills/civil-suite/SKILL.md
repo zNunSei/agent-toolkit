@@ -81,6 +81,7 @@ Carregue os arquivos de referência apenas quando a tarefa correspondente for ac
 - **Canteiro e campo (RDO, RFI, Segurança NR-18):** `references/campo/` e `scripts/rdo_generator.py`
 - **Projetos, memoriais e BIM (IfcOpenShell / Clashes MEP):** `references/projetos_bim/` e `scripts/ifc_extractor.py`
 - **Auditoria determinística de DXF, diff de revisões, zonas e CRS:** `references/projetos_bim/dxf_auditoria_e_diff.md` e `scripts/dxf_inspector.py`
+- **CAD paramétrico 3D (`build123d`), FEA linear (CalculiX) e pranchas ISO:** `references/projetos_bim/cad_parametrico_e_fea.md`
 - **Contratos, construtibilidade, risco contratual e aditivos (Lei 14.133 / Go-No-Go):** `references/contratos/` (`risco_contratual_e_aditivos.md`, `matriz_go_no_go.md`, `notificacao_pleito.md`)
 
 ### F. Urbanismo quantitativo, masterplan e ruas completas
