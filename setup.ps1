@@ -89,7 +89,7 @@ $MissingPlugins = $RequiredPlugins | Where-Object { -not (Test-Path (Join-Path $
 if ($MissingPlugins.Count -gt 0) {
     Write-Host "`n[AÇÃO NECESSÁRIA / AVISO AO ANTIGRAVITY]" -ForegroundColor Red
     Write-Host "Plugins ausentes no Antigravity: $($MissingPlugins -join ', ')" -ForegroundColor Yellow
-    Write-Host "Peça ao usuário para instalar/ativar esses plugins no Marketplace do Antigravity e autenticar a conta Google antes de rodar 'ecosystem restore-mem'." -ForegroundColor Yellow
+    Write-Host "Peça ao usuário para instalar/ativar esses plugins no Marketplace do Antigravity e autenticar a conta Google para usar as integrações do Google Workspace." -ForegroundColor Yellow
 } else {
     Write-Host "  [OK] Plugins Google Workspace e SDK presentes." -ForegroundColor Green
 }

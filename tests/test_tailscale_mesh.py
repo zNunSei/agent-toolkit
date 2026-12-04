@@ -17,10 +17,12 @@ import tailscale_mesh  # noqa: E402
 
 class TailscaleMeshTests(unittest.TestCase):
     def test_funnel_is_strictly_blocked(self):
+        self.assertIn("llm", tailscale_mesh.SERVICES)
+        self.assertNotIn("mem", tailscale_mesh.SERVICES)
         with self.assertRaises(ValueError):
             tailscale_mesh.run_tailscale(["funnel", "3001"])
         with self.assertRaises(ValueError):
-            tailscale_mesh.run_tailscale(["FUNNEL", "--bg", "37775"])
+            tailscale_mesh.run_tailscale(["FUNNEL", "--bg", "3001"])
 
     def test_choose_scheme_uses_cert_domains_and_overrides(self):
         self.assertEqual(tailscale_mesh.choose_scheme({"CertDomains": []}), "http")

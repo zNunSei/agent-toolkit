@@ -26,9 +26,6 @@ class EcosystemSmokeTests(unittest.TestCase):
     def test_sdk_civil_pipeline_help(self):
         self._run_help("civil-suite/scripts/sdk_civil_pipeline.py")
 
-    def test_sync_claude_mem_drive_help(self):
-        self._run_help("memory-engine/scripts/sync_claude_mem_drive.py")
-
     def test_infra_calc_help(self):
         self._run_help("civil-suite/scripts/infra_calc.py")
 

@@ -5,7 +5,7 @@ Scores the health and readiness of the local AI agent ecosystem (0-100).
 
 Checks:
 1. Local LLM Infrastructure (FreeLLMAPI on port 3001)
-2. Memory & Context Engine (Claude-Mem on port 37775)
+2. Memory & Context Engine (bank-memory L0/L1/L2 & ReasoningBank)
 3. Core Runtimes & Dev Tools (Python, Rust/Cargo, Node, Bun, Git, RTK)
 4. Skills & Symlink Integrity (~/.gemini/skills junctions)
 5. Quality & Anti-Slop Linters (human-writer, code-minimalist)
@@ -91,21 +91,30 @@ def audit_memory_engine() -> dict:
     max_score = 20
     details = {}
 
-    # 1. Port 37775 (Claude-Mem daemon)
-    port_open = is_port_open("127.0.0.1", 37775)
-    if port_open:
-        score += 12
-        details["port_37775"] = {"status": "PASS", "info": "Claude-Mem worker listening on port 37775"}
-    else:
-        details["port_37775"] = {"status": "WARN", "info": "Worker port 37775 offline (starts on demand)"}
-
-    # 2. Bank memory repository
+    # 1. Bank memory repository
     bank_dir = Path(r"C:\Projetos\bank-memory")
     if bank_dir.exists() and bank_dir.is_dir():
         score += 8
         details["bank_memory"] = {"status": "PASS", "info": f"Persistent store active at {bank_dir}"}
     else:
-        details["bank_memory"] = {"status": "WARN", "info": "bank-memory directory not found"}
+        details["bank_memory"] = {"status": "FAIL", "info": "bank-memory directory not found"}
+
+    # 2. L0/L1 progressive indexes
+    l0 = bank_dir / ".abstract.md"
+    l1 = bank_dir / ".overview.md"
+    if l0.exists() and l1.exists():
+        score += 6
+        details["l0_l1_indexes"] = {"status": "PASS", "info": "L0 (.abstract.md) and L1 (.overview.md) indexes present"}
+    else:
+        details["l0_l1_indexes"] = {"status": "WARN", "info": "L0/L1 indexes missing (run 'ecosystem index-memory')"}
+
+    # 3. Free memory scripts (index + ReasoningBank distillation)
+    scripts_dir = Path(r"C:\Projetos\agent-toolkit\memory-engine\scripts")
+    if (scripts_dir / "index_memory_tiers.py").exists() and (scripts_dir / "distill_trajectory.py").exists():
+        score += 6
+        details["memory_scripts"] = {"status": "PASS", "info": "index_memory_tiers.py and distill_trajectory.py ready"}
+    else:
+        details["memory_scripts"] = {"status": "FAIL", "info": "Missing memory-engine scripts"}
 
     return {"category": "Memory & Context Engine", "score": score, "max_score": max_score, "details": details}
 

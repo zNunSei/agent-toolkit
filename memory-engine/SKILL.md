@@ -1,9 +1,9 @@
 ---
 name: memory-engine
 description: >-
-  Motor de persistência de contexto e memória entre sessões para agentes de código (Antigravity CLI, Claude Code).
-  Use para resgatar histórico de decisões ("já corrigimos isso?", "como foi configurado X?"), pesquisar observações
-  passadas, gerenciar o worker daemon local, configurar provedores de IA ou destilar trajetórias de raciocínio.
+  Motor de memória declarativa e destilação de heurísticas entre sessões para agentes de código (100% local e gratuito).
+  Use para resgatar histórico de decisões ("já corrigimos isso?", "como foi configurado X?"), consultar camadas L0/L1/L2
+  em C:\Projetos\bank-memory, inicializar bancos de memória de projetos ou destilar trajetórias de raciocínio via FreeLLMAPI.
 allowed-tools:
   - run_command
   - read_file
@@ -13,67 +13,63 @@ allowed-tools:
 
 # Memory Engine (`memory-engine`)
 
-Motor de memória contínua, compressão de contexto e recuperação histórica cross-session para agentes de desenvolvimento.
+Motor local e gratuito de persistência declarativa entre sessões, baseado em `C:\Projetos\bank-memory` (Markdown versionado em repositório Git privado) com leitura progressiva em três camadas (L0/L1/L2) e destilação de aprendizados via `FreeLLMAPI` (cota zero).
 
-## 1. Roteamento sob demanda (`references/`)
+## 1. Roteamento sob demanda (`references/memory-bank/`)
 
-Consulte apenas o módulo de referência relevante para a operação solicitada:
+Consulte apenas o guia necessário para a operação:
 
-| Tópico / Especialidade | Arquivo de referência | Quando consultar |
+| Tópico | Arquivo de referência | Quando consultar |
 |---|---|---|
-| Busca progressiva em 3 etapas | [`references/progressive-search.md`](references/progressive-search.md) | Consulta a decisões, histórico e ferramentas passadas |
-| Ciclo de hooks e worker daemon | [`references/antigravity-hooks.md`](references/antigravity-hooks.md) | Configuração do `hooks.json` e serviço Bun em background |
-| Provedores de IA e privacidade | [`references/providers-and-privacy.md`](references/providers-and-privacy.md) | Configuração do FreeLLMAPI/Gemini e tags `<private>` |
-| Simbiose de memória e destilação | [`references/memory-symbiosis.md`](references/memory-symbiosis.md) | Integração Claude-Mem + `bank-memory` + ReasoningBank |
+| Esquema e convenções | [`references/memory-bank/schema.md`](references/memory-bank/schema.md) | Estrutura padrão de `MEMORY.md` e `details/` |
+| Leitura progressiva | [`references/memory-bank/reader.md`](references/memory-bank/reader.md) | Protocolo de consulta sem desperdício de tokens |
+| Escrita e atualização | [`references/memory-bank/writer.md`](references/memory-bank/writer.md) | Registro incremental de decisões e progresso |
+| Templates base | [`references/memory-bank/templates.md`](references/memory-bank/templates.md) | Modelos de documentos por projeto |
+| Regras avançadas | [`references/memory-bank/advanced-rules.md`](references/memory-bank/advanced-rules.md) | Higiene, particionamento e limites de tamanho |
+| Prompt de leitura | [`references/memory-bank/memory-reader-prompt.md`](references/memory-bank/memory-reader-prompt.md) | Recuperação direcionada de fatos do projeto |
 
 ---
 
 ## 2. Utilitários executáveis (`scripts/`)
 
-Comandos operacionais de terminal:
-
-### A. Gerenciamento do serviço de memória
+### A. Busca e indexação progressiva (L0 / L1 / L2)
 ```powershell
-# Verificar status do worker e integridade do banco SQLite
-npx claude-mem status
-
-# Reiniciar serviço em segundo plano
-npx claude-mem restart
-
-# Inspecionar logs de execução do worker
-npx claude-mem logs
-```
-
-### B. Destilação de aprendizado contínuo (ReasoningBank)
-Consolida soluções de problemas complexos em heurísticas permanentes no `bank-memory`, separando **instincts globais** (padrões de ferramenta/estilo reutilizáveis) de **instincts de projeto** (regras específicas de `civil-core`, `athletics-hub`, etc.):
-```powershell
-python C:\Projetos\agent-toolkit\memory-engine\scripts\distill_trajectory.py --task "<problema>" --solution "<solucao>" --title "<slug>"
-```
-
-### C. Gestão do banco de memória declarativo (camadas L0/L1/L2)
-```powershell
-# Listar bancos de memória de projetos
-powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 list
-
-# Gerar/atualizar índices L0 (.abstract.md) e L1 (.overview.md)
+# Gerar ou atualizar índices L0 (.abstract.md) e L1 (.overview.md)
 ecosystem index-memory
 
-# Ler L0 ou L1 antes de abrir arquivos L2 completos
+# Ler L0 ou L1 antes de abrir arquivos Markdown completos (L2)
 ecosystem index-memory --read agent-toolkit --tier l0
 ecosystem index-memory --read agent-toolkit --tier l1
 
-# Busca com escopo de subárvore priorizando L0/L1
+# Busca direcionada por escopo
 ecosystem index-memory --search "<termo>" --scope trajectories
+```
+
+### B. Destilação de aprendizado contínuo (ReasoningBank via FreeLLMAPI)
+Consolida soluções de problemas recorrentes em heurísticas permanentes dentro de `C:\Projetos\bank-memory\trajectories\`:
+```powershell
+ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>"
+```
+
+### C. Gestão de bancos de memória por projeto
+```powershell
+# Listar bancos disponíveis
+powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 list
+
+# Inicializar banco para um novo projeto
+powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 init <projeto>
+
+# Verificar integridade dos índices e scripts locais
+powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 status
 ```
 
 ---
 
 ## 3. Diretriz de consulta progressiva
-Nunca execute despejos brutos de dados. Siga sempre o protocolo:
-- **Claude-Mem**: `search` (~50 tokens/item) → `timeline` → `get_observations` apenas nos IDs escolhidos.
-- **Bank-Memory (`C:\Projetos\bank-memory`)**: ler `.abstract.md` (**L0**) e `.overview.md` (**L1**) antes de carregar arquivos Markdown completos (**L2**). Após alterar memórias, rodar `ecosystem index-memory`.
+Leia primeiro `.abstract.md` (**L0**) e `.overview.md` (**L1**) antes de abrir arquivos Markdown completos (**L2**) em `C:\Projetos\bank-memory`. Após registrar decisões ou trajetórias, atualize os índices com `ecosystem index-memory` e sincronize no GitHub privado com `ecosystem sync`.
 
 ## 4. Integração automática (Handoffs)
-- **Redação de memórias**: seguir `human-writer` ao gravar ADRs e trajetórias em `bank-memory`.
-- **Backup e sincronização**: após destilar aprendizados, versionar `bank-memory` via `git-hygiene` (`ecosystem sync`) e enviar snapshot SQLite para `gdrive` (`ecosystem backup-mem`).
-- **Acionamento por outras skills**: recebe destilações de `rust-engineer`, `deep-research` e `git-hygiene` após bugs ou decisões estruturais.
+- **Redação limpa**: aplicar `human-writer` ao registrar ADRs, resumos e trajetórias em `bank-memory`.
+- **Destilação com cota zero**: `distill_trajectory.py` delega inferência para `llm-router` (`FreeLLMAPI`).
+- **Backup e sincronização**: versionar alterações de `bank-memory` no GitHub privado via `git-hygiene` (`ecosystem sync`).
+- **Acionamento por outras skills**: recebe destilações de `rust-engineer`, `deep-research` e `git-hygiene` após correções ou decisões arquiteturais.

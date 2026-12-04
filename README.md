@@ -19,7 +19,7 @@ agent-toolkit/
 ├── llm-router/        # Servidor FreeLLMAPI local (porta 3001) para roteamento com cota zero
 ├── token-compressor/  # Headroom (SmartCrusher, AST code compressor e cache CCR reversível)
 ├── rtk/               # Rust Token Killer: proxy de terminal (<10ms) que limpa ruído de stdout/stderr
-├── memory-engine/     # Claude-Mem (worker SQLite FTS5) e ReasoningBank (destilação de heurísticas)
+├── memory-engine/     # Memória declarativa L0/L1/L2 (bank-memory) e ReasoningBank (destilação)
 ├── code-minimalist/   # Filosofia Ponytail: menor diff funcional, auditoria de grafo e barreira anti-drift
 ├── code-graph/        # Graphify: grafo de dependências AST, detecção de nós centrais e comunidades
 ├── cli-generator/     # CLI-Anything: transformação de software desktop em CLIs com modo --json e REPL
@@ -104,9 +104,9 @@ Este ecossistema funciona em arquitetura híbrida com dois repositórios privado
    - **[AVISO AO ANTIGRAVITY]** Se o `setup.ps1` apontar plugins ausentes (`gdrive`, `gdocs`, `gsheets`, `gmail`, `gcalendar`, `gslides`, `gemini-api`, `google-antigravity-sdk`), **avise o usuário imediatamente** para instalá-los no Marketplace do Antigravity e autenticar a conta Google (lista completa em `agent-setup/templates/config.json`).
    - Se `C:\Projetos\tools\freellmapi\.env` não existir, **avise o usuário** para criá-lo com `FREELLMAPI_API_KEY=...`.
 
-5. **Restaurar memória episódica (`claude-mem.db`) e iniciar o roteador**:
+5. **Indexar memória declarativa e iniciar o roteador**:
    ```powershell
-   python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py restore-mem
+   python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py index-memory
    python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py server start
    python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py audit
    ```
@@ -232,7 +232,7 @@ python civil-suite/scripts/sdk_civil_pipeline.py <arquivo> --task "extrair quant
 - Headroom: utilitário SmartCrusher para reestruturação colunar de arquivos JSON extensos e recuperação por cache CCR (Compress-Cache-Retrieve).
 
 ### Memória persistente entre sessões (`memory-engine`)
-- Claude-Mem: serviço SQLite com motor de busca FTS5 para preservar decisões e contexto técnico entre sessões sucessivas.
+- Memory Engine: índices L0/L1/L2 sobre `C:\Projetos\bank-memory` e destilação de trajetórias (`ReasoningBank`) via `FreeLLMAPI`.
 - ReasoningBank: registro e reutilização de heurísticas consolidadas para soluções de engenharia e problemas de compilação.
 
 ### Código minimalista, revisão adversarial e anti-drift (`code-minimalist` e `git-hygiene`)
@@ -269,4 +269,4 @@ O utilitário `ecosystem` organiza as rotinas frequentes de desenvolvimento:
 
 ## 7. Licença e integridade
 
-Distribuído sob licenças MIT e Apache-2.0. Os motores e módulos de terceiros integrados (como EPANET, SWMM, Claude-Mem, Headroom, Agent Reach e SkillSpector) mantêm os termos de licença originais descritos em seus subdiretórios.
+Distribuído sob licenças MIT e Apache-2.0. Os motores e módulos de terceiros integrados (como EPANET, SWMM, Headroom, Agent Reach e SkillSpector) mantêm os termos de licença originais descritos em seus subdiretórios.
