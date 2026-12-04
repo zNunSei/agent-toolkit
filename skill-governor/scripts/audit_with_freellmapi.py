@@ -8,13 +8,15 @@ to eliminate cloud API quota consumption.
 """
 
 import os
+import re
 import sys
 import json
 import argparse
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+VERDICT_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}(APPROVE|MANUAL_REVIEW_REQUIRED|BLOCKED|CAUTION|REJECT)\b", re.I)
 
 SEMANTIC_AUDIT_PROMPT_TEMPLATE = """
 You are an expert AI Agent Security Auditor.
@@ -35,11 +37,23 @@ Evaluate the skill along two independent review lines:
 2. Semantic intent, permission fit, hidden behaviors, untrusted command executions, network access, and user control.
 
 Deliver your final audit in clear, structured Markdown:
-- **Verdict**: [APPROVE | CAUTION | REJECT]
+- **Verdict**: [APPROVE | MANUAL_REVIEW_REQUIRED | BLOCKED]
 - **Risk Score / Summary**: Brief assessment of severity and justification.
 - **Key Findings & Evidence**: Specific files, tools, or lines requiring attention.
 - **Recommendations**: Concrete remediation steps or sandbox precautions.
 """
+
+def parse_verdict(text: str) -> str:
+    """Extract deterministic audit verdict from semantic review output."""
+    matches = [m.upper() for m in VERDICT_RE.findall(text or "")]
+    if any(v in ("BLOCKED", "REJECT") for v in matches):
+        return "BLOCKED"
+    if any(v in ("MANUAL_REVIEW_REQUIRED", "CAUTION") for v in matches):
+        return "MANUAL_REVIEW_REQUIRED"
+    if "APPROVE" in matches:
+        return "APPROVE"
+    return "UNKNOWN"
+
 
 def main():
     parser = argparse.ArgumentParser(description="Audit an AI agent skill using SkillSpector + FreeLLMAPI router.")
@@ -61,12 +75,17 @@ def main():
             text=True,
             check=False
         )
-        static_report = proc.stdout.strip()
-        if proc.returncode != 0 and not static_report:
-            print(f"SkillSpector error: {proc.stderr}", file=sys.stderr)
-            static_report = json.dumps({"error": proc.stderr, "exit_code": proc.returncode})
-    except Exception as e:
-        static_report = json.dumps({"error": str(e)})
+    except OSError as exc:
+        print(f"Error: Failed to execute skillspector: {exc}", file=sys.stderr)
+        sys.exit(2)
+
+    static_report = proc.stdout.strip()
+    try:
+        json.loads(static_report)
+    except json.JSONDecodeError as exc:
+        err_msg = proc.stderr.strip() or static_report or f"exit code {proc.returncode}"
+        print(f"Error: SkillSpector failed to produce valid JSON ({exc}): {err_msg}", file=sys.stderr)
+        sys.exit(2)
 
     # Read SKILL.md if present
     skill_md_path = target_path / "SKILL.md" if target_path.is_dir() else target_path
@@ -87,6 +106,10 @@ def main():
         tf.write(prompt_content)
         temp_prompt_file = tf.name
 
+    if not ROUTER_SCRIPT.exists():
+        print(f"Error: Router script not found at {ROUTER_SCRIPT}", file=sys.stderr)
+        sys.exit(2)
+
     print(f"[3/3] Delegating semantic audit to FreeLLMAPI ({args.model}) with stacked compression...")
     cmd = [
         sys.executable,
@@ -99,12 +122,17 @@ def main():
 
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        output = res.stdout
+        output = res.stdout.strip()
     finally:
         try:
             os.remove(temp_prompt_file)
-        except OSError:
-            pass
+        except OSError as exc:
+            print(f"Warning: could not remove temp file {temp_prompt_file}: {exc}", file=sys.stderr)
+
+    if res.returncode != 0 or not output:
+        err_msg = res.stderr.strip() or f"exit code {res.returncode}"
+        print(f"Error: FreeLLMAPI semantic audit failed: {err_msg}", file=sys.stderr)
+        sys.exit(2)
 
     if args.output:
         out_path = Path(args.output).resolve()
@@ -115,6 +143,11 @@ def main():
     print("\n" + "=" * 60)
     print(output)
     print("=" * 60)
+
+    verdict = parse_verdict(output)
+    if verdict != "APPROVE":
+        print(f"Audit did not approve skill (verdict={verdict}).", file=sys.stderr)
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

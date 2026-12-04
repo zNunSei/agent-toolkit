@@ -17,13 +17,36 @@ import sys
 from pathlib import Path
 
 TOOLKIT_ROOT = Path(r"C:\Projetos\agent-toolkit")
-GEMINI_SKILLS = Path(os.environ.get("USERPROFILE", r"C:\Users\Cassio")) / ".gemini" / "skills"
+SETUP_SCRIPT = TOOLKIT_ROOT / "setup.ps1"
 AUDIT_SCRIPT = TOOLKIT_ROOT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
+
+PACKAGE_DESCRIPTOR_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*(?:@[A-Za-z0-9][A-Za-z0-9._-]*)?$")
+SKILL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+APPROVE_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}APPROVE\b", re.I)
+BLOCK_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}(?:BLOCKED|REJECT|MANUAL_REVIEW_REQUIRED|CAUTION)\b", re.I)
+
+
+def is_valid_package_descriptor(pkg: str) -> bool:
+    """Validate owner/repo[@skill] descriptor to prevent shell/path injection."""
+    return bool(pkg and ".." not in pkg and PACKAGE_DESCRIPTOR_RE.match(pkg))
+
+
+def audit_passed(returncode: int, stdout: str) -> bool:
+    """Fail-closed check: require exit code 0, explicit APPROVE, and no blocking verdict."""
+    if returncode != 0 or not stdout:
+        return False
+    if BLOCK_RE.search(stdout):
+        return False
+    return bool(APPROVE_RE.search(stdout))
+
+
+def _npx_executable() -> str:
+    return shutil.which("npx") or shutil.which("npx.cmd") or "npx"
 
 
 def cmd_find(args: argparse.Namespace) -> int:
     """Searches skills via the npx skills find CLI."""
-    cmd = ["npx", "skills", "find", args.query]
+    cmd = [_npx_executable(), "skills", "find", args.query]
     if args.owner:
         cmd.extend(["--owner", args.owner])
 
@@ -32,7 +55,7 @@ def cmd_find(args: argparse.Namespace) -> int:
             cmd,
             capture_output=True,
             text=True,
-            shell=True,
+            shell=False,
             timeout=args.timeout,
             encoding="utf-8",
             errors="replace"
@@ -85,21 +108,27 @@ def cmd_find(args: argparse.Namespace) -> int:
 def cmd_install(args: argparse.Namespace) -> int:
     """Safely downloads, audits via skill-governor, and registers a skill into agent-toolkit."""
     target_package = args.package
-    skill_name = args.name
+    if not is_valid_package_descriptor(target_package):
+        print(f"[ERROR] Invalid package descriptor: '{target_package}'", file=sys.stderr)
+        return 1
 
+    skill_name = args.name
     if not skill_name:
-        # Extract skill name from package if formatted as owner/repo@skill
         if "@" in target_package:
             skill_name = target_package.split("@")[-1]
         else:
             skill_name = target_package.split("/")[-1]
 
+    if not SKILL_NAME_RE.match(skill_name) or ".." in skill_name:
+        print(f"[ERROR] Invalid skill name: '{skill_name}'", file=sys.stderr)
+        return 1
+
     staging_dir = TOOLKIT_ROOT / "lab" / f"staging_{skill_name}"
     staging_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"[1/4] Fetching skill package '{target_package}' into staging area...")
-    add_cmd = ["npx", "skills", "add", target_package, "--copy", "-y"]
-    res = subprocess.run(add_cmd, cwd=str(staging_dir), shell=True, capture_output=True, text=True)
+    add_cmd = [_npx_executable(), "skills", "add", target_package, "--copy", "-y"]
+    res = subprocess.run(add_cmd, cwd=str(staging_dir), shell=False, capture_output=True, text=True)
     if res.returncode != 0:
         print(f"[ERROR] Failed fetching skill: {res.stderr or res.stdout}", file=sys.stderr)
         return 1
@@ -113,14 +142,20 @@ def cmd_install(args: argparse.Namespace) -> int:
     fetched_skill_dir = candidates[0].parent
     print(f"[2/4] Skill source located at: {fetched_skill_dir}")
 
-    # Run security audit via skill-governor
+    # Run security audit via skill-governor (fail-closed)
     if not args.skip_audit:
         print("[3/4] Running mandatory security audit via skill-governor...")
         audit_cmd = [sys.executable, str(AUDIT_SCRIPT), str(fetched_skill_dir)]
         audit_res = subprocess.run(audit_cmd, capture_output=True, text=True)
-        print(audit_res.stdout)
-        if "REJECT" in audit_res.stdout:
-            print("[CRITICAL] Security audit REJECTED the skill. Installation aborted.", file=sys.stderr)
+        if audit_res.stdout:
+            print(audit_res.stdout)
+        if audit_res.stderr:
+            print(audit_res.stderr, file=sys.stderr)
+        if not audit_passed(audit_res.returncode, audit_res.stdout):
+            print(
+                f"[CRITICAL] Security audit did not return APPROVE (exit={audit_res.returncode}). Installation aborted.",
+                file=sys.stderr,
+            )
             shutil.rmtree(staging_dir, ignore_errors=True)
             return 1
 
@@ -138,13 +173,15 @@ def cmd_install(args: argparse.Namespace) -> int:
     shutil.copytree(fetched_skill_dir, final_dir)
     shutil.rmtree(staging_dir, ignore_errors=True)
 
-    # Link junction in ~/.gemini/skills
-    if GEMINI_SKILLS.exists():
-        junction_path = GEMINI_SKILLS / skill_name
-        if junction_path.exists():
-            subprocess.run(["cmd", "/c", f'rmdir "{junction_path}"'], capture_output=True)
-        mk_res = subprocess.run(["cmd", "/c", f'mklink /J "{junction_path}" "{final_dir}"'], capture_output=True, text=True)
-        print(f"[OK] Linked into Antigravity: {junction_path} -> {final_dir}")
+    # Register in ~/.gemini/config/skills.json via setup.ps1
+    if SETUP_SCRIPT.exists():
+        subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SETUP_SCRIPT)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        print(f"[OK] Registered in ~/.gemini/config/skills.json via {SETUP_SCRIPT.name}")
 
     print(f"[SUCCESS] Skill '{skill_name}' successfully installed and registered in agent-toolkit!")
     return 0

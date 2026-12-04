@@ -11,7 +11,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 
 def main():
     parser = argparse.ArgumentParser(description="Fetch via agent-reach and analyze with FreeLLMAPI.")

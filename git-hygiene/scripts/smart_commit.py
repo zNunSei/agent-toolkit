@@ -8,7 +8,7 @@ import sys
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 FORBIDDEN_FILES = [".env", "service-account.json", ".session_email", "id_rsa", ".pem", ".key"]
 
 def main():
