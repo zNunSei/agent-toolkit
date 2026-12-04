@@ -9,7 +9,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 
 EXTRACT_PROMPT = """
 You are a senior technical technical analyst.

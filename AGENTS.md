@@ -55,6 +55,11 @@ C:\Projetos/
 ### A. Ponytail Philosophy (`code-minimalist`)
 Write the leanest diff that completely solves the problem. Avoid single-use wrappers, speculative abstractions, or unnecessary dependencies.
 
+- **Think Before Coding**: State assumptions explicitly; surface multiple interpretations and tradeoffs before acting; push back on unnecessary complexity; ask when confused.
+- **Simplicity First**: Minimum code that solves the problem — no unrequested features, single-use abstractions, speculative configurability, or handling for impossible scenarios.
+- **Surgical Changes**: Every changed line must trace directly to the user's request. Do not reformat or refactor adjacent working code; remove only orphans created by your own edits (mention pre-existing dead code instead of deleting it).
+- **Goal-Driven Execution**: Convert imperative tasks into verifiable success criteria (reproducing test, failing check, before/after verification) and loop until verified.
+
 Before marking non-trivial tasks as completed, execute the verification loop:
 1. Syntax and static types check
 2. Linter execution

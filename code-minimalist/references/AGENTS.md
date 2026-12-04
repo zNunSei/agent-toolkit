@@ -12,6 +12,14 @@ Read the task and the code it touches. List every place your change must reach: 
 - If a simpler approach exists, say so immediately. Push back against unnecessary complexity.
 - If requirements are unclear, stop. Name what is confusing and ask one targeted question.
 
+### Goal-Driven Execution (Karpathy Discipline)
+- Convert imperative tasks into verifiable goals:
+  - "Add validation" -> write tests for invalid inputs, then make them pass.
+  - "Fix the bug" -> write a test that reproduces it, then make it pass.
+  - "Refactor X" -> ensure tests pass before and after.
+- For multi-step work, state a brief plan using `1. [Step] -> verify: [check]`.
+- Signal that guidelines are working: fewer unrelated lines in diffs, fewer rewrites from overcomplication, and clarifying questions raised before editing.
+
 ### Out of Scope Unless Asked (Kitesurf Boundary Discipline)
 - Before writing code, state what is intentionally **OUT OF SCOPE** for the current task.
 - Resist adding peripheral capabilities, extra formats, or premature caching not requested.

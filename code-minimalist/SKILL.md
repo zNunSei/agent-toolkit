@@ -28,6 +28,7 @@ Applies radical minimalism: the smallest complete change that solves the problem
 - **Compact agent rules**: [AGENTS.md](references/AGENTS.md)
 - **Benchmarks & metrics**: [benchmarks.md](references/benchmarks.md)
 - **Idiomatic before/after patterns**: [examples/](references/examples/)
+- **Karpathy coding examples**: [karpathy-before-after.md](references/examples/karpathy-before-after.md)
 
 ## Fast-Path CLI Tools
 

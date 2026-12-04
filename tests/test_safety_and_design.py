@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Unit tests for validate_tool_call.py (PreToolUse guard) and extract_design_md.py."""
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -11,6 +12,15 @@ from pathlib import Path
 TOOLKIT = Path(r"C:\Projetos\agent-toolkit")
 GUARD_SCRIPT = TOOLKIT / "skill-governor" / "scripts" / "validate_tool_call.py"
 DESIGN_SCRIPT = TOOLKIT / "design-suite" / "scripts" / "extract_design_md.py"
+FIND_SKILLS_SCRIPT = TOOLKIT / "find-skills" / "scripts" / "find_skills_cli.py"
+AUDIT_SCRIPT = TOOLKIT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
+
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 class TestSafetyAndDesign(unittest.TestCase):
@@ -80,6 +90,35 @@ class TestSafetyAndDesign(unittest.TestCase):
             self.assertIn("--primary", design_txt)
             self.assertIn("/dashboard", site_txt)
             self.assertIn("/settings", site_txt)
+
+    def test_find_skills_fail_closed_audit(self):
+        mod = _load_module("find_skills_cli", FIND_SKILLS_SCRIPT)
+        for rc, out in (
+            (1, "- **Verdict**: APPROVE"),
+            (2, ""),
+            (0, ""),
+            (0, "- **Verdict**: BLOCKED"),
+            (0, "- **Verdict**: REJECT"),
+            (0, "- **Verdict**: MANUAL_REVIEW_REQUIRED"),
+            (0, "- **Verdict**: CAUTION"),
+        ):
+            self.assertFalse(mod.audit_passed(rc, out), f"Expected fail for rc={rc}, out={out!r}")
+        self.assertTrue(mod.audit_passed(0, "- **Verdict**: APPROVE"))
+
+    def test_find_skills_package_validation(self):
+        mod = _load_module("find_skills_cli", FIND_SKILLS_SCRIPT)
+        for bad in ("owner/repo; calc", "../evil", "-y", "", "owner/repo/../../x"):
+            self.assertFalse(mod.is_valid_package_descriptor(bad), f"Expected reject for {bad!r}")
+        for good in ("vercel-labs/agent-skills@react-best-practices", "multica-ai/andrej-karpathy-skills"):
+            self.assertTrue(mod.is_valid_package_descriptor(good), f"Expected accept for {good!r}")
+
+    def test_audit_parse_verdict(self):
+        mod = _load_module("audit_with_freellmapi", AUDIT_SCRIPT)
+        self.assertEqual(mod.parse_verdict("- **Verdict**: APPROVE"), "APPROVE")
+        self.assertEqual(mod.parse_verdict("- **Verdict**: BLOCKED"), "BLOCKED")
+        self.assertEqual(mod.parse_verdict("- **Verdict**: REJECT"), "BLOCKED")
+        self.assertEqual(mod.parse_verdict("- **Verdict**: MANUAL_REVIEW_REQUIRED"), "MANUAL_REVIEW_REQUIRED")
+        self.assertEqual(mod.parse_verdict(""), "UNKNOWN")
 
 
 if __name__ == "__main__":
