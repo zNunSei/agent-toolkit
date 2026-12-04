@@ -15,6 +15,7 @@ Commands:
     ecosystem server [start|stop]   -> Manage local FreeLLMAPI server lifecycle
     ecosystem index-memory          -> Generate/query L0/L1/L2 bank-memory indexes
     ecosystem ratchet [--repo <p>]  -> Enforce non-regression quality baseline
+    ecosystem net [cmd]             -> Manage private Tailscale Serve & Taildrop
 """
 
 import sys
@@ -36,6 +37,7 @@ SCRIPT_SYNC = Path(r"C:\Projetos\bank-memory\sync_memory.py")
 SCRIPT_MEM_DRIVE = SKILLS_DIR / "memory-engine" / "scripts" / "sync_claude_mem_drive.py"
 SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"
 SCRIPT_AGENT = SKILLS_DIR / "llm-router" / "scripts" / "sdk_agent.py"
+SCRIPT_NET = SKILLS_DIR / "cli-generator" / "scripts" / "tailscale_mesh.py"
 
 def run_py(script_path: Path, args: list[str]) -> int:
     if not script_path.exists():
@@ -109,6 +111,9 @@ def main():
 
     # 13. ratchet (non-regression quality baseline)
     subparsers.add_parser("ratchet", help="Executar catraca de qualidade (.quality-baseline.json)")
+
+    # 14. net (private Tailscale Serve & Taildrop)
+    subparsers.add_parser("net", help="Gerenciar rede privada Tailscale (status, expose, unexpose, send, receive)")
 
     args, remaining = parser.parse_known_args()
 
@@ -185,6 +190,9 @@ def main():
 
     elif args.subcommand == "ratchet":
         return run_py(SCRIPT_RATCHET, remaining)
+
+    elif args.subcommand == "net":
+        return run_py(SCRIPT_NET, remaining)
 
     return 0
 
