@@ -7,13 +7,13 @@ This document details how **RTK (Rust Token Killer)** integrates with and amplif
 ## 1. RTK + Headroom (Two-Tier Compression Pipeline)
 
 ### The Complementary Roles:
-- **RTK operates at the Shell Execution Layer**: Intercepts `stdout` and `stderr` before text ever reaches the LLM context. It runs natively in Rust in <10ms, requiring zero LLM inference.
-- **Headroom operates at the LLM Payload / Context Layer**: Optimizes JSON payloads (SmartCrusher), AST-aware code blocks, conversation histories, and RAG chunks before making API calls.
+- RTK operates at the Shell Execution Layer: intercepts `stdout` and `stderr` before text ever reaches the LLM context. It runs natively in Rust in <10ms, requiring zero LLM inference.
+- Headroom operates at the LLM Payload / Context Layer: optimizes JSON payloads (SmartCrusher), AST-aware code blocks, conversation histories, and RAG chunks before making API calls.
 
 ### Unified CCR Architecture:
 Both tools share the same lossless recovery philosophy:
-- **RTK**: `[full output: rtk recall <hash>]`
-- **Headroom**: `headroom_retrieve(key)` via local content-addressed cache.
+- RTK: `[full output: rtk recall <hash>]`
+- Headroom: `headroom_retrieve(key)` via local content-addressed cache.
 
 **Synergy in Practice**:
 1. Agent runs shell commands (e.g. `rtk cargo test`, `rtk git diff`) -> RTK trims 70–90% of raw terminal output.
@@ -75,16 +75,16 @@ Both tools share the same lossless recovery philosophy:
 
 ---
 
-## 5. RTK + Claude-Mem & Bank-Memory
+## 5. RTK + Bank-Memory (L0/L1/L2)
 
 ### Overview:
-`claude-mem` and `bank-memory` persist cross-session context, decisions, and system patterns into markdown memory banks.
+`bank-memory` persists cross-session context, decisions, and system patterns into markdown memory banks with progressive L0/L1/L2 indexing.
 
 ### Integration Points:
 1. **Lean Observation Traces**:
    When storing tool execution outcomes into memory banks (`C:\Projetos\bank-memory\<project>`), capturing RTK-compressed outputs ensures memory files don't bloat.
 2. **Context Window Rehydration**:
-   During session rehydration (`session_start_context`), smaller stored logs translate to faster re-priming and lower initial token consumption.
+   Reading `.abstract.md` (L0) and `.overview.md` (L1) before full Markdown files (L2) keeps re-priming fast and token consumption minimal.
 
 ---
 
@@ -105,6 +105,6 @@ Extracts, converts, and summarizes technical documentation and codebases into co
 
 ### Alignment:
 RTK is the quintessential **Ponytail** tool:
-- **Zero bloat**: Written in Rust, single binary, sub-millisecond execution.
-- **No speculative LLM calls**: Heuristic and rule-based rather than invoking another LLM to summarize terminal output.
-- **Smallest complete change**: Intercepts at the shell hook level, requiring zero changes to your existing workflow scripts.
+- Zero bloat: written in Rust, single binary, sub-millisecond execution.
+- No speculative LLM calls: heuristic and rule-based rather than invoking another LLM to summarize terminal output.
+- Smallest complete change: intercepts at the shell hook level, requiring zero changes to your existing workflow scripts.

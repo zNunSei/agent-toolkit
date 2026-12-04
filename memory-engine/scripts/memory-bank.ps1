@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Gerenciador do Memory Bank integrado ao Claude-Mem para o Antigravity.
+    Gerenciador local do Memory Bank (C:\Projetos\bank-memory) para o Antigravity.
 .DESCRIPTION
     Permite listar, inicializar e ler os Bancos de Memória em C:\Projetos\bank-memory.
 #>
@@ -89,8 +89,8 @@ switch ($Command) {
 
     "status" {
         Show-Header
-        Write-Host "Verificando integracao Claude-Mem + Memory Bank..." -ForegroundColor Yellow
-        
+        Write-Host "Verificando integridade do Memory Bank (L0/L1/L2)..." -ForegroundColor Yellow
+
         # 1. Bank Root
         if (Test-Path $BankRoot) {
             Write-Host "[OK] Central Bank Root: $BankRoot" -ForegroundColor Green
@@ -98,19 +98,23 @@ switch ($Command) {
             Write-Host "[ERRO] Central Bank Root nao existe." -ForegroundColor Red
         }
 
-        # 2. Worker Port
-        try {
-            $tcp = New-Object System.Net.Sockets.TcpClient
-            $async = $tcp.BeginConnect("127.0.0.1", 37775, $null, $null)
-            if ($async.AsyncWaitHandle.WaitOne(800, $false) -and $tcp.Connected) {
-                Write-Host "[OK] Claude-Mem Worker Ativo na porta 37775" -ForegroundColor Green
-                $tcp.EndConnect($async)
-            } else {
-                Write-Host "[WARN] Claude-Mem Worker nao esta respondendo na porta 37775" -ForegroundColor Yellow
-            }
-            $tcp.Close()
-        } catch {
-            Write-Host "[WARN] Nao foi possivel conectar ao worker Claude-Mem." -ForegroundColor Yellow
+        # 2. L0/L1 Indexes
+        $l0 = Join-Path $BankRoot ".abstract.md"
+        $l1 = Join-Path $BankRoot ".overview.md"
+        if ((Test-Path $l0) -and (Test-Path $l1)) {
+            Write-Host "[OK] Indices progressivos L0/L1 presentes (.abstract.md / .overview.md)" -ForegroundColor Green
+        } else {
+            Write-Host "[WARN] Indices L0/L1 ausentes. Rode 'ecosystem index-memory'." -ForegroundColor Yellow
+        }
+
+        # 3. Scripts locais
+        $scriptsDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+        $idxScript = Join-Path $scriptsDir "index_memory_tiers.py"
+        $distScript = Join-Path $scriptsDir "distill_trajectory.py"
+        if ((Test-Path $idxScript) -and (Test-Path $distScript)) {
+            Write-Host "[OK] Scripts locais ativos (index_memory_tiers.py, distill_trajectory.py)" -ForegroundColor Green
+        } else {
+            Write-Host "[ERRO] Scripts locais do memory-engine ausentes em $scriptsDir" -ForegroundColor Red
         }
     }
 }

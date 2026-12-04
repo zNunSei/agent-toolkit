@@ -51,7 +51,7 @@ Ao integrar, criar ou avaliar qualquer nova ferramenta, biblioteca ou motor no e
 - Priorize rigorosamente interfaces de linha de comando (CLI/scripts Python/binários portáteis) antes de considerar criar ou habilitar servidores MCP.
 - Justificativa: Esquemas MCP permanecem injetados no prompt do sistema em todos os turnos de todas as sessões (um único MCP pode onerar 50k a 70k tokens por turno mesmo ocioso).
 - Ferramentas CLI consom ZERO tokens de contexto durante a conversa; rodam pontualmente via shell e retornam apenas os dados estritamente necessários.
-- Servidores MCP ficam restritos a casos que exigem comunicação bidirecional contínua em tempo real (ex: OmniBridge com CAD/BIM e Claude-Mem).
+- Servidores MCP ficam restritos a casos que exigem comunicação bidirecional contínua em tempo real (ex: OmniBridge com CAD/BIM).
 
 ## Padrão de redação humana natural e anti-slop (`human-writer`)
 O padrão de escrita opera de forma contínua em qualquer resposta, memorial, apresentação ou documento técnico:

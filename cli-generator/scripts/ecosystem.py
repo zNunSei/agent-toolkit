@@ -34,7 +34,6 @@ SCRIPT_REVIEW = SKILLS_DIR / "code-minimalist" / "scripts" / "adversarial_review
 SCRIPT_RATCHET = SKILLS_DIR / "code-minimalist" / "scripts" / "quality_ratchet.py"
 SCRIPT_COMMIT = SKILLS_DIR / "git-hygiene" / "scripts" / "smart_commit.py"
 SCRIPT_SYNC = Path(r"C:\Projetos\bank-memory\sync_memory.py")
-SCRIPT_MEM_DRIVE = SKILLS_DIR / "memory-engine" / "scripts" / "sync_claude_mem_drive.py"
 SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"
 SCRIPT_AGENT = SKILLS_DIR / "llm-router" / "scripts" / "sdk_agent.py"
 SCRIPT_NET = SKILLS_DIR / "cli-generator" / "scripts" / "tailscale_mesh.py"
@@ -102,11 +101,7 @@ def main():
     # 10. agent (Google Antigravity SDK + FreeLLMAPI)
     subparsers.add_parser("agent", help="Executar agente autônomo Antigravity SDK via FreeLLMAPI")
 
-    # 11. backup-mem / restore-mem (claude-mem.db <-> Google Drive)
-    subparsers.add_parser("backup-mem", help="Fazer backup seguro do claude-mem.db para o Google Drive")
-    subparsers.add_parser("restore-mem", help="Restaurar claude-mem.db do Google Drive")
-
-    # 12. index-memory (L0/L1/L2 progressive bank-memory index)
+    # 11. index-memory (L0/L1/L2 progressive bank-memory index)
     subparsers.add_parser("index-memory", help="Gerar/consultar índices L0/L1/L2 do bank-memory")
 
     # 13. ratchet (non-regression quality baseline)
@@ -178,12 +173,6 @@ def main():
 
     elif args.subcommand == "agent":
         return run_py(SCRIPT_AGENT, remaining)
-
-    elif args.subcommand == "backup-mem":
-        return run_py(SCRIPT_MEM_DRIVE, ["--backup"])
-
-    elif args.subcommand == "restore-mem":
-        return run_py(SCRIPT_MEM_DRIVE, ["--restore"])
 
     elif args.subcommand == "index-memory":
         return run_py(SCRIPT_INDEX_MEM, remaining)

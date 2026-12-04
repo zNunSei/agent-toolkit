@@ -2,7 +2,7 @@
 """
 tailscale_mesh.py - Private Tailscale Serve & Taildrop hub for C:\\Projetos.
 
-Exposes local services (FreeLLMAPI on 3001, claude-mem on 37775) exclusively
+Exposes local services (FreeLLMAPI on 3001 and optional --port previews) exclusively
 inside the authenticated tailnet via `tailscale serve`. Public `tailscale funnel`
 and sensitive Windows system ports are blocked by policy.
 """
@@ -23,7 +23,6 @@ if sys.platform == "win32":
 
 SERVICES = {
     "llm": {"port": 3001, "label": "FreeLLMAPI"},
-    "mem": {"port": 37775, "label": "claude-mem"},
 }
 BLOCKED_PORTS = {22, 135, 139, 445, 3389, 5985, 5986}
 DEFAULT_RECEIVE_DIR = Path.home() / "Downloads" / "Taildrop"
@@ -215,7 +214,7 @@ def cmd_expose(target: str | None, port: int | None, force_https: bool, force_ht
         targets.append((f"porta-{port}", port))
     else:
         resolved = target or "all"
-        keys = ["llm", "mem"] if resolved == "all" else [resolved]
+        keys = list(SERVICES.keys()) if resolved == "all" else [resolved]
         for key in keys:
             targets.append((key, SERVICES[key]["port"]))
 
@@ -309,7 +308,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--json", action="store_true", dest="as_json", help="Saída em JSON")
 
     p_exp = sub.add_parser("expose", help="Expõe serviço local na tailnet via tailscale serve")
-    p_exp.add_argument("target", nargs="?", choices=["llm", "mem", "all"], default=None)
+    p_exp.add_argument("target", nargs="?", choices=["llm", "all"], default=None)
     p_exp.add_argument("--port", type=int, default=None, help="Porta local customizada (1024-65535)")
     grp = p_exp.add_mutually_exclusive_group()
     grp.add_argument("--https", action="store_true", help="Forçar HTTPS")
@@ -317,7 +316,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp.add_argument("--start-llm", action="store_true", help="Iniciar FreeLLMAPI se estiver parado")
 
     p_unexp = sub.add_parser("unexpose", help="Remove rotas do tailscale serve")
-    p_unexp.add_argument("target", nargs="?", choices=["llm", "mem", "all"], default="all")
+    p_unexp.add_argument("target", nargs="?", choices=["llm", "all"], default="all")
     p_unexp.add_argument("--port", type=int, default=None, help="Porta customizada para remover")
 
     p_send = sub.add_parser("send", help="Envia arquivo via Taildrop")

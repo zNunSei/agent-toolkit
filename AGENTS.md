@@ -22,7 +22,7 @@ C:\Projetos/
 │   ├── plugins/civil-suite/       # Plugin bundle: CAD (AutoCAD/Civil 3D), Revit BIM, QGIS, OmniBridge MCP, earthwork
 │   ├── plugins/windows-optimizer/ # Plugin bundle: Windows 10/11 diagnostics, safe debloat, UCPD Registry.pol, gaming, cleanup & rollback
 │   ├── llm-router/            # Local OpenAI router (FreeLLMAPI on port 3001) for zero-quota tasks
-│   ├── memory-engine/         # Episodic memory engine (Bun worker on port 37775)
+│   ├── memory-engine/         # Declarative memory (bank-memory L0/L1/L2) & ReasoningBank distillation
 │   ├── git-hygiene/           # Conventional commits, diff inspection, secret leak prevention
 │   ├── skill-governor/        # AI skill security audit & skill forge
 │   ├── web-extractor/         # Social & web read-only search and subtitle/transcript scraper
@@ -87,7 +87,7 @@ The FreeLLMAPI process must remain running; it is a shared background daemon on 
 Whenever evaluating or integrating any new engine, tool, or capability:
 - Prioritize CLI execution (scripts, standalone binaries, or wrappers) over MCP servers.
 - Reason: MCP servers permanently inject JSON schemas into the system prompt across every turn, wasting tens of thousands of tokens even while idle. CLI tools consume zero tokens of context until executed.
-- MCP is reserved strictly for persistent live bidirectional interfaces (OmniBridge CAD/BIM, Claude-Mem).
+- MCP is reserved strictly for persistent live bidirectional interfaces (OmniBridge CAD/BIM).
 
 ### E. Skill Onboarding & Cross-Skill Handoff Gate
 Every skill added to `C:\Projetos\agent-toolkit` (external or newly forged) must pass:
@@ -136,7 +136,7 @@ Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screensh
 - Local `.agents/` discovery: Never add `.agents/` to a project's `.gitignore` when Antigravity needs to index local hooks or rules; use `.git/info/exclude` instead.
 - Private repositories only: All remote synchronization to GitHub points to private repositories under the authenticated user.
 - Shared compiler cache (`sccache`): Rust compilation in `civil-core` and `athletics-hub` is globally cached. Do not disable or wipe the cache directory without explicit instruction.
-- Private tailnet exposure (`tailscale serve`): Local services (`FreeLLMAPI`, `claude-mem`) remain bound to `127.0.0.1` and are exposed only inside the authenticated Tailscale tailnet via `ecosystem net expose`; `tailscale funnel` (public internet) is blocked.
+- Private tailnet exposure (`tailscale serve`): Local services (`FreeLLMAPI` and optional `--port` previews) remain bound to `127.0.0.1` and are exposed only inside the authenticated Tailscale tailnet via `ecosystem net expose`; `tailscale funnel` (public internet) is blocked.
 
 ---
 
