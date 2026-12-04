@@ -7,6 +7,7 @@ prompt compression and multi-strategy model combos to maximize free token saving
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
 import re
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -208,14 +210,11 @@ def get_pids_on_port(port: int) -> set[int]:
 def stop_server(port: int = DEFAULT_PORT) -> bool:
     """Stops the FreeLLMAPI server cleanly by PID file and listening port."""
     stopped = False
-
-    # 1. Kill by PID file if recorded
     if PID_FILE.exists():
         try:
             pid_str = PID_FILE.read_text(encoding="utf-8").strip()
             if pid_str:
-                pid = int(pid_str)
-                subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+                subprocess.run(["taskkill", "/F", "/T", "/PID", pid_str], capture_output=True)
                 stopped = True
         except Exception:
             pass
@@ -224,41 +223,29 @@ def stop_server(port: int = DEFAULT_PORT) -> bool:
                 PID_FILE.unlink(missing_ok=True)
             except Exception:
                 pass
-
-    # 2. Kill any lingering process listening on the port
     for pid in get_pids_on_port(port):
         try:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
             stopped = True
         except Exception:
             pass
-
     time.sleep(0.5)
     return stopped
-
 
 def ensure_server_running(port: int) -> None:
     if is_port_open("127.0.0.1", port):
         return
     if not NODE_EXE.exists() or not SERVER_ENTRY.exists():
-        raise RuntimeError(
-            f"FreeLLMAPI build not found at {SERVER_ENTRY}. Run npm run build first."
-        )
-    creation_flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
-        subprocess, "CREATE_NO_WINDOW", 0
-    )
+        raise RuntimeError(f"FreeLLMAPI build not found at {SERVER_ENTRY}. Run npm run build first.")
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen(
-        [str(NODE_EXE), str(SERVER_ENTRY)],
-        cwd=str(FREELLMAPI_DIR),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        creationflags=creation_flags,
+        [str(NODE_EXE), str(SERVER_ENTRY)], cwd=str(FREELLMAPI_DIR),
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags,
     )
     try:
         PID_FILE.write_text(str(proc.pid), encoding="utf-8")
     except Exception:
         pass
-
     for _ in range(20):
         time.sleep(0.5)
         if is_port_open("127.0.0.1", port):
@@ -274,6 +261,36 @@ MODEL_ALIASES = {
     "coding": "auto:smart",
     "balanced": "auto",
 }
+
+_TS_V4_NET = ipaddress.ip_network("100.64.0.0/10")
+_TS_V6_NET = ipaddress.ip_network("fd7a:115c:a1e0::/48")
+
+
+def is_safe_http_host(host: str) -> bool:
+    """Allow plain HTTP only on loopback or private Tailscale addresses."""
+    h = host.strip().lower().strip("[]")
+    if h in ("localhost", "127.0.0.1", "::1") or h.endswith((".localhost", ".ts.net")):
+        return True
+    try:
+        ip = ipaddress.ip_address(h)
+        return ip.is_loopback or (ip in _TS_V4_NET if ip.version == 4 else ip in _TS_V6_NET)
+    except ValueError:
+        return False
+
+
+def normalize_base_url(raw_url: str) -> tuple[str, bool]:
+    """Validate and normalize a FreeLLMAPI base URL to end with /v1."""
+    parsed = urllib.parse.urlparse(raw_url.strip().rstrip("/"))
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError(f"URL inválida para FreeLLMAPI: {raw_url}")
+    host = parsed.hostname.lower()
+    if parsed.scheme == "http" and not is_safe_http_host(host):
+        raise ValueError("HTTP sem TLS permitido apenas para loopback ou rede privada Tailscale (*.ts.net / 100.64.0.0/10)")
+    is_local = host in ("127.0.0.1", "localhost", "::1")
+    path = parsed.path.rstrip("/")
+    if not path.endswith("/v1"):
+        path = f"{path}/v1" if path else "/v1"
+    return urllib.parse.urlunparse((parsed.scheme, parsed.netloc, path, "", "", "")), is_local
 
 
 def call_chat(
@@ -298,17 +315,9 @@ def call_chat(
     if compress_header and compress_header != "off":
         headers["X-FreeLLM-Compress"] = compress_header
 
-    req = urllib.request.Request(
-        f"{base_url}/chat/completions",
-        data=payload,
-        method="POST",
-        headers=headers,
-    )
+    req = urllib.request.Request(f"{base_url}/chat/completions", data=payload, method="POST", headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        routed_via = resp.headers.get("x-routed-via")
-        server_compress = resp.headers.get("x-freellm-compress")
-        body = json.loads(resp.read().decode("utf-8"))
-        return body, routed_via, server_compress
+        return json.loads(resp.read().decode("utf-8")), resp.headers.get("x-routed-via"), resp.headers.get("x-freellm-compress")
 
 
 def main() -> int:
@@ -317,46 +326,37 @@ def main() -> int:
     )
     parser.add_argument("--stop", "--shutdown", action="store_true", help="Stop FreeLLMAPI server and clean up processes")
     parser.add_argument("--status", action="store_true", help="Check if FreeLLMAPI server is currently running")
-    parser.add_argument(
-        "--close-after",
-        "--auto-close",
-        action="store_true",
-        help="Automatically stop FreeLLMAPI server immediately after completing the request",
-    )
-    parser.add_argument(
-        "--model",
-        default="auto:smart",
-        help="Model or combo strategy (auto, auto:fast, auto:smart, fast, smart, coding, fusion, or model ID)",
-    )
+    parser.add_argument("--close-after", "--auto-close", action="store_true", help="Stop FreeLLMAPI server after request")
+    parser.add_argument("--model", default="auto:smart", help="Model or combo strategy (auto, fast, smart, coding, or ID)")
     parser.add_argument("--prompt", default=None, help="User prompt (required unless --stop or --status is passed)")
     parser.add_argument("--system", default=None, help="Optional system prompt")
     parser.add_argument("--skill", action="append", default=[], help="Skill name (from agent-toolkit) or SKILL.md path to inject")
     parser.add_argument("--file", default=None, help="Optional file path to append as context")
-    parser.add_argument(
-        "--compress",
-        default="stacked",
-        choices=["stacked", "headroom", "rtk", "caveman", "standard", "aggressive", "off"],
-        help="Compression mode: stacked (Headroom+RTK+Caveman), headroom, rtk, caveman, off (default: stacked)",
-    )
+    parser.add_argument("--compress", default="stacked", choices=["stacked", "headroom", "rtk", "caveman", "standard", "aggressive", "off"], help="Compression mode (default: stacked)")
     parser.add_argument("--timeout", type=int, default=120, help="Request timeout in seconds")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Output JSON metadata + text")
-    parser.add_argument(
-        "--via-headroom-proxy",
-        action="store_true",
-        help="Route request through the Headroom HTTP reverse proxy on port 8787",
-    )
-    parser.add_argument(
-        "--no-anti-slop",
-        action="store_true",
-        help="Disable automatic human-writer anti-slop guidelines in system prompt",
-    )
+    parser.add_argument("--via-headroom-proxy", action="store_true", help="Route via Headroom HTTP reverse proxy on port 8787")
+    parser.add_argument("--no-anti-slop", action="store_true", help="Disable automatic human-writer anti-slop guidelines")
+    parser.add_argument("--base-url", default=None, help="Override FreeLLMAPI base URL (or set FREELLMAPI_BASE_URL)")
     args = parser.parse_args()
 
-    # Determine target port
+    # Determine target port and optional remote tailnet URL
     port_str = load_env_value("PORT") or str(DEFAULT_PORT)
     port = int(port_str)
+    raw_base_url = args.base_url or load_env_value("FREELLMAPI_BASE_URL")
+    remote_base_url: str | None = None
+    is_local_target = True
+    if raw_base_url:
+        try:
+            remote_base_url, is_local_target = normalize_base_url(raw_base_url)
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
 
     if args.stop:
+        if not is_local_target:
+            print(f"Cannot stop remote FreeLLMAPI server ({remote_base_url}).", file=sys.stderr)
+            return 1
         was_running = is_port_open("127.0.0.1", port)
         stop_server(port)
         if was_running:
@@ -366,6 +366,17 @@ def main() -> int:
         return 0
 
     if args.status:
+        if not is_local_target and remote_base_url:
+            parsed = urllib.parse.urlparse(remote_base_url)
+            r_port = parsed.port or (443 if parsed.scheme == "https" else 80)
+            running = False
+            try:
+                with socket.create_connection((parsed.hostname or "", r_port), timeout=2.0):
+                    running = True
+            except OSError:
+                running = False
+            print(f"FreeLLMAPI remote server is {'RUNNING' if running else 'UNREACHABLE'} at {remote_base_url}")
+            return 0 if running else 1
         running = is_port_open("127.0.0.1", port)
         pids = get_pids_on_port(port)
         if running:
@@ -377,17 +388,18 @@ def main() -> int:
     if not args.prompt:
         parser.error("--prompt is required unless --stop or --status is used")
 
-    ensure_server_running(port)
+    if is_local_target:
+        ensure_server_running(port)
 
     api_key = load_env_value("FREELLMAPI_API_KEY")
     if not api_key:
         print(
             "ERROR: FREELLMAPI_API_KEY is not set. Open http://localhost:3001, "
             "add your provider keys, copy the Unified API Key, and add "
-            "FREELLMAPI_API_KEY=freellmapi-... to C:\\Projetos\\skills\\FreeLLMAPI\\.env",
+            "FREELLMAPI_API_KEY=freellmapi-... to C:\\Projetos\\tools\\freellmapi\\.env",
             file=sys.stderr,
         )
-        if args.close_after:
+        if args.close_after and is_local_target:
             stop_server(port)
         return 2
 
@@ -415,7 +427,9 @@ def main() -> int:
         total_tokens_saved += p_tokens
 
         # Check routing target
-        if args.via_headroom_proxy and is_port_open("127.0.0.1", HEADROOM_PROXY_PORT):
+        if remote_base_url:
+            target_base_url = remote_base_url
+        elif args.via_headroom_proxy and is_port_open("127.0.0.1", HEADROOM_PROXY_PORT):
             target_base_url = f"http://127.0.0.1:{HEADROOM_PROXY_PORT}/v1"
         else:
             target_base_url = f"http://127.0.0.1:{port}/v1"
@@ -439,17 +453,11 @@ def main() -> int:
 
         try:
             body, routed_via, server_compress = call_chat(
-                target_base_url,
-                api_key,
-                target_model,
-                compressed_prompt,
-                final_system,
-                compress_header="standard" if args.compress != "off" else "off",
-                timeout=args.timeout,
+                target_base_url, api_key, target_model, compressed_prompt, final_system,
+                compress_header="standard" if args.compress != "off" else "off", timeout=args.timeout,
             )
         except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode("utf-8", errors="replace")
-            print(f"HTTP {exc.code}: {err_body}", file=sys.stderr)
+            print(f"HTTP {exc.code}: {exc.read().decode('utf-8', errors='replace')}", file=sys.stderr)
             return 1
         except Exception as exc:
             print(f"Request failed: {exc}", file=sys.stderr)
@@ -457,38 +465,31 @@ def main() -> int:
 
         content = body.get("choices", [{}])[0].get("message", {}).get("content", "")
         usage = body.get("usage", {})
-
         if args.as_json:
             out = {
                 "routed_via": routed_via,
                 "compression": {
-                    "mode": args.compress,
-                    "headroom_active": HEADROOM_AVAILABLE,
+                    "mode": args.compress, "headroom_active": HEADROOM_AVAILABLE,
                     "headroom_tokens_saved": total_tokens_saved,
-                    "local_chars_saved_pct": round(saved_pct, 1),
-                    "server_header": server_compress,
+                    "local_chars_saved_pct": round(saved_pct, 1), "server_header": server_compress,
                 },
-                "usage": usage,
-                "content": content,
+                "usage": usage, "content": content,
             }
             print(json.dumps(out, ensure_ascii=False, indent=2))
         else:
-            meta_parts = []
-            if routed_via:
-                meta_parts.append(f"routed: {routed_via}")
-            if HEADROOM_AVAILABLE and total_tokens_saved > 0:
-                meta_parts.append(f"headroom-saved: {total_tokens_saved} tokens")
-            if saved_pct > 0:
-                meta_parts.append(f"compression: -{saved_pct:.1f}% chars")
-            if server_compress:
-                meta_parts.append(f"server-compress: {server_compress}")
+            meta = [
+                f"routed: {routed_via}" if routed_via else "",
+                f"headroom-saved: {total_tokens_saved} tokens" if HEADROOM_AVAILABLE and total_tokens_saved > 0 else "",
+                f"compression: -{saved_pct:.1f}% chars" if saved_pct > 0 else "",
+                f"server-compress: {server_compress}" if server_compress else "",
+            ]
+            meta_parts = [m for m in meta if m]
             if meta_parts:
                 print(f"[{' | '.join(meta_parts)}]")
             print(content)
-
         return 0
     finally:
-        if args.close_after:
+        if args.close_after and is_local_target:
             stop_server(port)
 
 

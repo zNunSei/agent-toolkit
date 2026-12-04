@@ -119,6 +119,7 @@ The workspace provides the global `ecosystem` CLI command hub to orchestrate dev
 | `ecosystem sync` | Backs up declarative memory banks to private GitHub repository |
 | `ecosystem stats` | Displays global compiler cache statistics (`sccache`) |
 | `ecosystem server [status\|start\|stop]` | Controls the shared local FreeLLMAPI service |
+| `ecosystem net [status\|expose\|unexpose\|send\|receive]` | Manages private Tailscale Serve routes and Taildrop |
 
 ---
 
@@ -135,6 +136,7 @@ Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screensh
 - Local `.agents/` discovery: Never add `.agents/` to a project's `.gitignore` when Antigravity needs to index local hooks or rules; use `.git/info/exclude` instead.
 - Private repositories only: All remote synchronization to GitHub points to private repositories under the authenticated user.
 - Shared compiler cache (`sccache`): Rust compilation in `civil-core` and `athletics-hub` is globally cached. Do not disable or wipe the cache directory without explicit instruction.
+- Private tailnet exposure (`tailscale serve`): Local services (`FreeLLMAPI`, `claude-mem`) remain bound to `127.0.0.1` and are exposed only inside the authenticated Tailscale tailnet via `ecosystem net expose`; `tailscale funnel` (public internet) is blocked.
 
 ---
 
