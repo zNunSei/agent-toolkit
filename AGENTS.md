@@ -18,10 +18,10 @@ C:\Projetos/
 │
 ├── agent-toolkit/             # Unified Agent Skills & Tools Monorepo (NEVER use C:\Projetos\skills)
 │   ├── office-suite/          # Word (.docx), Excel (.xlsx), Deck (.pptx), PDF & images
-│   ├── plugins/civil-suite/       # Plugin bundle: CAD (AutoCAD/Civil 3D), Revit BIM, QGIS, OmniBridge MCP, earthwork
+│   ├── plugins/civil-suite/       # Git submodule (zNunSei/civil-suite): CAD/BIM/GIS, OmniBridge MCP, earthwork
 │   ├── plugins/dev-suite/         # Plugin bundle: Rust, code-graph (Graphify), design-suite, reverse-engineer-anything
 │   ├── plugins/video-studio/      # Plugin bundle: video-director (Lemo-Opuscar), short-video-studio, social-distribution
-│   ├── plugins/windows-optimizer/ # Plugin bundle: Windows 10/11 diagnostics, safe debloat, UCPD Registry.pol, gaming, cleanup & rollback
+│   └── plugins/windows-optimizer/ # Git submodule (zNunSei/optimizer): Windows 10/11 diagnostics, debloat, UCPD, rollback
 │   ├── llm-router/            # Local OpenAI router (FreeLLMAPI on port 3001) for zero-quota tasks
 │   ├── memory-engine/         # Declarative memory (bank-memory L0/L1/L2) & ReasoningBank distillation
 │   ├── git-hygiene/           # Conventional commits, diff inspection, secret leak prevention
@@ -138,7 +138,7 @@ Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screensh
 - Secret leak prevention: Files matching `.env*`, `*secret*`, `*token*`, `service-account*.json`, or `.session_email` are intercepted and blocked by `.githooks/pre-commit`.
 - Destructive command guard: `PreToolUse` hook (`skill-governor/scripts/validate_tool_call.py`) blocks catastrophic root/drive deletion, disk formatting, and unauthorized `FreeLLMAPI` shutdown while allowing normal build cleanup.
 - Local `.agents/` discovery: Never add `.agents/` to a project's `.gitignore` when Antigravity needs to index local hooks or rules; use `.git/info/exclude` instead.
-- Private repositories only: All remote synchronization to GitHub points to private repositories under the authenticated user.
+- Repository visibility policy: Public repositories (`zNunSei/agent-toolkit`, `zNunSei/civil-suite`, `zNunSei/optimizer`, `zNunSei/tools`) must never contain personal Google Drive IDs, hardcoded user home paths, or credentials. Personal/client repositories (`zNunSei/bank-memory`, `zNunSei/athletics-hub`, `zNunSei/civil-core`) stay strictly private.
 - Shared compiler cache (`sccache`): Rust compilation in `civil-core` and `athletics-hub` is globally cached. Do not disable or wipe the cache directory without explicit instruction.
 - Private tailnet exposure (`tailscale serve`): Local services (`FreeLLMAPI` and optional `--port` previews) remain bound to `127.0.0.1` and are exposed only inside the authenticated Tailscale tailnet via `ecosystem net expose`; `tailscale funnel` (public internet) is blocked.
 
@@ -148,21 +148,19 @@ Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screensh
 
 | Layer | Repository / Location | Purpose |
 |---|---|---|
-| **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`) | Skills, `AGENTS.md` (single rules source, mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
-| **Local Runtimes & Binaries** | `zNunSei/projetos-tools` (`C:\Projetos\tools`) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`, `obscura` `v0.2.8` official release, `rust-anything` `v5.1.1` official release) |
-| **Declarative Memory** | `zNunSei/bank-memory` (`C:\Projetos\bank-memory`) | Cross-session ADRs, project memory, and distilled trajectories |
-| **Documents & Deliverables** | Google Drive (`Projetos`: `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`) | Docs, sheets, PDFs, DWG/RDO deliverables (via `gdrive`/`gdocs`/`gsheets`) |
+| **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`, public) | Skills, `AGENTS.md` (single rules source, mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
+| **Plugin Submodules** | `zNunSei/civil-suite` & `zNunSei/optimizer` (public) | Mounted under `agent-toolkit/plugins/civil-suite` and `agent-toolkit/plugins/windows-optimizer` |
+| **Local Runtimes & Binaries** | `zNunSei/tools` (`C:\Projetos\tools`, public) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`, `obscura` `v0.2.8` official release, `rust-anything` `v5.1.1` official release) |
+| **Declarative Memory** | `zNunSei/bank-memory` (`C:\Projetos\bank-memory`, private) | Cross-session ADRs, project memory, private Drive folder map, and distilled trajectories |
+| **Documents & Deliverables** | Google Drive (`Projetos`) | Docs, sheets, PDFs, DWG/RDO deliverables (via `gdrive`/`gdocs`/`gsheets`; IDs in private `bank-memory`) |
 
 ### Single Source of Truth & Sync Rules
-- **No `~/.gemini/skills` or duplicate `GEMINI.md`**: Do NOT save or link skills in `C:\Users\Cassio\.gemini\skills`, and do NOT create `~/.gemini/config/GEMINI.md` or `~/.gemini/GEMINI.md`. All skills live strictly in `C:\Projetos\agent-toolkit` (registered via `~/.gemini/config/skills.json`), and `C:\Projetos\AGENTS.md` is the single active rules file.
-- **Keep GitHub synchronized**: After modifying skills, rules, tools, or memory on any machine, commit and push `agent-toolkit`, `projetos-tools`, and `bank-memory` so every computer stays aligned.
+- **No `~/.gemini/skills` or duplicate `GEMINI.md`**: Do NOT save or link skills in `~/.gemini/skills`, and do NOT create `~/.gemini/config/GEMINI.md` or `~/.gemini/GEMINI.md`. All skills live strictly in `C:\Projetos\agent-toolkit` (registered via `~/.gemini/config/skills.json`), and `C:\Projetos\AGENTS.md` is the single active rules file.
+- **Keep GitHub synchronized**: After modifying skills, rules, tools, or memory on any machine, commit and push `agent-toolkit` (and submodules `civil-suite` / `optimizer` when changed), `tools`, and `bank-memory` so every computer stays aligned.
 - **Async Duck (Meta Muse) handoff**: Cross-agent tasks from Duck use GitHub Issues on `zNunSei/bank-memory` (`from-duck` + `for-antigravity`) per `bank-memory/inbox/README.md`, avoiding `main` branch merge conflicts.
 - **New machine `.env` check**: When setting up on a new computer, if `C:\Projetos\tools\freellmapi\.env` does not exist, immediately alert the user to create it with `FREELLMAPI_API_KEY=...` before starting `FreeLLMAPI`.
 - **Workspace hygiene (zero residual files)**: Never leave temporary scripts, logs, zips, `*.tmp`, `*.bak`, or cloned research folders inside `C:\Projetos\` or project repos. Use the conversation scratch directory for throwaway scripts, upload heavy reference PDFs/deliverables to Google Drive, and clean `C:\Projetos\lab\` and temporary files before concluding any task.
 - **Execution transparency (skills, models & quota)**: At the end of every task response, report objectively which **skills** were used (or `none`), which **AI models** ran (the active Antigravity model in human-readable form, any subagent models, and any `FreeLLMAPI`/`llm-router` models invoked), and a simple **estimated quota savings** note based only on what already ran (`FreeLLMAPI`, `rtk`, `stacked` compression).
 
-### Google Drive Folder Map (`Projetos` = `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`)
-
-- `civil-core` (`1QcQo4dky32NQZPKaTKKi01cBdSuVaD3c`): `01_PROJETOS_DWG` (`1yMWbRysgxe1FDATM_AyzuYtgX3bwVHos`), `02_PROJETOS_PDF` (`1_WhOu2so3uLNgdeS_PizyvPlEkEpOrsC`), `03_ORCAMENTOS_E_RELATORIOS` (`18LxdJKRY59IHp1Z6ZXNSWCg_GKG0Dy8a`), `04_DIARIOS_DE_OBRA_RDO` (`1ouGeL8NXor_m5vQBsxGdx3lBElWjaEX6`), `05_LICENCIAMENTO_E_MATRICULAS` (`10Z_roojXFBsT8kVVxWGKVBa6xGOtNaGX`), `06_BACKUPS_DATABASE` (`1GV-pHpFMNawOnhKMZoIdG6WSwMkK0uHD`)
-- `athletics-hub` (`1i7xV66GbAqlU5FFSkdWvBLan0wt3XZeY`): `01_FINANCEIRO` (`1j7P6Hg2CXBz-jQAq3DGhKdgUaRphQLC3`), `02_ATLETAS_E_CADASTROS` (`15G5Qq_0kW-8opwiWspCEUmytPOw89O72`), `03_EVENTOS_E_DOCUMENTOS` (`1A7G1QyjGPVAm8MLwTNr0zRcoFTPedOxb`)
-- `antigravity-workspace` (`1cFm0HOum_iRkPIST0H5lktvd8fimM9oq`): `01_MEMORIAIS_E_RELATORIOS` (`1V3a-LuUI23Cwzt6ZbjCqp0upz01V3zHm`), `02_PLANILHAS_E_CALCULOS` (`1s0emOo5wBpm2G9GIxldw1wnIZCM539eq`, contém `Radar_Reels_Padroes`: `1tnliQZ9q_y5og4pJC3JklBVjPUXygv5fZEZL2HJLj9w`), `03_REFERENCIAS_E_NORMAS` (`1w6wp68lV7sb4oFWZCaFBlkEk--bGzgoH`), `04_UPLOADS_E_EXPORTS` (`1778UGyQh3ow10BNJElmjjq1SAu-ESr1M`)
+### Google Drive Folder Map
+Personal Google Drive folder and spreadsheet IDs (`Projetos`, `civil-core`, `athletics-hub`, `antigravity-workspace`) are stored in the private `bank-memory` repository: `C:\Projetos\bank-memory\agent-toolkit\details\drive-map.md`.

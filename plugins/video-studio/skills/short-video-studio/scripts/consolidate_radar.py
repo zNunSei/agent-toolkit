@@ -4,6 +4,8 @@
 import argparse
 import csv
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,7 +13,20 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-DEFAULT_SHEET_ID = "1tnliQZ9q_y5og4pJC3JklBVjPUXygv5fZEZL2HJLj9w"
+DRIVE_MAP_PATH = Path(r"C:\Projetos\bank-memory\agent-toolkit\details\drive-map.md")
+
+
+def resolve_default_sheet_id() -> str:
+    """Resolve sheet ID from RADAR_SHEET_ID env var or private bank-memory drive-map."""
+    env_id = os.environ.get("RADAR_SHEET_ID", "").strip()
+    if env_id:
+        return env_id
+    if DRIVE_MAP_PATH.exists():
+        text = DRIVE_MAP_PATH.read_text(encoding="utf-8", errors="ignore")
+        match = re.search(r"Radar_Reels_Padroes[^`]*`([A-Za-z0-9_-]{20,})`", text)
+        if match:
+            return match.group(1)
+    return ""
 
 
 def load_rows_from_csv(csv_path: Path) -> list[dict[str, str]]:
@@ -127,8 +142,8 @@ def main() -> int:
     parser.add_argument("--csv", type=Path, help="Local CSV file path")
     parser.add_argument(
         "--sheet-id",
-        default=DEFAULT_SHEET_ID,
-        help="Google Spreadsheet ID (default: Radar_Reels_Padroes)",
+        default=resolve_default_sheet_id(),
+        help="Google Spreadsheet ID (ou defina RADAR_SHEET_ID)",
     )
     parser.add_argument("--niche", help="Filter by niche substring")
     parser.add_argument("--platform", help="Filter by platform substring")
@@ -144,6 +159,8 @@ def main() -> int:
         if args.csv:
             rows = load_rows_from_csv(args.csv)
         else:
+            if not args.sheet_id:
+                raise RuntimeError("Informe --sheet-id ou defina RADAR_SHEET_ID.")
             with tempfile.TemporaryDirectory() as tmpdir:
                 tmp_csv = Path(tmpdir) / "radar.csv"
                 export_sheet_to_csv(args.sheet_id, tmp_csv)

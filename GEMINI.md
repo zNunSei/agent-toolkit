@@ -19,7 +19,7 @@ Tolerância zero a inchaço de prompt. Arquivos de manifesto devem permanecer en
 - `SKILL.md`: manifesto com menos de 120 linhas com palavras-chave de disparo e roteador técnico.
 - `references/`: manuais técnicos, procedimentos e normas lidos sob demanda via `read_file`.
 - `scripts/`: comandos utilitários executáveis em Python.
-- As skills residem em `C:\Projetos\agent-toolkit\<nome>` e conectam-se ao Antigravity pelas junções em `C:\Users\Cassio\.gemini\skills\<nome>`.
+- As skills residem em `C:\Projetos\agent-toolkit\<nome>` e são registradas em `~/.gemini/config/skills.json`.
 
 ## Governança e descoberta de skills (`skill-governor` e `find-skills`)
 Para consultar pacotes no catálogo aberto comunitário:
@@ -70,13 +70,13 @@ O padrão de escrita opera de forma contínua em qualquer resposta, memorial, ap
 - Gate pré-merge e revisão adversarial (Octopus): execute `ecosystem drift --staged` para conformidade de escopo e `ecosystem review [--staged]` para validação cruzada zero-cota antes de integrar branches.
 
 ## Arquitetura híbrida (GitHub + Google Drive + ferramentas locais)
-- Skills e regras: repositório `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`), que também versiona `AGENTS.md` (copiado para `C:\Projetos\AGENTS.md` pelo `setup.ps1`).
-- Fonte única de regras e skills: NÃO salve nem vincule skills em `C:\Users\Cassio\.gemini\skills` e NÃO use `~/.gemini/config/GEMINI.md` nem `~/.gemini/GEMINI.md` (evita duplicação). Todas as skills residem exclusivamente em `C:\Projetos\agent-toolkit` (registradas via `~/.gemini/config/skills.json`), e as regras vêm apenas de `C:\Projetos\agent-toolkit\GEMINI.md` e `C:\Projetos\AGENTS.md`.
-- Runtimes e binários locais: repositório privado `zNunSei/projetos-tools` (`C:\Projetos\tools`) contendo `freellmapi/` (porta `3001`), `omnibridge-mcp/` e `bin/` (binários ArtCraft distribuídos via GitHub Release `v1.0.0`). Se `C:\Projetos\tools\freellmapi\.env` estiver ausente em um computador novo, avise o usuário imediatamente para configurar `FREELLMAPI_API_KEY`.
+- Skills e regras: repositório público `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`), com submódulos `zNunSei/civil-suite` e `zNunSei/optimizer`, que também versiona `AGENTS.md` (copiado para `C:\Projetos\AGENTS.md` pelo `setup.ps1`).
+- Fonte única de regras e skills: NÃO salve nem vincule skills em `~/.gemini/skills` e NÃO use `~/.gemini/config/GEMINI.md` nem `~/.gemini/GEMINI.md` (evita duplicação). Todas as skills residem exclusivamente em `C:\Projetos\agent-toolkit` (registradas via `~/.gemini/config/skills.json`), e as regras vêm apenas de `C:\Projetos\agent-toolkit\GEMINI.md` e `C:\Projetos\AGENTS.md`.
+- Runtimes e binários locais: repositório público `zNunSei/tools` (`C:\Projetos\tools`) contendo `freellmapi/` (porta `3001`), `omnibridge-mcp/` e `bin/` (binários ArtCraft distribuídos via GitHub Release `v1.0.0`). Se `C:\Projetos\tools\freellmapi\.env` estiver ausente em um computador novo, avise o usuário imediatamente para configurar `FREELLMAPI_API_KEY`.
 - Memória declarativa: repositório privado `zNunSei/bank-memory` (`C:\Projetos\bank-memory`).
-- Documentos, memoriais, planilhas e entregáveis: Google Drive em `Projetos` (`1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`), organizado em `civil-core` (`1QcQo4dky32NQZPKaTKKi01cBdSuVaD3c`), `athletics-hub` (`1i7xV66GbAqlU5FFSkdWvBLan0wt3XZeY`) e `antigravity-workspace` (`1cFm0HOum_iRkPIST0H5lktvd8fimM9oq`). Consulte os IDs completos das subpastas em `C:\Projetos\AGENTS.md`.
+- Documentos, memoriais, planilhas e entregáveis: Google Drive (`Projetos`), com IDs das pastas e planilhas armazenados no repositório privado `C:\Projetos\bank-memory\agent-toolkit\details\drive-map.md`.
 - Sempre salve e leia documentos de escritório, memoriais, planilhas e PDFs entregáveis diretamente nessas pastas do Google Drive via `gdrive`/`gdocs`/`gsheets`, mantendo código e `.git` fora do Drive.
-- Ao alterar skills, regras, ferramentas ou memórias em qualquer computador, faça commit e push para manter `agent-toolkit`, `projetos-tools` e `bank-memory` sincronizados no GitHub.
+- Ao alterar skills, regras, ferramentas ou memórias em qualquer computador, faça commit e push para manter `agent-toolkit` (e submódulos), `tools` e `bank-memory` sincronizados no GitHub.
 - **Higiene contínua (zero arquivos residuais)**: em qualquer projeto ou chat, nunca deixe scripts temporários, zips, logs, `*.tmp`, `*.bak` ou pastas de pesquisa soltas em `C:\Projetos\` ou nos repositórios. Use o diretório `scratch` da conversa para rascunhos, envie PDFs pesados e entregáveis para o Google Drive e remova resíduos antes de encerrar a tarefa.
 
 ## Transparência de execução (skills e modelos)

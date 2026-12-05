@@ -1,14 +1,14 @@
 {
   "mcpServers": {
     "headroom": {
-      "command": "C:\\Users\\Cassio\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\headroom.EXE",
+      "command": "headroom",
       "args": [
         "mcp",
         "serve"
       ]
     },
     "omnibridge": {
-      "command": "C:\\Users\\Cassio\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\omnibridge.EXE",
+      "command": "omnibridge",
       "args": [
         "serve"
       ]

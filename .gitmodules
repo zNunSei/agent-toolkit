@@ -1,0 +1,6 @@
+[submodule "plugins/civil-suite"]
+	path = plugins/civil-suite
+	url = https://github.com/zNunSei/civil-suite.git
+[submodule "plugins/windows-optimizer"]
+	path = plugins/windows-optimizer
+	url = https://github.com/zNunSei/optimizer.git

@@ -21,11 +21,8 @@
 
 ## Funcionamento do ecossistema integrado e híbrido
 
-- Skills e regras (`zNunSei/agent-toolkit` -> `C:\Projetos\agent-toolkit`): fonte única de skills (registradas em `~/.gemini/config/skills.json`, nunca em `~/.gemini/skills`), regras globais (`global-GEMINI.md` -> `~/.gemini/GEMINI.md`), `AGENTS.md` e hub `ecosystem` (`cli-generator/scripts/ecosystem.py`).
-- Runtimes locais (`zNunSei/projetos-tools` -> `C:\Projetos\tools`): `freellmapi/` (porta `3001`), `omnibridge-mcp/` (AutoCAD/Civil 3D/Revit/QGIS ao vivo) e `bin/` (ArtCraft via Release `v1.0.0`). Se `tools\freellmapi\.env` faltar em um PC novo, avise o usuário imediatamente.
-- Memória (`zNunSei/bank-memory` -> `C:\Projetos\bank-memory`): decisões estruturais em Markdown (camadas L0/L1/L2 via `ecosystem index-memory`) e trajetórias ReasoningBank (`ecosystem distill`), sincronizadas no GitHub privado (`ecosystem sync`).
-- Documentos e entregáveis (Google Drive `Projetos`: `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`):
-  - `civil-core` (`1QcQo4dky32NQZPKaTKKi01cBdSuVaD3c`): `01_PROJETOS_DWG`, `02_PROJETOS_PDF`, `03_ORCAMENTOS_E_RELATORIOS`, `04_DIARIOS_DE_OBRA_RDO`, `05_LICENCIAMENTO_E_MATRICULAS`, `06_BACKUPS_DATABASE`.
-  - `athletics-hub` (`1i7xV66GbAqlU5FFSkdWvBLan0wt3XZeY`): `01_FINANCEIRO`, `02_ATLETAS_E_CADASTROS`, `03_EVENTOS_E_DOCUMENTOS`.
-  - `antigravity-workspace` (`1cFm0HOum_iRkPIST0H5lktvd8fimM9oq`): `01_MEMORIAIS_E_RELATORIOS`, `02_PLANILHAS_E_CALCULOS`, `03_REFERENCIAS_E_NORMAS`, `04_UPLOADS_E_EXPORTS`.
+- Skills e regras (`zNunSei/agent-toolkit` -> `C:\Projetos\agent-toolkit`, público, com submódulos `zNunSei/civil-suite` e `zNunSei/optimizer`): fonte única de skills (registradas em `~/.gemini/config/skills.json`, nunca em `~/.gemini/skills`), regras globais (`global-GEMINI.md` -> `~/.gemini/GEMINI.md`), `AGENTS.md` e hub `ecosystem` (`cli-generator/scripts/ecosystem.py`).
+- Runtimes locais (`zNunSei/tools` -> `C:\Projetos\tools`, público): `freellmapi/` (porta `3001`), `omnibridge-mcp/` (AutoCAD/Civil 3D/Revit/QGIS ao vivo) e `bin/` (ArtCraft via Release `v1.0.0`). Se `tools\freellmapi\.env` faltar em um PC novo, avise o usuário imediatamente.
+- Memória (`zNunSei/bank-memory` -> `C:\Projetos\bank-memory`, privado): decisões estruturais em Markdown (camadas L0/L1/L2 via `ecosystem index-memory`) e trajetórias ReasoningBank (`ecosystem distill`), sincronizadas no GitHub privado (`ecosystem sync`).
+- Documentos e entregáveis (Google Drive `Projetos`): IDs privados das pastas (`civil-core`, `athletics-hub`, `antigravity-workspace`) ficam em `C:\Projetos\bank-memory\agent-toolkit\details\drive-map.md`.
 - Sincronização contínua: após alterar skills, regras, ferramentas ou memórias, faça `commit` e `push` para os repositórios correspondentes e informe explicitamente o que foi atualizado.
