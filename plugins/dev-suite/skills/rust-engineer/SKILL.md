@@ -46,6 +46,7 @@ rust-anything gate <crate>
 ```
 
 ## Integração automática (Handoffs)
+- **Documentação de crates**: verificar APIs de `egui`/`eframe`, `rusqlite`, `tokio`, `yup-oauth2` e `reqwest` via `ecosystem docs` (`web-extractor`) antes de confiar em assinaturas memorizadas.
 - **Compressão de build/testes**: executar todos os comandos `cargo` via `rtk`.
 - **Minimalismo e arquitetura**: revisar diffs com `code-minimalist` e usar `code-graph` quando precisar inspecionar dependências entre crates/módulos.
 - **Interface desktop (`egui`)**: alinhar contraste (>= 4.5:1) e hierarquia visual com `design-suite`.

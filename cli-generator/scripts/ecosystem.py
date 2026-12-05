@@ -17,6 +17,8 @@ Commands:
     ecosystem recall <query>        -> Ranked BM25 + recency + usage recall
     ecosystem ratchet [--repo <p>]  -> Enforce non-regression quality baseline
     ecosystem net [cmd]             -> Manage private Tailscale Serve & Taildrop
+    ecosystem docs [cmd]            -> Query versioned library docs (Context7 CLI)
+    ecosystem scholar [cmd]         -> Search papers & verify citations (OpenAlex/arXiv/Crossref)
 """
 
 import sys
@@ -38,6 +40,8 @@ SCRIPT_SYNC = Path(r"C:\Projetos\bank-memory\sync_memory.py")
 SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"
 SCRIPT_AGENT = SKILLS_DIR / "llm-router" / "scripts" / "sdk_agent.py"
 SCRIPT_NET = SKILLS_DIR / "cli-generator" / "scripts" / "tailscale_mesh.py"
+SCRIPT_DOCS = SKILLS_DIR / "web-extractor" / "scripts" / "context7_cli.py"
+SCRIPT_SCHOLAR = SKILLS_DIR / "deep-research" / "scripts" / "scholar_cli.py"
 
 def run_py(script_path: Path, args: list[str]) -> int:
     if not script_path.exists():
@@ -120,6 +124,12 @@ def main():
 
     # 14. net (private Tailscale Serve & Taildrop)
     subparsers.add_parser("net", help="Gerenciar rede privada Tailscale (status, expose, unexpose, send, receive)")
+
+    # 15. docs (Context7 CLI-First)
+    subparsers.add_parser("docs", add_help=False, help="Consultar documentação versionada de bibliotecas via Context7 CLI")
+
+    # 16. scholar (Scientific Literature CLI-First)
+    subparsers.add_parser("scholar", add_help=False, help="Pesquisar literatura científica e verificar citações (OpenAlex, arXiv, Crossref)")
 
     args, remaining = parser.parse_known_args()
 
@@ -209,6 +219,12 @@ def main():
 
     elif args.subcommand == "net":
         return run_py(SCRIPT_NET, remaining)
+
+    elif args.subcommand == "docs":
+        return run_py(SCRIPT_DOCS, remaining)
+
+    elif args.subcommand == "scholar":
+        return run_py(SCRIPT_SCHOLAR, remaining)
 
     return 0
 
