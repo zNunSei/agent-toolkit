@@ -13,10 +13,10 @@ A estrutura do repositório organiza as capacidades em suítes técnicas e módu
 ```text
 agent-toolkit/
 ├── plugins/
-│   ├── civil-suite/       # Infraestrutura, loteamentos, hidráulica, normas ABNT/PR, orçamentos e OmniBridge CAD/BIM
+│   ├── civil-suite/       # Submódulo Git (zNunSei/civil-suite): infraestrutura, normas ABNT/PR, orçamentos e OmniBridge CAD/BIM
 │   ├── dev-suite/         # rust-engineer, code-graph (Graphify), design-suite e reverse-engineer-anything
 │   ├── video-studio/      # video-director (Lemo-Opuscar 99 estilos), short-video-studio e social-distribution
-│   └── windows-optimizer/ # Diagnóstico, debloat seguro, privacidade (UCPD Registry.pol), gaming, RAM/disco, DNS e rollback
+│   └── windows-optimizer/ # Submódulo Git (zNunSei/optimizer): diagnóstico, debloat seguro, UCPD Registry.pol, gaming, DNS e rollback
 ├── office-suite/          # WordCraft (.docx), GridCraft (.xlsx), DeckCraft (.pptx), PDFCraft e PhotoCraft
 ├── llm-router/            # Servidor FreeLLMAPI local (porta 3001) para roteamento com cota zero
 ├── token-compressor/      # Headroom (SmartCrusher, AST code compressor e cache CCR reversível)
@@ -59,13 +59,13 @@ Isola procedimentos operacionais, equações, tabelas de coeficientes, parâmetr
 Agrupa utilitários em Python para processamento numérico, cálculos de engenharia, extrações IFC e formatações estruturadas. A execução ocorre diretamente no terminal da máquina, sem consumo de tokens do modelo principal.
 
 ### Conexão com o ambiente do sistema
-Cada diretório em `C:\Projetos\agent-toolkit\<nome>` conecta-se à pasta de extensões do Antigravity em `~/.gemini/skills/<nome>` por junções NTFS no Windows ou links simbólicos em ambientes Unix.
+As skills em `C:\Projetos\agent-toolkit\<nome>` e os plugins em `C:\Projetos\agent-toolkit\plugins` são registrados pelo `setup.ps1` diretamente em `~/.gemini/config/skills.json` e `~/.gemini/config/plugins.json`.
 
 ---
 
 ## 3. Instalação e configuração em um computador novo
 
-Este ecossistema funciona em arquitetura híbrida com dois repositórios privados no GitHub e documentos no Google Drive (`Projetos`: `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`). Ao pedir para o Antigravity configurar uma máquina nova, execute a sequência abaixo:
+Este ecossistema funciona com repositórios públicos (`agent-toolkit`, `civil-suite`, `optimizer` e `tools`) e um repositório privado opcional (`bank-memory`) para memória declarativa e IDs pessoais do Google Drive. Ao pedir para o Antigravity configurar uma máquina nova, execute a sequência abaixo:
 
 ### Pré-requisitos
 
@@ -75,24 +75,24 @@ Este ecossistema funciona em arquitetura híbrida com dois repositórios privado
 
 ### Passo a passo de instalação
 
-1. **Clonar e vincular as skills (`agent-toolkit`)**:
+1. **Clonar e vincular as skills e submódulos (`agent-toolkit`)**:
    ```powershell
-   git clone https://github.com/zNunSei/agent-toolkit.git C:\Projetos\agent-toolkit
+   git clone --recurse-submodules https://github.com/zNunSei/agent-toolkit.git C:\Projetos\agent-toolkit
    cd C:\Projetos\agent-toolkit
    powershell -ExecutionPolicy Bypass -File .\setup.ps1
    git config core.hooksPath .githooks
    ```
-   O `setup.ps1` registra `C:\Projetos\agent-toolkit` em `~/.gemini/config/skills.json`, copia `AGENTS.md` para `C:\Projetos\AGENTS.md` e remove `~/.gemini/skills`, `~/.gemini/GEMINI.md` e `~/.gemini/config/GEMINI.md` para manter fonte única sem duplicação.
+   O `setup.ps1` inicializa os submódulos (`civil-suite` e `windows-optimizer`), registra `C:\Projetos\agent-toolkit` em `~/.gemini/config/skills.json` e `plugins.json`, copia `AGENTS.md` para `C:\Projetos\AGENTS.md` e remove `~/.gemini/skills`, `~/.gemini/GEMINI.md` e `~/.gemini/config/GEMINI.md` para manter fonte única sem duplicação.
 
-2. **Clonar e instalar os runtimes e binários (`projetos-tools`)**:
+2. **Clonar e instalar os runtimes e binários (`tools`)**:
    ```powershell
-   git clone https://github.com/zNunSei/projetos-tools.git C:\Projetos\tools
+   git clone https://github.com/zNunSei/tools.git C:\Projetos\tools
    cd C:\Projetos\tools
    powershell -ExecutionPolicy Bypass -File .\setup-tools.ps1
    ```
    O `setup-tools.ps1` baixa os binários ArtCraft (`tools\bin`) da Release `v1.0.0`, instala o `omnibridge-mcp` via `pip` e prepara o `freellmapi`.
 
-3. **Clonar a memória declarativa (`bank-memory`)**:
+3. **Clonar a memória declarativa opcional (`bank-memory`, privado)**:
    ```powershell
    git clone https://github.com/zNunSei/bank-memory.git C:\Projetos\bank-memory
    ```
@@ -112,7 +112,7 @@ Este ecossistema funciona em arquitetura híbrida com dois repositórios privado
 
 ## 4. Engenharia civil e infraestrutura (`civil-suite`)
 
-A `civil-suite` atende às demandas de projetos de loteamento, infraestrutura viária, redes de saneamento, orçamentação de obras e interoperabilidade com softwares técnicos. Ela opera em duas modalidades: integração desktop em tempo real via OmniBridge e processamento técnico determinístico por scripts de linha de comando.
+A [`civil-suite`](https://github.com/zNunSei/civil-suite) (integrada como submódulo em `plugins/civil-suite/`) atende às demandas de projetos de loteamento, infraestrutura viária, redes de saneamento, estruturas, rodovias, orçamentação de obras e interoperabilidade com softwares técnicos. Ela opera em duas modalidades: integração desktop em tempo real via OmniBridge e processamento técnico determinístico por scripts de linha de comando (`infra_calc.py`, `estruturas_calc.py`, `rodovias_calc.py`, `pav_calc.py`, `sinapi_calc.py`, `pato_branco_calc.py`, `urban_calc.py`, `dxf_inspector.py`, `rdo_generator.py`, `ifc_extractor.py`, `ddc_pipeline.py`).
 
 ```mermaid
 flowchart TD
@@ -175,23 +175,23 @@ A suíte conecta agentes a softwares de engenharia ativos na sessão do usuário
 Exemplos de execução da suíte civil:
 ```powershell
 # Cálculo de trecho de rede de esgoto com NBR 9649 / Sanepar
-python civil-suite/scripts/infra_calc.py sewer --slope 0.005 --diameter 150 --flow 8.5
+python plugins/civil-suite/skills/civil-suite/scripts/infra_calc.py esgoto --vazao 2.0 --dn 150
 
-# Dimensionamento de sarjeta pluvial com IDF local
-python civil-suite/scripts/infra_calc.py gutter --flow 0.045 --slope 0.02 --cross-slope 0.02
+# Cálculo de viga e flambagem de colunas
+python plugins/civil-suite/skills/civil-suite/scripts/estruturas_calc.py viga --tipo continua-2vaos --L 6 --L1 4 --P 12@2 --E 200 --I 20 --x 2
 
-# Cálculo de volumes de terraplenagem entre estacas
-python civil-suite/scripts/infra_calc.py earthwork --stations-file estacas.csv
+# Curva horizontal e diagrama de Bruckner (DNIT)
+python plugins/civil-suite/skills/civil-suite/scripts/rodovias_calc.py curva-simples --raio 1000 --ac 27.508 --vp 70 --pi-s 689.13 --estaca 50
 
-# Orçamento analítico e cálculo de taxa de BDI conforme TCU
-python civil-suite/scripts/sinapi_calc.py bdi --acordao-tcu --tipo obra-portuaria
+# Orçamento analítico, BDI TCU e auditoria de aditivos
+python plugins/civil-suite/skills/civil-suite/scripts/sinapi_calc.py bdi --preset edificios_medio
 
 # Geração de diário de obra (RDO) estruturado
-python civil-suite/scripts/rdo_generator.py --data 2026-11-25 --obra "Residencial Sul" --clima bom
+python plugins/civil-suite/skills/civil-suite/scripts/rdo_generator.py --data 2026-11-25 --obra "Residencial Sul" --clima bom
 
 # Inspeção e verificação visual do AutoCAD via OmniBridge
-python civil-suite/scripts/omnibridge_civil.py inspect autocad
-python civil-suite/scripts/omnibridge_civil.py screenshot autocad -o viewport.png
+python plugins/civil-suite/skills/civil-suite/scripts/omnibridge_civil.py inspect autocad
+python plugins/civil-suite/skills/civil-suite/scripts/omnibridge_civil.py screenshot autocad -o viewport.png
 ```
 
 ---
@@ -210,11 +210,12 @@ python cli-generator/scripts/artcraft_bridge.py word info laudo.docx --json
 python cli-generator/scripts/artcraft_bridge.py pdf combine memorial.pdf pranchas.pdf -o final.pdf
 ```
 
-### Design system e movimento (`design-suite`)
-- Taste-Skill: diretrizes de composição visual sem gradientes genéricos e com contraste WCAG AA.
-- Transitions.dev: catálogo de 43 tokens de transição executados na GPU por propriedades CSS `transform` e `opacity`.
-- React Bits: biblioteca de componentes dinâmicos interativos construídos em código limpo.
-- Astryx (`references/astryx-guide.md`): sistema de componentes React 19+ com StyleX voltado para geração por agentes.
+### Otimização e diagnóstico Windows (`windows-optimizer`)
+Plugin declarativo mantido em [zNunSei/optimizer](https://github.com/zNunSei/optimizer) e montado como submódulo em `plugins/windows-optimizer/`: auditoria de sistema, debloat seguro, políticas UCPD (`Registry.pol`), perfis de jogo, limpeza de Standby List via NTAPI e rollback por `TransactionId`.
+
+### Suítes de desenvolvimento e vídeo (`dev-suite` e `video-studio`)
+- `plugins/dev-suite/`: engenharia Rust (`rust-engineer`), grafo AST (`code-graph`), design system (`design-suite`) e engenharia reversa (`reverse-engineer-anything`).
+- `plugins/video-studio/`: animação em código (`video-director`), produção vertical 9:16 (`short-video-studio`) e distribuição (`social-distribution`).
 
 ### Roteamento local com cota zero (`llm-router` e `google-antigravity` SDK)
 Roteador local executando na porta 3001 compatível com a API da OpenAI, integrado ao `google-antigravity` Python SDK (`LocalOpenAIAgentConfig`) para rodar agentes completos com ferramentas, skills e controle de orçamento sem gastar cota da nuvem:
@@ -252,15 +253,20 @@ O utilitário `ecosystem` organiza as rotinas frequentes de desenvolvimento:
 
 | Comando | Descrição |
 | :--- | :--- |
-| `ecosystem setup` | Cria junções de todas as skills e vincula o `GEMINI.md` ao ambiente local |
+| `ecosystem setup` | Inicializa submódulos, registra `skills.json`/`plugins.json` e sincroniza `AGENTS.md` |
 | `ecosystem audit` | Executa o scorecard de prontidão do ambiente (0 a 100) |
 | `ecosystem commit` | Gera conventional commit semântico via IA local com cota zero |
+| `ecosystem review [--staged]` | Executa revisão adversarial multi-modelo antes de merges |
 | `ecosystem lint <arquivo>` | Valida o texto com o linter anti-slop do `human-writer` |
 | `ecosystem drift --staged` | Valida conformidade de escopo e código enxuto antes de merges |
+| `ecosystem ratchet [--repo <p>]` | Verifica métricas de não-regressão contra `.quality-baseline.json` |
 | `ecosystem distill -t "..." -s "..."` | Registra heurística técnica resolvida no ReasoningBank |
+| `ecosystem index-memory` | Gera ou consulta índices progressivos L0/L1/L2 no `bank-memory` |
+| `ecosystem recall <consulta>` | Busca memórias com ranking BM25, recência e uso |
 | `ecosystem sync` | Sincroniza e faz backup do banco de memórias declarativas |
 | `ecosystem stats` | Exibe estatísticas de aceleração do cache `sccache` |
 | `ecosystem server [start\|stop\|status]` | Controla o ciclo de vida do servidor local FreeLLMAPI |
+| `ecosystem net [cmd]` | Gerencia exposição privada na tailnet via Tailscale Serve e Taildrop |
 
 ---
 

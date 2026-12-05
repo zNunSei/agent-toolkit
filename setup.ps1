@@ -46,7 +46,10 @@ $SkillsConfig = @{ entries = @($SkillEntries) } | ConvertTo-Json -Depth 3
 [System.IO.File]::WriteAllText($SkillsJsonPath, $SkillsConfig, $Utf8NoBom)
 Write-Host "  [REGISTRADO] $($SkillEntries.Count) skills em $SkillsJsonPath" -ForegroundColor Green
 
-# 2b. Registrar plugins locais de agent-toolkit/plugins em ~/.gemini/config/plugins.json (UTF-8 sem BOM)
+# 2b. Inicializar submódulos e registrar plugins locais de agent-toolkit/plugins em ~/.gemini/config/plugins.json (UTF-8 sem BOM)
+if (Test-Path (Join-Path $ToolkitDir ".gitmodules")) {
+    git -C $ToolkitDir submodule update --init --recursive
+}
 $ToolkitPluginsDir = Join-Path $ToolkitDir "plugins"
 $PluginsJsonPath = Join-Path $ConfigDir "plugins.json"
 $LocalPluginCount = 0
