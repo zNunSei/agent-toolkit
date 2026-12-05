@@ -31,13 +31,13 @@ Assists with idiomatic Rust architecture, compiler/borrow-checker diagnostics, t
 
 ```bash
 # Compiler check with RTK noise suppression
-python C:\Projetos\agent-toolkit\rust-engineer\scripts\rust_check.py check
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py check
 
 # Strict clippy linter pass
-python C:\Projetos\agent-toolkit\rust-engineer\scripts\rust_check.py clippy
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py clippy
 
 # Unit and integration test runner
-python C:\Projetos\agent-toolkit\rust-engineer\scripts\rust_check.py test
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py test
 
 # Rust Anything environment check, migration plan, and verification gate (CLI-only)
 rust-anything doctor

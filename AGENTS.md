@@ -17,9 +17,10 @@ C:\Projetos/
 │   └── trajectories/          # Distilled incident and architecture learnings
 │
 ├── agent-toolkit/             # Unified Agent Skills & Tools Monorepo (NEVER use C:\Projetos\skills)
-│   ├── design-suite/          # Design systems, palettes, transitions tokens, React Bits
 │   ├── office-suite/          # Word (.docx), Excel (.xlsx), Deck (.pptx), PDF & images
 │   ├── plugins/civil-suite/       # Plugin bundle: CAD (AutoCAD/Civil 3D), Revit BIM, QGIS, OmniBridge MCP, earthwork
+│   ├── plugins/dev-suite/         # Plugin bundle: Rust, code-graph (Graphify), design-suite, reverse-engineer-anything
+│   ├── plugins/video-studio/      # Plugin bundle: video-director (Lemo-Opuscar), short-video-studio, social-distribution
 │   ├── plugins/windows-optimizer/ # Plugin bundle: Windows 10/11 diagnostics, safe debloat, UCPD Registry.pol, gaming, cleanup & rollback
 │   ├── llm-router/            # Local OpenAI router (FreeLLMAPI on port 3001) for zero-quota tasks
 │   ├── memory-engine/         # Declarative memory (bank-memory L0/L1/L2) & ReasoningBank distillation
@@ -28,13 +29,10 @@ C:\Projetos/
 │   ├── web-extractor/         # Social & web read-only search, subtitle scraper (Agent Reach) & JS/SPA headless CLI (Obscura)
 │   ├── cli-generator/         # Desktop software to CLI converter with REPL & JSON
 │   ├── token-compressor/      # Headroom token compression layer & CCR store
-│   ├── rust-engineer/         # Rust systems development, migrations, Windows desktop E2E
 │   ├── human-writer/          # Natural anti-AI-slop writing standard (Wikipedia based)
 │   ├── code-minimalist/       # Ponytail minimalism (YAGNI, smallest working diff)
-│   ├── video-director/        # Code-driven short films, explainers, and animations
 │   ├── agent-setup/           # Antigravity codebase setup & recommendation engine
 │   ├── find-skills/           # Open agent skills discovery (skills.sh) & pre-audit installation
-│   ├── code-graph/            # Persistent codebase knowledge graph & god node detection
 │   └── rtk/                   # Rust Token Killer shell proxy
 │
 ├── athletics-hub/             # Standalone Rust Windows desktop software (Athletics management)

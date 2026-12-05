@@ -179,14 +179,37 @@ def audit_skills_integrity() -> dict:
         return {"category": "Skills & Contract Integrity", "score": 0, "max_score": max_score, "details": details}
 
     toolkit_dir = Path(r"C:\Projetos\agent-toolkit")
+    plugin_skills: dict[str, str] = {}
+    plugins_json = Path.home() / ".gemini" / "config" / "plugins.json"
+    if plugins_json.exists():
+        try:
+            for entry in json.loads(plugins_json.read_text(encoding="utf-8-sig")).get("entries", []):
+                if not isinstance(entry, dict) or not entry.get("path"):
+                    continue
+                root = Path(entry["path"])
+                if not root.exists():
+                    continue
+                for plugin_dir in root.iterdir():
+                    if plugin_dir.is_dir() and (plugin_dir / "plugin.json").exists():
+                        skills_dir = plugin_dir / "skills"
+                        if skills_dir.exists():
+                            for skill_dir in skills_dir.iterdir():
+                                if skill_dir.is_dir() and (skill_dir / "SKILL.md").exists():
+                                    plugin_skills[skill_dir.name] = plugin_dir.name
+        except Exception:
+            pass
+
     valid_count = 0
     for s in essential_skills:
         skill_md = toolkit_dir / s / "SKILL.md"
         if s in registered_paths and skill_md.exists():
             valid_count += 1
             details[s] = {"status": "PASS", "info": "Registered in skills.json and SKILL.md present"}
+        elif s in plugin_skills:
+            valid_count += 1
+            details[s] = {"status": "PASS", "info": f"Bundled in local plugin '{plugin_skills[s]}' (plugins.json) and SKILL.md present"}
         else:
-            details[s] = {"status": "WARN", "info": "Missing in skills.json or SKILL.md"}
+            details[s] = {"status": "WARN", "info": "Missing in skills.json/plugins.json or SKILL.md"}
 
     pct = valid_count / len(essential_skills)
     score = round(pct * max_score)
