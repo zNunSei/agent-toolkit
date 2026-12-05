@@ -10,6 +10,8 @@ from pathlib import Path
 
 TOOLKIT = Path(r"C:\Projetos\agent-toolkit")
 INDEX_SCRIPT = TOOLKIT / "memory-engine" / "scripts" / "index_memory_tiers.py"
+DISTILL_SCRIPT = TOOLKIT / "memory-engine" / "scripts" / "distill_trajectory.py"
+ECOSYSTEM_SCRIPT = TOOLKIT / "cli-generator" / "scripts" / "ecosystem.py"
 RATCHET_SCRIPT = TOOLKIT / "code-minimalist" / "scripts" / "quality_ratchet.py"
 
 
@@ -80,6 +82,134 @@ class TestMemoryTiersAndRatchet(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(pass_proc.returncode, 0, pass_proc.stdout)
+
+    def test_distill_writes_typed_markdown_and_deduplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            traj_dir = root / "trajectories"
+            cmd = [
+                sys.executable,
+                str(DISTILL_SCRIPT),
+                "--no-llm",
+                "--out-dir",
+                str(traj_dir),
+                "--task",
+                "Borrow checker loop",
+                "--solution",
+                "Use Arc<RwLock>",
+                "--title",
+                "Borrow fix",
+                "--type",
+                "error",
+                "--tags",
+                "rust,borrow",
+                "--causes",
+                "clone-loop",
+            ]
+            first = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            md_files = list(traj_dir.glob("*.md"))
+            json_files = list(traj_dir.glob("*.json"))
+            self.assertEqual(len(md_files), 1)
+            self.assertEqual(len(json_files), 0)
+            content = md_files[0].read_text(encoding="utf-8")
+            self.assertIn("type: error", content)
+            self.assertIn("content_hash:", content)
+            self.assertIn("causes: [clone-loop]", content)
+            self.assertIn("tags: [rust, borrow]", content)
+
+            dup = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False)
+            self.assertEqual(dup.returncode, 0, dup.stderr)
+            self.assertIn("[DUP]", dup.stdout)
+            self.assertEqual(len(list(traj_dir.glob("*.md"))), 1)
+
+            idx = subprocess.run(
+                [sys.executable, str(INDEX_SCRIPT), "--root", str(root)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(idx.returncode, 0, idx.stderr)
+            overview = (traj_dir / ".overview.md").read_text(encoding="utf-8")
+            self.assertIn("[error] Borrow fix", overview)
+
+    def test_ranked_search_accent_folding_filters_and_recall_usage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "notes"
+            proj.mkdir()
+            (proj / "a-error.md").write_text(
+                "---\ntype: error\ndate: 2026-12-04\ntags: [rust]\n---\n\n# Borrow Checker\n\nUse Arc RwLock.\n",
+                encoding="utf-8",
+            )
+            (proj / "b-decision.md").write_text(
+                "---\ntype: decision\ndate: 2026-12-04\ntags: [tailscale, rede]\n---\n\n# Rede Privada\n\nConfiguração de rede Tailscale.\n",
+                encoding="utf-8",
+            )
+            (proj / "c-old.md").write_text(
+                "---\ntype: learning\ndate: 2024-01-01\ntags: [legacy]\n---\n\n# Nota Antiga\n\nTexto legado.\n",
+                encoding="utf-8",
+            )
+
+            search = subprocess.run(
+                [sys.executable, str(INDEX_SCRIPT), "--root", str(root), "--search", "configuracao rede"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(search.returncode, 0, search.stderr)
+            self.assertIn("b-decision.md", search.stdout)
+            self.assertFalse((root / ".memory-usage.json").exists())
+
+            filtered = subprocess.run(
+                [sys.executable, str(INDEX_SCRIPT), "--root", str(root), "--search", "rede", "--type", "decision", "--tag", "tailscale"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(filtered.returncode, 0, filtered.stderr)
+            self.assertIn("b-decision.md", filtered.stdout)
+            self.assertNotIn("a-error.md", filtered.stdout)
+
+            r1 = subprocess.run(
+                [sys.executable, str(INDEX_SCRIPT), "--root", str(root), "--recall", "borrow", "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            d1 = json.loads(r1.stdout)
+            self.assertEqual(d1["results"][0]["rel"], "notes/a-error.md")
+            usage = json.loads((root / ".memory-usage.json").read_text(encoding="utf-8"))
+            self.assertEqual(usage["notes/a-error.md"]["hits"], 1)
+
+            r2 = subprocess.run(
+                [sys.executable, str(INDEX_SCRIPT), "--root", str(root), "--recall", "borrow", "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            d2 = json.loads(r2.stdout)
+            self.assertGreater(d2["results"][0]["score"], d1["results"][0]["score"])
+            usage2 = json.loads((root / ".memory-usage.json").read_text(encoding="utf-8"))
+            self.assertEqual(usage2["notes/a-error.md"]["hits"], 2)
+
+    def test_ecosystem_recall_and_distill_help(self):
+        for sub in ("recall", "distill"):
+            proc = subprocess.run(
+                [sys.executable, str(ECOSYSTEM_SCRIPT), sub, "--help"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
 if __name__ == "__main__":

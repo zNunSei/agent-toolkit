@@ -32,7 +32,7 @@ Consulte apenas o guia necessário para a operação:
 
 ## 2. Utilitários executáveis (`scripts/`)
 
-### A. Busca e indexação progressiva (L0 / L1 / L2)
+### A. Busca ranqueada e indexação progressiva (L0 / L1 / L2)
 ```powershell
 # Gerar ou atualizar índices L0 (.abstract.md) e L1 (.overview.md)
 ecosystem index-memory
@@ -41,14 +41,18 @@ ecosystem index-memory
 ecosystem index-memory --read agent-toolkit --tier l0
 ecosystem index-memory --read agent-toolkit --tier l1
 
-# Busca direcionada por escopo
+# Busca ranqueada (BM25 + recência + reforço local de uso)
+ecosystem recall "<termo>" --scope trajectories
+ecosystem recall "<termo>" --type decision --tag memory-engine --limit 5
+
+# Busca somente leitura (não altera .memory-usage.json)
 ecosystem index-memory --search "<termo>" --scope trajectories
 ```
 
 ### B. Destilação de aprendizado contínuo (ReasoningBank via FreeLLMAPI)
-Consolida soluções de problemas recorrentes em heurísticas permanentes dentro de `C:\Projetos\bank-memory\trajectories\`:
+Consolida soluções de problemas recorrentes em arquivos `.md` tipados (`decision`, `error`, `pattern`, `learning`) dentro de `C:\Projetos\bank-memory\trajectories\`, com deduplicação por hash SHA-256:
 ```powershell
-ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>"
+ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>" --type error --tags "rust,borrow"
 ```
 
 ### C. Gestão de bancos de memória por projeto
