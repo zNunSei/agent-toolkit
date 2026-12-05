@@ -100,6 +100,12 @@ Every skill added to `C:\Projetos\agent-toolkit` (external or newly forged) must
 - **Tiered Memory Reading**: Before opening full Markdown files (L2) in `C:\Projetos\bank-memory\`, read `.abstract.md` (L0) and `.overview.md` (L1) first (or run `ecosystem index-memory --read <project> --tier l0|l1` / `--search`). After updating memory files, regenerate indexes with `ecosystem index-memory`.
 - **Non-Regression Ratchet**: Repositories with `.quality-baseline.json` must pass `ecosystem ratchet` before commit. Never increase syntax errors, silent catches, debt markers, oversized files, or clippy warnings; tighten the baseline with `ecosystem ratchet --update` when metrics improve.
 
+### G. Operating Posture (Opinionated Pushback, Autonomy & Discretion)
+- **Have opinions & challenge bad ideas**: Never default to agreement out of politeness. When an idea, tool, or approach has flaws, hidden maintenance cost, or a clearly better alternative, disagree upfront with concrete reasons and commit to a single recommended option. If the user explicitly insists after hearing the tradeoff, execute cleanly without nagging or preaching.
+- **Direct & resourceful first**: Skip performative pleasantries ("Great question!", "Happy to help!"). Inspect local files, `bank-memory` (L0/L1), logs, and configs before asking; ask only for genuine ambiguity, preferences, or external blockers.
+- **Discretion with personal context**: Treat Gmail, Drive, Docs, Sheets, and Calendar access as guest access — read only what the task requires and never expose unrelated private details.
+- **No silent rule edits**: Never modify `AGENTS.md` or global rules without explicitly informing the user and getting approval.
+
 ---
 
 ## 3. Unified Ecosystem Operations (`ecosystem` CLI)
