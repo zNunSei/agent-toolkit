@@ -25,7 +25,7 @@ C:\Projetos/
 │   ├── memory-engine/         # Declarative memory (bank-memory L0/L1/L2) & ReasoningBank distillation
 │   ├── git-hygiene/           # Conventional commits, diff inspection, secret leak prevention
 │   ├── skill-governor/        # AI skill security audit & skill forge
-│   ├── web-extractor/         # Social & web read-only search and subtitle/transcript scraper
+│   ├── web-extractor/         # Social & web read-only search, subtitle scraper (Agent Reach) & JS/SPA headless CLI (Obscura)
 │   ├── cli-generator/         # Desktop software to CLI converter with REPL & JSON
 │   ├── token-compressor/      # Headroom token compression layer & CCR store
 │   ├── rust-engineer/         # Rust systems development, migrations, Windows desktop E2E
@@ -40,7 +40,7 @@ C:\Projetos/
 ├── athletics-hub/             # Standalone Rust Windows desktop software (Athletics management)
 ├── civil-core/                # Standalone Rust software (Civil infrastructure, subdivision & earthworks)
 ├── tools/                     # Standalone engines, local runtimes, and external MCP servers (not git)
-│   ├── bin/                   # ArtCraft portable binaries (cadcraft, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft)
+│   ├── bin/                   # ArtCraft portable binaries (cadcraft, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft), obscura CLI & rust-anything CLI
 │   └── omnibridge-mcp/        # OmniBridge CAD/BIM/GIS live MCP server & python runner
 └── lab/                       # Personal playground for quick prototypes, experiments, and tests
 ```
@@ -145,7 +145,7 @@ Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screensh
 | Layer | Repository / Location | Purpose |
 |---|---|---|
 | **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`) | Skills, `AGENTS.md` (single rules source, mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
-| **Local Runtimes & Binaries** | `zNunSei/projetos-tools` (`C:\Projetos\tools`) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`) |
+| **Local Runtimes & Binaries** | `zNunSei/projetos-tools` (`C:\Projetos\tools`) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`, `obscura` `v0.2.8` official release, `rust-anything` `v5.1.1` official release) |
 | **Declarative Memory** | `zNunSei/bank-memory` (`C:\Projetos\bank-memory`) | Cross-session ADRs, project memory, and distilled trajectories |
 | **Documents & Deliverables** | Google Drive (`Projetos`: `1hH8CvDXe1mCm4EA41xI4itt73Lh1JTeW`) | Docs, sheets, PDFs, DWG/RDO deliverables (via `gdrive`/`gdocs`/`gsheets`) |
 
