@@ -71,10 +71,10 @@ The definitive frontend design and animation intelligence for web, mobile, and d
 ## 2. Fast Search & Extraction Tools
 Query design patterns or extract portable contracts and static HTML snapshots from the shell:
 ```powershell
-python C:\Projetos\agent-toolkit\design-suite\scripts\search.py "<query>" [--domain astryx|taste|transition|react-bits|color|typography]
-python C:\Projetos\agent-toolkit\design-suite\scripts\extract_design_md.py --project <caminho> --out DESIGN.md --site SITE.md
-python C:\Projetos\agent-toolkit\design-suite\scripts\extract_design_md.py --enhance-prompt "<pedido>" --design DESIGN.md
-python C:\Projetos\agent-toolkit\design-suite\scripts\extract_static_html.py http://localhost:3000 -o snapshot.html
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\search.py "<query>" [--domain astryx|taste|transition|react-bits|color|typography]
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\extract_design_md.py --project <caminho> --out DESIGN.md --site SITE.md
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\extract_design_md.py --enhance-prompt "<pedido>" --design DESIGN.md
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\extract_static_html.py http://localhost:3000 -o snapshot.html
 ```
 
 ## 3. Integração automática (Handoffs)

@@ -12,28 +12,25 @@ A estrutura do repositório organiza as capacidades em suítes técnicas e módu
 
 ```text
 agent-toolkit/
-├── civil-suite/       # Infraestrutura, loteamentos, hidráulica, normas ABNT/PR, orçamentos e OmniBridge CAD/BIM
-├── plugins/windows-optimizer/ # Plugin bundle: diagnóstico, debloat seguro, privacidade (UCPD Registry.pol), gaming, RAM/disco, DNS e rollback
-├── office-suite/      # WordCraft (.docx), GridCraft (.xlsx), DeckCraft (.pptx), PDFCraft e PhotoCraft
-├── design-suite/      # Taste-Skill, Transitions.dev (43+ motion tokens), React Bits e WCAG AA
-├── llm-router/        # Servidor FreeLLMAPI local (porta 3001) para roteamento com cota zero
-├── token-compressor/  # Headroom (SmartCrusher, AST code compressor e cache CCR reversível)
-├── rtk/               # Rust Token Killer: proxy de terminal (<10ms) que limpa ruído de stdout/stderr
-├── memory-engine/     # Memória declarativa L0/L1/L2 (bank-memory) e ReasoningBank (destilação)
-├── code-minimalist/   # Filosofia Ponytail: menor diff funcional, auditoria de grafo e barreira anti-drift
-├── code-graph/        # Graphify: grafo de dependências AST, detecção de nós centrais e comunidades
-├── cli-generator/     # CLI-Anything: transformação de software desktop em CLIs com modo --json e REPL
-├── skill-governor/    # NVIDIA SkillSpector: auditoria de segurança de skills e scaffold via forge
-├── video-director/    # Lemo-Opuscar: direção e renderização de filmes e animações em código (99 estilos)
-├── short-video-studio/# Vídeos verticais 9:16 (Reels/TikTok/Shorts): radar, receitas, FFmpeg e Remotion
-├── social-distribution/# Adaptação de ganchos/legendas, validação 9:16 e publicação com aprovação
-├── web-extractor/     # Agent Reach: leitura e extração estruturada de 10+ plataformas sem scraping
-├── rust-engineer/     # Arquitetura Rust, migrações SQLx, automação E2E desktop Windows e sccache
-├── git-hygiene/       # Conventional commits via IA local e barreira pre-commit contra vazamentos
-├── human-writer/      # Padrão permanente de redação natural anti-slop com linter automatizado
-├── find-skills/       # Catálogo aberto de skills comunitárias (skills.sh) com auditoria de segurança prévia
-├── deep-research/     # Pesquisa paralela multi-subagente com verificação em fonte primária e citações
-└── agent-setup/       # Analisador de projetos e gerador de recomendações de automação
+├── plugins/
+│   ├── civil-suite/       # Infraestrutura, loteamentos, hidráulica, normas ABNT/PR, orçamentos e OmniBridge CAD/BIM
+│   ├── dev-suite/         # rust-engineer, code-graph (Graphify), design-suite e reverse-engineer-anything
+│   ├── video-studio/      # video-director (Lemo-Opuscar 99 estilos), short-video-studio e social-distribution
+│   └── windows-optimizer/ # Diagnóstico, debloat seguro, privacidade (UCPD Registry.pol), gaming, RAM/disco, DNS e rollback
+├── office-suite/          # WordCraft (.docx), GridCraft (.xlsx), DeckCraft (.pptx), PDFCraft e PhotoCraft
+├── llm-router/            # Servidor FreeLLMAPI local (porta 3001) para roteamento com cota zero
+├── token-compressor/      # Headroom (SmartCrusher, AST code compressor e cache CCR reversível)
+├── rtk/                   # Rust Token Killer: proxy de terminal (<10ms) que limpa ruído de stdout/stderr
+├── memory-engine/         # Memória declarativa L0/L1/L2 (bank-memory) e ReasoningBank (destilação)
+├── code-minimalist/       # Filosofia Ponytail: menor diff funcional, auditoria de grafo e barreira anti-drift
+├── cli-generator/         # CLI-Anything: transformação de software desktop em CLIs com modo --json e REPL
+├── skill-governor/        # NVIDIA SkillSpector: auditoria de segurança de skills e scaffold via forge
+├── web-extractor/         # Agent Reach e Obscura: leitura e extração estruturada sem scraping
+├── git-hygiene/           # Conventional commits via IA local e barreira pre-commit contra vazamentos
+├── human-writer/          # Padrão permanente de redação natural anti-slop com linter automatizado
+├── find-skills/           # Catálogo aberto de skills comunitárias (skills.sh) com auditoria de segurança prévia
+├── deep-research/         # Pesquisa paralela multi-subagente com verificação em fonte primária e citações
+└── agent-setup/           # Analisador de projetos e gerador de recomendações de automação
 ```
 
 ---

@@ -11,7 +11,7 @@ import asyncio
 import sys
 from pathlib import Path
 
-LLM_ROUTER_SCRIPTS = Path(__file__).resolve().parents[2] / "llm-router" / "scripts"
+LLM_ROUTER_SCRIPTS = Path(__file__).resolve().parents[5] / "llm-router" / "scripts"
 sys.path.insert(0, str(LLM_ROUTER_SCRIPTS))
 
 from sdk_agent import run_sdk_agent  # noqa: E402

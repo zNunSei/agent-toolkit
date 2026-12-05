@@ -39,31 +39,31 @@ Execute as rotinas técnicas diretamente via terminal sem injetar blocos longos 
 ### A. Construção e auditoria rápida do grafo
 ```powershell
 # 1. Detectar arquivos e calcular escopo
-python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_runner.py detect [caminho]
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\code-graph\scripts\graphify_runner.py detect [caminho]
 
 # 2. Extração determinística AST de código (Tree-sitter)
-python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_runner.py ast [caminho]
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\code-graph\scripts\graphify_runner.py ast [caminho]
 
 # 3. Construir grafo, comunidades e relatório
-python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_runner.py build [caminho] [--directed] [--force]
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\code-graph\scripts\graphify_runner.py build [caminho] [--directed] [--force]
 
 # 4. Auditoria de integridade do grafo
-python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_runner.py health [caminho]
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\code-graph\scripts\graphify_runner.py health [caminho]
 
 # 5. Resumo de god nodes e conexões surpreendentes
-python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_runner.py summary [caminho]
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\code-graph\scripts\graphify_runner.py summary [caminho]
 ```
 
 ### B. Rotulação semântica com FreeLLMAPI (cota zero)
 Rotula comunidades topológicas sem gastar créditos externos:
 ```powershell
-python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_freellm.py label [caminho]
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\code-graph\scripts\graphify_freellm.py label [caminho]
 ```
 
 ### C. Consultas estruturais compactadas (Headroom)
 Executa consultas com compressão semântica de tokens:
 ```powershell
-python C:\Projetos\agent-toolkit\code-graph\scripts\graphify_headroom.py query "<pergunta>"
+python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\code-graph\scripts\graphify_headroom.py query "<pergunta>"
 ```
 
 ---
