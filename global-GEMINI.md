@@ -21,7 +21,7 @@
 
 ## Funcionamento do ecossistema integrado e híbrido
 
-- Skills e regras (`zNunSei/agent-toolkit` -> `C:\Projetos\agent-toolkit`, público, com submódulos `zNunSei/civil-suite` e `zNunSei/optimizer`): fonte única de skills (registradas em `~/.gemini/config/skills.json`, nunca em `~/.gemini/skills`), regras globais (`global-GEMINI.md` -> `~/.gemini/GEMINI.md`), `AGENTS.md` e hub `ecosystem` (`cli-generator/scripts/ecosystem.py`).
+- Skills e regras (`zNunSei/agent-toolkit` -> `C:\Projetos\agent-toolkit`, público, com submódulos `zNunSei/civil-suite` e `zNunSei/windows-optimizer`): fonte única de skills (registradas em `~/.gemini/config/skills.json`, nunca em `~/.gemini/skills`), regras globais (`global-GEMINI.md` -> `~/.gemini/GEMINI.md`), `AGENTS.md` e hub `ecosystem` (`cli-generator/scripts/ecosystem.py`).
 - Runtimes locais (`zNunSei/tools` -> `C:\Projetos\tools`, público): `freellmapi/` (porta `3001`), `omnibridge-mcp/` (AutoCAD/Civil 3D/Revit/QGIS ao vivo) e `bin/` (ArtCraft via Release `v1.0.0`). Se `tools\freellmapi\.env` faltar em um PC novo, avise o usuário imediatamente.
 - Memória (`zNunSei/bank-memory` -> `C:\Projetos\bank-memory`, privado): decisões estruturais em Markdown (camadas L0/L1/L2 via `ecosystem index-memory`) e trajetórias ReasoningBank (`ecosystem distill`), sincronizadas no GitHub privado (`ecosystem sync`).
 - Documentos e entregáveis (Google Drive `Projetos`): IDs privados das pastas (`civil-core`, `athletics-hub`, `antigravity-workspace`) ficam em `C:\Projetos\bank-memory\agent-toolkit\details\drive-map.md`.

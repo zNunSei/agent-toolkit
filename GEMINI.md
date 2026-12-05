@@ -70,7 +70,7 @@ O padrão de escrita opera de forma contínua em qualquer resposta, memorial, ap
 - Gate pré-merge e revisão adversarial (Octopus): execute `ecosystem drift --staged` para conformidade de escopo e `ecosystem review [--staged]` para validação cruzada zero-cota antes de integrar branches.
 
 ## Arquitetura híbrida (GitHub + Google Drive + ferramentas locais)
-- Skills e regras: repositório público `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`), com submódulos `zNunSei/civil-suite` e `zNunSei/optimizer`, que também versiona `AGENTS.md` (copiado para `C:\Projetos\AGENTS.md` pelo `setup.ps1`).
+- Skills e regras: repositório público `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`), com submódulos `zNunSei/civil-suite` e `zNunSei/windows-optimizer`, que também versiona `AGENTS.md` (copiado para `C:\Projetos\AGENTS.md` pelo `setup.ps1`).
 - Fonte única de regras e skills: NÃO salve nem vincule skills em `~/.gemini/skills` e NÃO use `~/.gemini/config/GEMINI.md` nem `~/.gemini/GEMINI.md` (evita duplicação). Todas as skills residem exclusivamente em `C:\Projetos\agent-toolkit` (registradas via `~/.gemini/config/skills.json`), e as regras vêm apenas de `C:\Projetos\agent-toolkit\GEMINI.md` e `C:\Projetos\AGENTS.md`.
 - Runtimes e binários locais: repositório público `zNunSei/tools` (`C:\Projetos\tools`) contendo `freellmapi/` (porta `3001`), `omnibridge-mcp/` e `bin/` (binários ArtCraft distribuídos via GitHub Release `v1.0.0`). Se `C:\Projetos\tools\freellmapi\.env` estiver ausente em um computador novo, avise o usuário imediatamente para configurar `FREELLMAPI_API_KEY`.
 - Memória declarativa: repositório privado `zNunSei/bank-memory` (`C:\Projetos\bank-memory`).

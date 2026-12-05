@@ -16,7 +16,7 @@ agent-toolkit/
 │   ├── civil-suite/       # Submódulo Git (zNunSei/civil-suite): infraestrutura, normas ABNT/PR, orçamentos e OmniBridge CAD/BIM
 │   ├── dev-suite/         # rust-engineer, code-graph (Graphify), design-suite e reverse-engineer-anything
 │   ├── video-studio/      # video-director (Lemo-Opuscar 99 estilos), short-video-studio e social-distribution
-│   └── windows-optimizer/ # Submódulo Git (zNunSei/optimizer): diagnóstico, debloat seguro, UCPD Registry.pol, gaming, DNS e rollback
+│   └── windows-optimizer/ # Submódulo Git (zNunSei/windows-optimizer): diagnóstico, debloat, UCPD Registry.pol, /limpar, gaming e rollback
 ├── office-suite/          # WordCraft (.docx), GridCraft (.xlsx), DeckCraft (.pptx), PDFCraft e PhotoCraft
 ├── llm-router/            # Servidor FreeLLMAPI local (porta 3001) para roteamento com cota zero
 ├── token-compressor/      # Headroom (SmartCrusher, AST code compressor e cache CCR reversível)
@@ -65,7 +65,7 @@ As skills em `C:\Projetos\agent-toolkit\<nome>` e os plugins em `C:\Projetos\age
 
 ## 3. Instalação e configuração em um computador novo
 
-Este ecossistema funciona com repositórios públicos (`agent-toolkit`, `civil-suite`, `optimizer` e `tools`) e um repositório privado opcional (`bank-memory`) para memória declarativa e IDs pessoais do Google Drive. Ao pedir para o Antigravity configurar uma máquina nova, execute a sequência abaixo:
+Este ecossistema funciona com repositórios públicos (`agent-toolkit`, `civil-suite`, `windows-optimizer` e `tools`) e um repositório privado opcional (`bank-memory`) para memória declarativa e IDs pessoais do Google Drive. Ao pedir para o Antigravity configurar uma máquina nova, execute a sequência abaixo:
 
 ### Pré-requisitos
 
@@ -211,7 +211,7 @@ python cli-generator/scripts/artcraft_bridge.py pdf combine memorial.pdf prancha
 ```
 
 ### Otimização e diagnóstico Windows (`windows-optimizer`)
-Plugin declarativo mantido em [zNunSei/optimizer](https://github.com/zNunSei/optimizer) e montado como submódulo em `plugins/windows-optimizer/`: auditoria de sistema, debloat seguro, políticas UCPD (`Registry.pol`), perfis de jogo, limpeza de Standby List via NTAPI e rollback por `TransactionId`.
+Plugin declarativo mantido em [zNunSei/windows-optimizer](https://github.com/zNunSei/windows-optimizer) e montado como submódulo em `plugins/windows-optimizer/`: auditoria de sistema, debloat seguro, políticas UCPD (`Registry.pol`), perfis de jogo, limpeza de Standby List via NTAPI, limpeza completa de disco (`/limpar`) e rollback por `TransactionId`.
 
 ### Suítes de desenvolvimento e vídeo (`dev-suite` e `video-studio`)
 - `plugins/dev-suite/`: engenharia Rust (`rust-engineer`), grafo AST (`code-graph`), design system (`design-suite`) e engenharia reversa (`reverse-engineer-anything`).
