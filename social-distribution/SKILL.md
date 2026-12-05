@@ -37,4 +37,4 @@ python C:\Projetos\agent-toolkit\social-distribution\scripts\check_short_video.p
 
 - **Entrada (vídeo pronto)**: recebe `.mp4` finalizado de `short-video-studio` ou `video-director`.
 - **Qualidade textual**: validar ganchos, roteiros e legendas com `human-writer` (`check_ai_slop.py`).
-- **Backup de entregáveis**: opcionalmente arquivar vídeos finais no Google Drive via `gdrive` (`04_UPLOADS_E_EXPORTS`).
+- **Backup de entregáveis**: opcionalmente arquivar vídeos finais no Google Drive via `gdrive` (`04_UPLOADS_E_EXPORTS`). Para foco exclusivo em Instagram Reels, essa pasta também funciona como ponte de entrega para o Duck preparar/agendar no celular (publicação multiplataforma permanece centralizada aqui).
