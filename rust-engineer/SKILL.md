@@ -1,6 +1,6 @@
 ---
 name: rust-engineer
-description: Specialized Rust engineering assistant for projects like gestao-loteamentos. Handles borrow checker diagnostics, cargo check/build workflows, clippy linter passes, safe error handling, and release packaging on Windows.
+description: Specialized Rust engineering assistant for projects like gestao-loteamentos. Handles borrow checker diagnostics, cargo check/build workflows, clippy linter passes, safe error handling, release packaging on Windows, incremental migration to Rust and spec-driven CLIs via the rust-anything CLI.
 ---
 
 # Rust Engineer
@@ -18,12 +18,14 @@ Assists with idiomatic Rust architecture, compiler/borrow-checker diagnostics, t
 - **Portable Config & CLI Diagnostics**: Resolve `.env` / `service-account.json` across `current_exe().parent()`, `current_dir()`, and `%LOCALAPPDATA%\<app>\`; expose `--version` / `--sync-check` flags before `run_native`.
 - **egui Desktop Hygiene**: Load `seguisym.ttf` fallback fonts (no `□` glyphs), enforce ≥ 4.5:1 button contrast (dark `#065F46` behind white badge text), `.selectable(false)` on clickable nav labels, `.hint_text(...)` placeholders, close modals on tab switch, and `available_width()` responsive layouts.
 - **Non-Blocking UI & Sheets Sync**: Never run XLSX parsing, SQLite bulk writes, or HTTP on the `egui` thread; resize Google Sheets `gridProperties.rowCount` before `values:batchUpdate` in 2,000-row chunks.
+- **Rust Anything CLI-First**: Use `rust-anything` (`C:\Projetos\tools\bin\rust-anything\rust-anything.exe`) exclusively via CLI for incremental migrations and spec-driven Rust CLIs; never run `rust-anything setup` or register `rust-anything mcp`.
 
 ## Modular References
 
 - **Architecture and error patterns**: [architecture-patterns.md](references/architecture-patterns.md)
 - **Windows `eframe`/`egui` desktop & sync**: [egui-windows-desktop.md](references/egui-windows-desktop.md)
 - **Testing, property tests and E2E**: [testing-and-benchmarking.md](references/testing-and-benchmarking.md)
+- **Incremental migration & spec-driven CLIs (Rust Anything CLI)**: [rust-anything.md](references/rust-anything.md)
 
 ## Fast-Path CLI Tools
 
@@ -36,6 +38,11 @@ python C:\Projetos\agent-toolkit\rust-engineer\scripts\rust_check.py clippy
 
 # Unit and integration test runner
 python C:\Projetos\agent-toolkit\rust-engineer\scripts\rust_check.py test
+
+# Rust Anything environment check, migration plan, and verification gate (CLI-only)
+rust-anything doctor
+rust-anything analyze .
+rust-anything gate <crate>
 ```
 
 ## Integração automática (Handoffs)
