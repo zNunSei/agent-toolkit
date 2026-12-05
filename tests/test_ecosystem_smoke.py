@@ -35,6 +35,12 @@ class EcosystemSmokeTests(unittest.TestCase):
     def test_check_ai_slop_help(self):
         self._run_help("human-writer/scripts/check_ai_slop.py")
 
+    def test_context7_cli_help(self):
+        self._run_help("web-extractor/scripts/context7_cli.py")
+
+    def test_scholar_cli_help(self):
+        self._run_help("deep-research/scripts/scholar_cli.py")
+
     def test_antigravity_sdk_imports(self):
         from google.antigravity import Agent, LocalOpenAIAgentConfig, types  # noqa: F401
         from google.antigravity.hooks import policy  # noqa: F401

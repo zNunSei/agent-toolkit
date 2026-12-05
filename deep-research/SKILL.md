@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, analyze, and synthesize information. Use for broad surveys, multi-angle investigations, or exhaustive comparisons. Do not use for simple factual lookups.
+description: Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, analyze, and synthesize information, plus academic literature search and citation verification (OpenAlex, arXiv, Crossref via `ecosystem scholar`). Use for broad surveys, multi-angle investigations, academic/UTFPR reviews, or exhaustive comparisons. Do not use for simple factual lookups.
 license: Apache-2.0
 metadata:
   author: Google Gemini (demolab)
@@ -20,7 +20,18 @@ Act as a lead researcher orchestrating parallel subagents to investigate a compl
 4. **Resolve gaps and avoid straggler stalls**: read findings as they arrive. If most subagents finish and one track stalls, cancel the stalled worker and move on. Run one targeted follow-up pass only if important gaps remain, and spawn a fresh verification subagent only for high-stakes or data-heavy reports.
 5. **Synthesize**: write the final report to the session Artifact Directory Path when available, or reply directly in headless runs, using clear technical prose, inline clickable citations, a 2-sentence top-line summary, and a brief Unresolved section whenever sources conflict or data is missing. When writing an artifact, keep chat output to a short pointer and key decisions.
 
+## Pesquisa científica e verificação de citações
+
+Para levantamentos acadêmicos, preprints e checagem de referências (OpenAlex, arXiv e Crossref), use `ecosystem scholar` (detalhes em [scientific-literature.md](references/scientific-literature.md)):
+
+```powershell
+ecosystem scholar openalex "asphalt pavement rutting" --limit 5
+ecosystem scholar arxiv "traffic flow simulation" --limit 5
+ecosystem scholar cite "10.1016/j.trd.2022.103395" --format abnt
+```
+
 ## Integração automática (Handoffs)
+- **Documentação de bibliotecas e SDKs**: quando a pesquisa envolver APIs, crates ou frameworks de software, consultar `web-extractor` (`ecosystem docs`).
 - **Coleta especializada**: acionar `web-extractor` (`agent-reach`) para ler YouTube, redes sociais, Reddit, GitHub ou páginas que exijam sessão.
 - **Tendências para vídeos curtos**: ao pesquisar nichos ou formatos virais para Reels/TikTok/Shorts, encaminhar para `short-video-studio`.
 - **Economia de cota**: delegar sínteses de grande volume para `llm-router` (`--compress stacked`).
