@@ -10,3 +10,9 @@ Checklist de 6 etapas antes de enviar qualquer vídeo para redes sociais.
 4. **Gate de aprovação**: apresente ao usuário o resumo (arquivo, duração, plataformas, legendas e privacidade) e aguarde confirmação explícita antes de publicar.
 5. **Envio**: publique pelo conector disponível (API oficial YouTube Data / Instagram Graph / TikTok Content Posting, conector MCP como SocialClaw, ou exportação para fila manual em CSV/planilha).
 6. **Confirmação**: retorne os links publicados ou o status do agendamento.
+
+## 2. Canais de entrega (Instagram vs. multiplataforma)
+
+Para foco exclusivo em Instagram Reels (conta Criador ou Business), após a validação do `check_short_video.py`, envie o `.mp4` e a legenda em `.txt` (revisada pelo `human-writer`) para a pasta `antigravity-workspace/04_UPLOADS_E_EXPORTS` (`1778UGyQh3ow10BNJElmjjq1SAu-ESr1M`) no Google Drive. A partir daí, o Duck prepara e agenda a publicação no celular mediante sua aprovação.
+
+Para publicação multiplataforma (Reels, YouTube Shorts e TikTok ao mesmo tempo), mantenha todo o envio centralizado aqui na skill `social-distribution` usando as APIs oficiais (YouTube Data API, Instagram Graph API, TikTok Content Posting API) ou um único agendador com API, evitando dividir o fluxo em duas ferramentas.
