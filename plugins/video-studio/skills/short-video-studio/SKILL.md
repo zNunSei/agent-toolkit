@@ -25,10 +25,10 @@ Carregue apenas o módulo necessário para a etapa atual:
 
 ```powershell
 # Inspecionar vídeo de referência ou renderizado (resolução, 9:16, duração, fps, áudio)
-python C:\Projetos\agent-toolkit\short-video-studio\scripts\inspect_video.py <video.mp4> --json
+python C:\Projetos\agent-toolkit\plugins\video-studio\skills\short-video-studio\scripts\inspect_video.py <video.mp4> --json
 
 # Consolidar padrões da planilha Radar_Reels_Padroes (1tnliQZ9q_y5og4pJC3JklBVjPUXygv5fZEZL2HJLj9w) em style-pack.json
-python C:\Projetos\agent-toolkit\short-video-studio\scripts\consolidate_radar.py --niche "<nicho>" --status novo
+python C:\Projetos\agent-toolkit\plugins\video-studio\skills\short-video-studio\scripts\consolidate_radar.py --niche "<nicho>" --status novo
 ```
 
 ## 3. Fluxo operacional

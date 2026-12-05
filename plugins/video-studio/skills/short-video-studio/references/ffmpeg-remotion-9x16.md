@@ -21,5 +21,5 @@ ffmpeg -i entrada.mp4 -vf "scale=1080:1920:force_original_aspect_ratio=increase,
 ## 3. Animações e legendas em código (Remotion / `video-director`)
 
 - Use `@remotion/captions` ou equivalente no `video-director` para sincronizar legendas por timestamp (2 a 4 palavras por bloco).
-- Valide tempo de leitura na tela com `node C:\Projetos\agent-toolkit\video-director\core\render\readcheck.mjs <pasta>`.
+- Valide tempo de leitura na tela com `node C:\Projetos\agent-toolkit\plugins\video-studio\skills\video-director\core\render\readcheck.mjs <pasta>`.
 - Evite transições longas (> 250ms); prefira cortes secos ou `transform`/`opacity` rápidos (`120–180ms`).

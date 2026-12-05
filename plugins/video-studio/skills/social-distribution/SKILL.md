@@ -25,7 +25,7 @@ Carregue apenas o guia necessário para a etapa atual:
 
 ```powershell
 # Validar se o arquivo .mp4 atende duração, 9:16 e áudio para TikTok, Reels e Shorts
-python C:\Projetos\agent-toolkit\social-distribution\scripts\check_short_video.py <video.mp4> --platform all --json
+python C:\Projetos\agent-toolkit\plugins\video-studio\skills\social-distribution\scripts\check_short_video.py <video.mp4> --platform all --json
 ```
 
 ## 3. Regras invioláveis

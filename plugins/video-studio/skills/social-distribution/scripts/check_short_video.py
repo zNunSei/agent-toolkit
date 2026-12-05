@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-STUDIO_SCRIPTS = Path(r"C:\Projetos\agent-toolkit\short-video-studio\scripts")
+STUDIO_SCRIPTS = Path(__file__).resolve().parents[2] / "short-video-studio" / "scripts"
 sys.path.insert(0, str(STUDIO_SCRIPTS))
 from inspect_video import inspect_video  # noqa: E402
 
