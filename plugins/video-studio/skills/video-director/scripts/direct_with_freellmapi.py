@@ -13,7 +13,7 @@ from pathlib import Path
 ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 
 DIRECTOR_PROMPT = """
-You are a creative film director and creative coder utilizing the Lemo-Opuscar engine (C:/Projetos/agent-toolkit/lemo-opuscar).
+You are a creative film director and creative coder utilizing the Lemo-Opuscar engine (C:/Projetos/agent-toolkit/plugins/video-studio/skills/video-director).
 Selected Style: {style}
 Brief / Source Material:
 {brief}

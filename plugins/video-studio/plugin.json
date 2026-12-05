@@ -1,0 +1,12 @@
+{
+  "name": "video-studio",
+  "displayName": "Video & Social Media Studio",
+  "version": "1.0.0",
+  "disabled": true,
+  "description": "Code-driven animation and explainers (Lemo-Opuscar 99 styles), vertical 9:16 short video production (FFmpeg/Remotion), and native social distribution for TikTok, Reels, and YouTube Shorts.",
+  "suggestedPrompts": [
+    "Consolidar as novas entradas da planilha Radar_Reels_Padroes e extrair a receita de edição",
+    "Criar uma animação explicativa em código com o video-director no estilo blueprint",
+    "Validar um vídeo 9:16 para TikTok, Reels e Shorts e preparar legendas nativas"
+  ]
+}

@@ -33,16 +33,16 @@ Comandos principais de produção e renderização no terminal:
 
 ```powershell
 # Validação do ambiente de renderização (Node.js, FFmpeg, Python)
-powershell -ExecutionPolicy Bypass -File "C:\Projetos\agent-toolkit\video-director\scripts\setup.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Projetos\agent-toolkit\plugins\video-studio\skills\video-director\scripts\setup.ps1"
 
 # Renderização de frames estáticos para teste de visual (segundos 2, 5 e 10)
-node C:\Projetos\agent-toolkit\video-director\core\render\still.mjs <pasta_do_filme> 2 5 10
+node C:\Projetos\agent-toolkit\plugins\video-studio\skills\video-director\core\render\still.mjs <pasta_do_filme> 2 5 10
 
 # Renderização de vídeo frame a frame (24 fps)
-node C:\Projetos\agent-toolkit\video-director\core\render\video.mjs <pasta_do_filme> --fps 24 --workers 3 --out <pasta_do_filme>/out/video.mp4
+node C:\Projetos\agent-toolkit\plugins\video-studio\skills\video-director\core\render\video.mjs <pasta_do_filme> --fps 24 --workers 3 --out <pasta_do_filme>/out/video.mp4
 
 # Verificação de tempo de leitura de textos na tela
-node C:\Projetos\agent-toolkit\video-director\core\render\readcheck.mjs <pasta_do_filme>
+node C:\Projetos\agent-toolkit\plugins\video-studio\skills\video-director\core\render\readcheck.mjs <pasta_do_filme>
 ```
 
 ---
