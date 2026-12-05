@@ -14,6 +14,7 @@ Commands:
     ecosystem stats                 -> Show sccache Rust build accelerator stats
     ecosystem server [start|stop]   -> Manage local FreeLLMAPI server lifecycle
     ecosystem index-memory          -> Generate/query L0/L1/L2 bank-memory indexes
+    ecosystem recall <query>        -> Ranked BM25 + recency + usage recall
     ecosystem ratchet [--repo <p>]  -> Enforce non-regression quality baseline
     ecosystem net [cmd]             -> Manage private Tailscale Serve & Taildrop
 """
@@ -64,6 +65,12 @@ def main():
     p_distill.add_argument("--solution", "-s", required=True, help="Solução que funcionou")
     p_distill.add_argument("--title", default="trajetoria", help="Slug ou título do registro")
     p_distill.add_argument("--model", default="fast", help="Modelo router (fast/smart)")
+    p_distill.add_argument("--type", dest="mem_type", choices=["decision", "error", "pattern", "learning"], default=None, help="Tipo explícito")
+    p_distill.add_argument("--tags", default="", help="Tags separadas por vírgula")
+    p_distill.add_argument("--causes", action="append", default=[], help="Causa relacionada (repetível)")
+    p_distill.add_argument("--related", action="append", default=[], help="Nota relacionada (repetível)")
+    p_distill.add_argument("--no-llm", action="store_true", help="Formatar localmente sem chamar FreeLLMAPI")
+    p_distill.add_argument("--force", action="store_true", help="Gravar mesmo se content_hash já existir")
 
     # 3. lint
     p_lint = subparsers.add_parser("lint", help="Verificar texto/markdown com o linter anti-slop")
@@ -104,6 +111,10 @@ def main():
     # 11. index-memory (L0/L1/L2 progressive bank-memory index)
     subparsers.add_parser("index-memory", help="Gerar/consultar índices L0/L1/L2 do bank-memory")
 
+    # 12. recall (BM25 + recency + local usage memory recall)
+    p_recall = subparsers.add_parser("recall", help="Buscar memórias com ranking BM25, recência e uso local")
+    p_recall.add_argument("query", nargs="?", default="", help="Termo ou pergunta de busca")
+
     # 13. ratchet (non-regression quality baseline)
     subparsers.add_parser("ratchet", help="Executar catraca de qualidade (.quality-baseline.json)")
 
@@ -125,7 +136,20 @@ def main():
         return run_py(SCRIPT_AUDIT, audit_args)
 
     elif args.subcommand == "distill":
-        return run_py(SCRIPT_DISTILL, ["--task", args.task, "--solution", args.solution, "--title", args.title, "--model", args.model])
+        distill_args = ["--task", args.task, "--solution", args.solution, "--title", args.title, "--model", args.model]
+        if args.mem_type:
+            distill_args.extend(["--type", args.mem_type])
+        if args.tags:
+            distill_args.extend(["--tags", args.tags])
+        for c in args.causes:
+            distill_args.extend(["--causes", c])
+        for r in args.related:
+            distill_args.extend(["--related", r])
+        if args.no_llm:
+            distill_args.append("--no-llm")
+        if args.force:
+            distill_args.append("--force")
+        return run_py(SCRIPT_DISTILL, distill_args + remaining)
 
     elif args.subcommand == "lint":
         return run_py(SCRIPT_LINT, [args.target])
@@ -176,6 +200,9 @@ def main():
 
     elif args.subcommand == "index-memory":
         return run_py(SCRIPT_INDEX_MEM, remaining)
+
+    elif args.subcommand == "recall":
+        return run_py(SCRIPT_INDEX_MEM, ["--recall", args.query, *remaining])
 
     elif args.subcommand == "ratchet":
         return run_py(SCRIPT_RATCHET, remaining)

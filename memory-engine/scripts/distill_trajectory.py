@@ -2,29 +2,33 @@
 """
 distill_trajectory.py - Ruflo ReasoningBank-inspired Trajectory Distillation.
 Transforms session solutions, bug fixes, and architectural choices into
-reusable, permanent memory principles using FreeLLMAPI (zero quota consumption).
+reusable, permanent Markdown memory records using FreeLLMAPI (zero quota).
 
-Workflow:
-  1. INGEST   -> Raw problem summary, error trace, or diff
-  2. JUDGE    -> Identifies what failed and what fixed it
-  3. DISTILL  -> Extracts 1-2 sentence actionable heuristic via llm-router
-  4. CONSOLIDATE -> Appends to bank-memory/trajectories with metadata
+Features:
+  - Typed YAML frontmatter (decision | error | pattern | learning)
+  - SHA-256 content-hash deduplication before LLM calls
+  - Direct Markdown output indexed by index_memory_tiers.py (L0/L1/L2)
 
 Usage:
-    python distill_trajectory.py --task "Fix borrow checker in egui list" --solution "Used Arc<RwLock> instead of clone"
-    python distill_trajectory.py --context-file "path/to/log.txt" --title "Port conflict resolution"
+    python distill_trajectory.py --task "Fix borrow checker" --solution "Used Arc<RwLock>"
+    python distill_trajectory.py --task "..." --solution "..." --type error --tags "rust,borrow" --no-llm
 """
 
-import sys
-import json
-import time
 import argparse
+import hashlib
+import json
+import re
 import subprocess
-from pathlib import Path
+import sys
 from datetime import datetime
+from pathlib import Path
+
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
-BANK_MEMORY_TRAJECTORIES = Path(r"C:\Projetos\bank-memory\trajectories")
+DEFAULT_TRAJECTORIES_DIR = Path(r"C:\Projetos\bank-memory\trajectories")
+VALID_TYPES = ("decision", "error", "pattern", "learning")
 
 PROMPT_TEMPLATE = """You are an expert AI Reasoning Engine.
 Analyze the following problem and resolution trajectory:
@@ -36,107 +40,252 @@ Resolution Steps / Solution:
 {solution}
 
 Distill this into a permanent, high-density reasoning record:
-1. "principle": A concise, imperative heuristic (1-2 sentences) stating WHEN and HOW to apply this in future sessions.
-2. "root_cause": Brief statement of why the initial approach failed.
-3. "key_action": The surgical change that worked.
-4. "tags": 3-5 technical tags (e.g. ["rust", "concurrency", "borrow-checker"]).
+1. "type": One of "decision", "error", "pattern", or "learning".
+2. "principle": A concise, imperative heuristic (1-2 sentences) stating WHEN and HOW to apply this in future sessions.
+3. "root_cause": Brief statement of why the initial approach failed or what motivated the choice.
+4. "key_action": The surgical change or architecture decision that worked.
+5. "tags": 3-5 lowercase technical tags (e.g. ["rust", "concurrency", "borrow-checker"]).
 
 Output ONLY a valid JSON object matching this schema:
 {{
+  "type": "learning",
   "principle": "...",
   "root_cause": "...",
   "key_action": "...",
   "tags": ["..."]
 }}"""
 
-def distill(problem: str, solution: str, model: str = "smart") -> dict:
+
+def compute_content_hash(problem: str, solution: str) -> str:
+    """Compute a deterministic 16-char SHA-256 hash of normalized problem+solution."""
+    norm_problem = re.sub(r"\s+", " ", problem.strip().lower())
+    norm_solution = re.sub(r"\s+", " ", solution.strip().lower())
+    payload = f"{norm_problem}\n---\n{norm_solution}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:16]
+
+
+def find_duplicate_by_hash(traj_dir: Path, content_hash: str) -> Path | None:
+    """Return existing trajectory Markdown file matching content_hash, if any."""
+    if not traj_dir.is_dir():
+        return None
+    target = f"content_hash: {content_hash}"
+    for md_path in sorted(traj_dir.glob("*.md")):
+        if md_path.name in (".abstract.md", ".overview.md"):
+            continue
+        try:
+            lines = md_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        if not lines or lines[0].strip() != "---":
+            continue
+        for line in lines[1:30]:
+            stripped = line.strip()
+            if stripped == "---":
+                break
+            if stripped == target:
+                return md_path
+    return None
+
+
+def build_fallback_result(
+    problem: str, solution: str, mem_type: str | None, extra_tags: list[str]
+) -> dict:
+    """Build deterministic record when --no-llm is used or LLM output fails."""
+    resolved_type = mem_type if mem_type in VALID_TYPES else "learning"
+    tags = list(dict.fromkeys(t.strip().lower() for t in extra_tags if t.strip())) or ["general"]
+    return {
+        "type": resolved_type,
+        "principle": solution.strip()[:220] or problem.strip()[:220],
+        "root_cause": problem.strip()[:220] or "Não especificado.",
+        "key_action": solution.strip()[:220] or "Não especificado.",
+        "tags": tags,
+        "routed_via": "local-deterministic",
+    }
+
+
+def distill(
+    problem: str, solution: str, model: str = "fast", mem_type: str | None = None, extra_tags: list[str] | None = None
+) -> dict:
+    """Distill problem/solution via local FreeLLMAPI router."""
     prompt = PROMPT_TEMPLATE.format(problem=problem, solution=solution)
-    
     cmd = [
         sys.executable,
         str(ROUTER_SCRIPT),
-        "--model", model,
-        "--compress", "stacked",
-        "--prompt", prompt,
-        "--json"
+        "--model",
+        model,
+        "--compress",
+        "stacked",
+        "--prompt",
+        prompt,
+        "--json",
     ]
-    
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     if proc.returncode != 0:
-        raise RuntimeError(f"Router error: {proc.stderr}")
-    
+        raise RuntimeError(f"Router error: {proc.stderr.strip()}")
+
     try:
         data = json.loads(proc.stdout)
         raw_content = data.get("content", "").strip()
-        # Clean markdown codeblocks if wrapped
         if raw_content.startswith("```"):
             lines = raw_content.splitlines()
-            if lines[0].startswith("```"):
+            if lines and lines[0].startswith("```"):
                 lines = lines[1:]
             if lines and lines[-1].startswith("```"):
                 lines = lines[:-1]
             raw_content = "\n".join(lines).strip()
-        
-        parsed = json.loads(raw_content)
-        parsed["routed_via"] = data.get("routed_via", "unknown")
-        return parsed
-    except Exception as e:
-        # Fallback heuristic if JSON parsing fails
-        return {
-            "principle": solution[:200],
-            "root_cause": "Unspecified",
-            "key_action": solution[:100],
-            "tags": ["general"],
-            "raw": proc.stdout,
-            "error": str(e)
-        }
 
-def main():
+        parsed = json.loads(raw_content)
+        resolved_type = mem_type or str(parsed.get("type", "learning")).strip().lower()
+        if resolved_type not in VALID_TYPES:
+            resolved_type = "learning"
+        raw_tags = parsed.get("tags") or []
+        merged_tags = list(
+            dict.fromkeys(
+                [str(t).strip().lower() for t in raw_tags if str(t).strip()]
+                + [t.strip().lower() for t in (extra_tags or []) if t.strip()]
+            )
+        )
+        return {
+            "type": resolved_type,
+            "principle": str(parsed.get("principle") or solution[:200]).strip(),
+            "root_cause": str(parsed.get("root_cause") or "Não especificado.").strip(),
+            "key_action": str(parsed.get("key_action") or solution[:160]).strip(),
+            "tags": merged_tags or ["general"],
+            "routed_via": str(data.get("routed_via", "freellmapi")),
+        }
+    except (json.JSONDecodeError, KeyError, IndexError, ValueError) as exc:
+        fallback = build_fallback_result(problem, solution, mem_type, extra_tags or [])
+        fallback["parse_warning"] = str(exc)
+        return fallback
+
+
+def format_yaml_list(items: list[str]) -> str:
+    """Format a Python string list as a compact inline YAML list."""
+    formatted: list[str] = []
+    for item in items:
+        clean = item.strip()
+        if not clean:
+            continue
+        if any(ch in clean for ch in (":", ",", "[", "]", "#", '"')):
+            escaped = clean.replace('"', '\\"')
+            formatted.append(f'"{escaped}"')
+        else:
+            formatted.append(clean)
+    return "[" + ", ".join(formatted) + "]"
+
+
+def render_markdown(
+    title: str,
+    date_str: str,
+    content_hash: str,
+    result: dict,
+    causes: list[str],
+    related: list[str],
+    problem: str,
+    solution: str,
+) -> str:
+    """Render trajectory record as Markdown with typed YAML frontmatter."""
+    lines = [
+        "---",
+        f"type: {result['type']}",
+        f"date: {date_str}",
+        f"tags: {format_yaml_list(result['tags'])}",
+        f"content_hash: {content_hash}",
+        f"causes: {format_yaml_list(causes)}",
+        f"related: {format_yaml_list(related)}",
+        f"routed_via: {result.get('routed_via', 'unknown')}",
+        "---",
+        "",
+        f"# {title}",
+        "",
+        f"**Heurística:** {result['principle']}",
+        "",
+        "## Causa raiz",
+        result["root_cause"],
+        "",
+        "## Ação aplicada",
+        result["key_action"],
+        "",
+        "## Contexto original",
+        f"- **Problema:** {problem}",
+        f"- **Solução:** {solution}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main() -> int:
     parser = argparse.ArgumentParser(description="Distill trajectory into bank-memory (ReasoningBank).")
     parser.add_argument("--task", "-t", help="Description of the task or problem encountered.")
     parser.add_argument("--solution", "-s", help="The solution or fix that worked.")
     parser.add_argument("--context-file", "-f", help="Optional file containing problem/solution context.")
-    parser.add_argument("--title", default="unnamed_trajectory", help="Short slug title.")
+    parser.add_argument("--title", default="unnamed-trajectory", help="Short title or slug.")
     parser.add_argument("--model", default="fast", help="Router model (default: fast).")
+    parser.add_argument("--type", dest="mem_type", choices=VALID_TYPES, default=None, help="Explicit memory type.")
+    parser.add_argument("--tags", default="", help="Comma-separated technical tags.")
+    parser.add_argument("--causes", action="append", default=[], help="Causal lineage item (repeatable).")
+    parser.add_argument("--related", action="append", default=[], help="Related note or file (repeatable).")
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_TRAJECTORIES_DIR, help="Output trajectories directory.")
+    parser.add_argument("--no-llm", action="store_true", help="Skip FreeLLMAPI and use deterministic formatting.")
+    parser.add_argument("--force", action="store_true", help="Write even if content_hash already exists.")
     args = parser.parse_args()
 
-    problem_text = args.task or ""
-    solution_text = args.solution or ""
-
+    problem_text = (args.task or "").strip()
+    solution_text = (args.solution or "").strip()
     if args.context_file:
         cp = Path(args.context_file)
         if cp.exists():
-            file_text = cp.read_text(encoding="utf-8", errors="ignore")
+            file_text = cp.read_text(encoding="utf-8", errors="replace")
             if not problem_text:
-                problem_text = file_text[:4000]
+                problem_text = file_text[:4000].strip()
             else:
-                solution_text = (solution_text + "\n\n" + file_text)[:4000]
+                solution_text = (solution_text + "\n\n" + file_text)[:4000].strip()
 
     if not problem_text and not solution_text:
         parser.error("Must provide --task and --solution, or --context-file")
 
-    print(f"Distilling trajectory for '{args.title}' via llm-router ({args.model})...")
-    result = distill(problem_text, solution_text, model=args.model)
+    out_dir = args.out_dir.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    content_hash = compute_content_hash(problem_text, solution_text)
 
-    # Save to bank-memory
-    BANK_MEMORY_TRAJECTORIES.mkdir(parents=True, exist_ok=True)
-    slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in args.title.lower().replace(" ", "_"))
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_file = BANK_MEMORY_TRAJECTORIES / f"{timestamp}_{slug}.json"
-    
-    payload = {
-        "title": args.title,
-        "timestamp": timestamp,
-        "problem": problem_text,
-        "solution": solution_text,
-        "distilled": result,
-    }
-    
-    out_file.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"✓ Trajectory distilled and consolidated into {out_file}")
-    print(f"  Heuristic: {result.get('principle')}")
-    print(f"  Tags     : {', '.join(result.get('tags', []))}")
+    if not args.force:
+        existing = find_duplicate_by_hash(out_dir, content_hash)
+        if existing is not None:
+            print(f"[DUP] Trajetória idêntica já existe em {existing} (hash {content_hash}).")
+            return 0
+
+    extra_tags = [t.strip() for t in args.tags.split(",") if t.strip()]
+    if args.no_llm:
+        result = build_fallback_result(problem_text, solution_text, args.mem_type, extra_tags)
+    else:
+        print(f"Distilling trajectory for '{args.title}' via llm-router ({args.model})...")
+        result = distill(problem_text, solution_text, model=args.model, mem_type=args.mem_type, extra_tags=extra_tags)
+
+    now = datetime.now()
+    date_str = now.strftime("%Y-%m-%d")
+    slug = re.sub(r"[^a-z0-9_-]+", "-", args.title.lower().strip()).strip("-") or "trajetoria"
+    out_file = out_dir / f"{date_str}-{slug}.md"
+    if out_file.exists():
+        out_file = out_dir / f"{date_str}-{slug}-{now.strftime('%H%M%S')}.md"
+
+    md_content = render_markdown(
+        title=args.title,
+        date_str=date_str,
+        content_hash=content_hash,
+        result=result,
+        causes=args.causes,
+        related=args.related,
+        problem=problem_text,
+        solution=solution_text,
+    )
+    out_file.write_text(md_content, encoding="utf-8")
+    print(f"[OK] Trajectory distilled into {out_file}")
+    print(f"  Type     : {result['type']}")
+    print(f"  Hash     : {content_hash}")
+    print(f"  Heuristic: {result['principle']}")
+    print(f"  Tags     : {', '.join(result['tags'])}")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

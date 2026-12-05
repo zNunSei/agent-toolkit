@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-index_memory_tiers.py - Hierarchical L0/L1/L2 context indexer for bank-memory.
-Inspired by OpenViking's tiered context loading without external servers or AGPL dependencies.
+index_memory_tiers.py - Hierarchical L0/L1/L2 context indexer & BM25 recall for bank-memory.
 
 Tiers:
   L0 (.abstract.md) -> 1-sentence summary for instant relevance checks (~30 tokens)
@@ -10,18 +9,20 @@ Tiers:
 
 Usage:
     python index_memory_tiers.py
-    python index_memory_tiers.py --project agent-toolkit
-    python index_memory_tiers.py --use-llm --model fast
     python index_memory_tiers.py --read agent-toolkit --tier l0
-    python index_memory_tiers.py --search "token" --scope trajectories
+    python index_memory_tiers.py --search "configuracao rede" --type decision
+    python index_memory_tiers.py --recall "borrow" --json
 """
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
-from datetime import datetime
+import unicodedata
+from collections import Counter
+from datetime import date, datetime
 from pathlib import Path
 
 if sys.platform == "win32":
@@ -31,29 +32,102 @@ DEFAULT_BANK_ROOT = Path(r"C:\Projetos\bank-memory")
 ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 GENERATED_NAMES = {".abstract.md", ".overview.md"}
 IGNORED_DIRS = {".git", "_template", "__pycache__", "node_modules"}
+USAGE_FILENAME = ".memory-usage.json"
+VALID_TYPES = ("decision", "error", "pattern", "learning")
+STOPWORDS = {
+    "de", "da", "do", "das", "dos", "em", "na", "no", "nas", "nos",
+    "para", "por", "com", "sem", "que", "um", "uma", "os", "as", "ao",
+    "ou", "se", "the", "and", "for", "with", "from", "that", "this",
+    "are", "was", "not",
+}
+
+
+def parse_frontmatter(lines: list[str]) -> tuple[dict, int]:
+    """Parse lightweight YAML frontmatter using Python stdlib only."""
+    if not lines or lines[0].strip() != "---":
+        return {}, 0
+    meta: dict = {}
+    current_key: str | None = None
+    end_idx = 0
+    for idx in range(1, len(lines)):
+        raw = lines[idx]
+        stripped = raw.strip()
+        if stripped == "---":
+            end_idx = idx + 1
+            break
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("- ") and current_key:
+            val = stripped[2:].strip().strip('"').strip("'")
+            if isinstance(meta.get(current_key), list):
+                meta[current_key].append(val)
+            continue
+        if ":" in stripped:
+            key, val = stripped.split(":", 1)
+            key = key.strip().lower()
+            val = val.strip()
+            current_key = key
+            if val.startswith("[") and val.endswith("]"):
+                inner = val[1:-1].strip()
+                items = [x.strip().strip('"').strip("'") for x in inner.split(",") if x.strip()] if inner else []
+                meta[key] = items
+            elif val == "":
+                meta[key] = []
+            else:
+                meta[key] = val.strip('"').strip("'")
+    return (meta, end_idx) if end_idx > 0 else ({}, 0)
+
+
+def tokenize(text: str) -> list[str]:
+    """Fold accents, lowercase, and filter short/stopword tokens."""
+    folded = "".join(
+        ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch)
+    ).lower()
+    return [tok for tok in re.findall(r"[a-z0-9_]+", folded) if len(tok) >= 2 and tok not in STOPWORDS]
+
+
+def load_usage(bank_root: Path) -> dict[str, dict]:
+    """Load local Hebbian usage stats (.memory-usage.json)."""
+    usage_path = bank_root / USAGE_FILENAME
+    if not usage_path.is_file():
+        return {}
+    try:
+        data = json.loads(usage_path.read_text(encoding="utf-8", errors="replace"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def record_usage(bank_root: Path, rel_paths: list[str]) -> None:
+    """Increment hit count and update last_used date for recalled notes."""
+    if not rel_paths:
+        return
+    usage = load_usage(bank_root)
+    today_str = date.today().isoformat()
+    for rel in rel_paths:
+        entry = usage.get(rel) if isinstance(usage.get(rel), dict) else {}
+        entry["hits"] = int(entry.get("hits", 0)) + 1
+        entry["last_used"] = today_str
+        usage[rel] = entry
+    usage_path = bank_root / USAGE_FILENAME
+    usage_path.write_text(json.dumps(usage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def extract_file_summary(md_path: Path) -> dict:
-    """Extract title, first meaningful description line, headings, and line count."""
+    """Extract frontmatter, title, description, headings, and line count."""
     text = md_path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
+    meta, body_start = parse_frontmatter(lines)
+
     title = md_path.stem
     description = ""
     headings: list[str] = []
 
-    in_frontmatter = False
-    for idx, raw in enumerate(lines):
+    for raw in lines[body_start:]:
         line = raw.strip()
-        if idx == 0 and line == "---":
-            in_frontmatter = True
-            continue
-        if in_frontmatter:
-            if line == "---":
-                in_frontmatter = False
-            continue
         if not line:
             continue
-        if line.startswith("# "):
+        if line.startswith("# ") and title == md_path.stem:
             title = line[2:].strip()
             continue
         if line.startswith("## "):
@@ -68,12 +142,16 @@ def extract_file_summary(md_path: Path) -> dict:
     if not description:
         description = headings[0] if headings else title
 
+    mtime = datetime.fromtimestamp(md_path.stat().st_mtime).strftime("%Y-%m-%d")
     return {
-        "title": title,
-        "description": description,
-        "headings": headings[:5],
-        "lines": len(lines),
-        "mtime": datetime.fromtimestamp(md_path.stat().st_mtime).strftime("%Y-%m-%d"),
+        "title": title, "description": description, "headings": headings[:5],
+        "lines": len(lines), "mtime": mtime,
+        "mem_type": str(meta.get("type", "")).strip().lower(),
+        "date": str(meta.get("date") or mtime).strip(),
+        "tags": [str(t).strip() for t in (meta.get("tags") or [])] if isinstance(meta.get("tags"), list) else [],
+        "causes": [str(c).strip() for c in (meta.get("causes") or [])] if isinstance(meta.get("causes"), list) else [],
+        "related": [str(r).strip() for r in (meta.get("related") or [])] if isinstance(meta.get("related"), list) else [],
+        "body_lines": lines[body_start:],
     }
 
 
@@ -90,19 +168,11 @@ def llm_abstract(folder_name: str, entries: list[tuple[str, dict]], model: str) 
         f"{bullet_list}"
     )
     proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROUTER_SCRIPT),
-            "--model",
-            model,
-            "--compress",
-            "stacked",
-            "--prompt",
-            prompt,
-            "--json",
-        ],
+        [sys.executable, str(ROUTER_SCRIPT), "--model", model, "--compress", "stacked", "--prompt", prompt, "--json"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
         timeout=45,
     )
@@ -112,7 +182,7 @@ def llm_abstract(folder_name: str, entries: list[tuple[str, dict]], model: str) 
         payload = json.loads(proc.stdout)
         content = payload.get("content", "").strip().splitlines()[0].strip()
         return content[:240] if content else None
-    except Exception:
+    except (json.JSONDecodeError, IndexError, AttributeError):
         return None
 
 
@@ -141,51 +211,32 @@ def index_directory(target_dir: Path, use_llm: bool = False, model: str = "fast"
         entries.append((rel, extract_file_summary(md_path)))
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    abstract_line = None
-    if use_llm and entries:
-        abstract_line = llm_abstract(target_dir.name, entries, model)
+    abstract_line = llm_abstract(target_dir.name, entries, model) if (use_llm and entries) else None
     if not abstract_line:
         abstract_line = build_deterministic_abstract(target_dir.name, entries)
 
-    # L0: .abstract.md
-    l0_content = (
-        f"# L0 Abstract — {target_dir.name}\n\n"
-        f"{abstract_line}\n\n"
+    l0 = (
+        f"# L0 Abstract — {target_dir.name}\n\n{abstract_line}\n\n"
         f"_Arquivos L2: {len(entries)} | Atualizado em: {now}_\n"
     )
-    (target_dir / ".abstract.md").write_text(l0_content, encoding="utf-8")
-
-    # L1: .overview.md
+    (target_dir / ".abstract.md").write_text(l0, encoding="utf-8")
     l1_lines = [
-        f"# L1 Overview — {target_dir.name}",
-        "",
-        abstract_line,
-        "",
-        "## Mapa de arquivos (L2 sob demanda)",
-        "",
-        "| Arquivo (L2) | Título / Tópico | Resumo curto | Linhas | Atualizado |",
-        "|---|---|---|---|---|",
+        f"# L1 Overview — {target_dir.name}", "", abstract_line, "", "## Mapa de arquivos (L2 sob demanda)", "",
+        "| Arquivo (L2) | Título / Tópico | Resumo curto | Linhas | Atualizado |", "|---|---|---|---|---|",
     ]
     for rel, meta in entries:
         title = meta["title"].replace("|", "/")
+        if meta["mem_type"]:
+            title = f"[{meta['mem_type']}] {title}"
         desc = meta["description"].replace("|", "/")
         l1_lines.append(f"| `{rel}` | {title} | {desc} | {meta['lines']} | {meta['mtime']} |")
 
     l1_lines.extend(
-        [
-            "",
-            "---",
-            f"_Gerado por `index_memory_tiers.py` em {now}. Leia L2 apenas quando necessário._",
-            "",
-        ]
+        ["", "---", f"_Gerado por `index_memory_tiers.py` em {now}. Leia L2 apenas quando necessário._", ""]
     )
     (target_dir / ".overview.md").write_text("\n".join(l1_lines), encoding="utf-8")
-
-    return {
-        "project": target_dir.name,
-        "files": len(entries),
-        "abstract": abstract_line,
-    }
+    mtime = datetime.fromtimestamp(md_path.stat().st_mtime).strftime("%Y-%m-%d")
+    return {"project": target_dir.name, "files": len(entries), "abstract": abstract_line}
 
 
 def index_root(bank_root: Path, summaries: list[dict]) -> None:
@@ -202,12 +253,9 @@ def index_root(bank_root: Path, summaries: list[dict]) -> None:
     (bank_root / ".abstract.md").write_text(l0, encoding="utf-8")
 
     l1_lines = [
-        "# L1 Overview — bank-memory",
-        "",
-        "Consulte `.abstract.md` (L0) ou `.overview.md` (L1) antes de abrir arquivos completos (L2).",
-        "",
-        "| Escopo | Arquivos L2 | Resumo L0 |",
-        "|---|---|---|",
+        "# L1 Overview — bank-memory", "",
+        "Consulte `.abstract.md` (L0) ou `.overview.md` (L1) antes de abrir arquivos completos (L2).", "",
+        "| Escopo | Arquivos L2 | Resumo L0 |", "|---|---|---|",
     ]
     for s in summaries:
         abs_clean = s["abstract"].replace("|", "/")
@@ -217,36 +265,156 @@ def index_root(bank_root: Path, summaries: list[dict]) -> None:
     (bank_root / ".overview.md").write_text("\n".join(l1_lines), encoding="utf-8")
 
 
-def search_memory(bank_root: Path, query: str, scope: str | None = None) -> int:
-    """Subtree-scoped search prioritizing L0/L1 summaries before L2 snippets."""
+def _parse_iso_date(value: str, fallback: date) -> date:
+    try:
+        return date.fromisoformat(value[:10])
+    except ValueError:
+        return fallback
+
+
+def _best_snippet(summary: dict, query_tokens: set[str]) -> tuple[int, str]:
+    body_lines = summary["body_lines"]
+    offset = summary["lines"] - len(body_lines)
+    if not query_tokens:
+        return max(1, offset + 1), summary["description"]
+    best_line_no = max(1, offset + 1)
+    best_text = summary["description"]
+    best_overlap = 0
+    for idx, raw in enumerate(body_lines, start=offset + 1):
+        stripped = raw.strip()
+        if not stripped or stripped == "---":
+            continue
+        overlap = len(set(tokenize(stripped)) & query_tokens)
+        if overlap > best_overlap:
+            best_overlap = overlap
+            best_line_no = idx
+            best_text = re.sub(r"\s+", " ", stripped)[:140]
+    return best_line_no, best_text
+
+
+def rank_memory(
+    bank_root: Path, query: str, scope: str | None = None, mem_type: str | None = None,
+    tag: str | None = None, limit: int = 10, touch: bool = False,
+) -> list[dict]:
+    """Rank L2 Markdown notes using BM25 + recency decay + local Hebbian usage."""
     search_root = bank_root / scope if scope else bank_root
-    if not search_root.exists():
-        print(f"Erro: escopo não encontrado em {search_root}", file=sys.stderr)
-        return 1
+    if not search_root.is_dir():
+        raise FileNotFoundError(f"Escopo não encontrado em {search_root}")
 
-    pattern = re.compile(re.escape(query), re.IGNORECASE)
-    hits: list[tuple[int, str, int, str]] = []
-
+    tag_norm = " ".join(tokenize(tag)) if tag else None
+    docs: list[dict] = []
     for md_path in sorted(search_root.rglob("*.md")):
+        if md_path.name in GENERATED_NAMES:
+            continue
         rel_parts = md_path.relative_to(bank_root).parts
         if any(part in IGNORED_DIRS for part in rel_parts):
             continue
-        tier_rank = 0 if md_path.name == ".abstract.md" else (1 if md_path.name == ".overview.md" else 2)
-        rel = md_path.relative_to(bank_root).as_posix()
-        for line_no, line in enumerate(md_path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-            if pattern.search(line):
-                hits.append((tier_rank, rel, line_no, line.strip()[:140]))
-                if len([h for h in hits if h[1] == rel]) >= 3:
-                    break
+        summary = extract_file_summary(md_path)
+        if mem_type and summary["mem_type"] != mem_type.lower():
+            continue
+        if tag_norm:
+            doc_tags = {" ".join(tokenize(t)) for t in summary["tags"]}
+            if tag_norm not in doc_tags:
+                continue
 
-    hits.sort(key=lambda x: (x[0], x[1], x[2]))
-    if not hits:
-        print(f"Nenhum resultado para '{query}' em {search_root}.")
+        tf: Counter[str] = Counter()
+        for tok in tokenize(summary["title"]):
+            tf[tok] += 3
+        for t in summary["tags"]:
+            for tok in tokenize(t):
+                tf[tok] += 3
+        for h in summary["headings"]:
+            for tok in tokenize(h):
+                tf[tok] += 2
+        for line in summary["body_lines"]:
+            for tok in tokenize(line):
+                tf[tok] += 1
+
+        docs.append({"rel": md_path.relative_to(bank_root).as_posix(), "summary": summary, "tf": tf, "dl": max(1, sum(tf.values()))})
+
+    if not docs:
+        return []
+    query_tokens = tokenize(query)
+    if not query_tokens and not (mem_type or tag):
+        return []
+    n_docs = len(docs)
+    avgdl = sum(d["dl"] for d in docs) / n_docs
+    df: Counter[str] = Counter()
+    for d in docs:
+        for tok in d["tf"]:
+            df[tok] += 1
+
+    usage = load_usage(bank_root)
+    today = date.today()
+    k1, b = 1.5, 0.75
+    ranked: list[dict] = []
+
+    for d in docs:
+        bm25 = 0.0
+        for qt in query_tokens:
+            freq = float(d["tf"].get(qt, 0))
+            if freq == 0.0 and len(qt) >= 4:
+                freq = 0.6 * sum(
+                    cnt for tok, cnt in d["tf"].items() if tok.startswith(qt) or (len(tok) >= 4 and qt.startswith(tok))
+                )
+            if freq <= 0.0:
+                continue
+            doc_freq = df.get(qt, 0)
+            idf = math.log(1.0 + (n_docs - doc_freq + 0.5) / (doc_freq + 0.5))
+            denom = freq + k1 * (1.0 - b + b * (d["dl"] / avgdl))
+            bm25 += idf * (freq * (k1 + 1.0)) / denom
+
+        if query_tokens and bm25 <= 0.0:
+            continue
+
+        u_entry = usage.get(d["rel"]) if isinstance(usage.get(d["rel"]), dict) else {}
+        hits = int(u_entry.get("hits", 0))
+        doc_date = _parse_iso_date(d["summary"]["date"], today)
+        if u_entry.get("last_used"):
+            doc_date = max(doc_date, _parse_iso_date(str(u_entry["last_used"]), doc_date))
+        age_days = max(0, (today - doc_date).days)
+        recency_factor = 1.0 / (1.0 + age_days / 90.0)
+        usage_factor = 1.0 + 0.15 * math.log1p(hits)
+        base_score = bm25 if query_tokens else 1.0
+        score = round(base_score * (0.75 + 0.25 * recency_factor) * usage_factor, 4)
+
+        line_no, snippet = _best_snippet(d["summary"], set(query_tokens))
+        ranked.append({
+            "rel": d["rel"], "score": score, "type": d["summary"]["mem_type"] or "L2",
+            "date": d["summary"]["date"], "hits": hits, "tags": d["summary"]["tags"],
+            "causes": d["summary"]["causes"], "line": line_no, "snippet": snippet,
+        })
+
+    ranked.sort(key=lambda item: (-item["score"], item["rel"]))
+    top = ranked[: max(1, limit)]
+    if touch and top:
+        record_usage(bank_root, [item["rel"] for item in top[:3]])
+    return top
+
+
+def search_memory(
+    bank_root: Path, query: str, scope: str | None = None, mem_type: str | None = None,
+    tag: str | None = None, limit: int = 10, touch: bool = False, as_json: bool = False,
+) -> int:
+    """Execute ranked memory search/recall and print formatted output."""
+    try:
+        results = rank_memory(bank_root, query=query, scope=scope, mem_type=mem_type, tag=tag, limit=limit, touch=touch)
+    except FileNotFoundError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 1
+
+    if as_json:
+        print(json.dumps({"query": query, "count": len(results), "results": results}, ensure_ascii=False, indent=2))
         return 0
 
-    for tier_rank, rel, line_no, snippet in hits[:30]:
-        tier_label = f"L{tier_rank}"
-        print(f"[{tier_label}] {rel}:{line_no} -> {snippet}")
+    if not results:
+        print(f"Nenhum resultado para '{query}'.")
+        return 0
+    for item in results:
+        print(f"[score={item['score']:.2f} | {item['type']}] {item['rel']}:{item['line']} -> {item['snippet']}")
+        meta_parts = [p for p in (f"tags: {', '.join(item['tags'])}" if item["tags"] else "", f"causes: {', '.join(item['causes'])}" if item["causes"] else "") if p]
+        if meta_parts:
+            print(f"   {' | '.join(meta_parts)}")
     return 0
 
 
@@ -263,15 +431,21 @@ def read_tier(bank_root: Path, project: str, tier: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Hierarchical L0/L1/L2 indexer for bank-memory.")
+    parser = argparse.ArgumentParser(description="Hierarchical L0/L1/L2 indexer & BM25 recall for bank-memory.")
     parser.add_argument("--root", type=Path, default=DEFAULT_BANK_ROOT, help="Caminho raiz do bank-memory")
     parser.add_argument("--project", help="Indexar apenas um projeto específico")
     parser.add_argument("--use-llm", action="store_true", help="Enriquecer resumos L0 via FreeLLMAPI")
     parser.add_argument("--model", default="fast", help="Modelo do llm-router (padrão: fast)")
     parser.add_argument("--read", dest="read_project", help="Ler L0/L1 de um projeto (use '.' para raiz)")
     parser.add_argument("--tier", choices=["l0", "l1"], default="l1", help="Camada de leitura (l0 ou l1)")
-    parser.add_argument("--search", help="Buscar termo em uma subárvore do bank-memory")
+    parser.add_argument("--search", help="Buscar termo com ranking BM25 (somente leitura por padrão)")
+    parser.add_argument("--recall", help="Buscar termo com ranking BM25 e reforçar uso local")
     parser.add_argument("--scope", help="Subpasta para restringir a busca (ex: trajectories, agent-toolkit)")
+    parser.add_argument("--type", dest="mem_type", choices=VALID_TYPES, help="Filtrar por tipo no frontmatter")
+    parser.add_argument("--tag", help="Filtrar por tag no frontmatter")
+    parser.add_argument("--limit", type=int, default=10, help="Máximo de resultados (padrão: 10)")
+    parser.add_argument("--touch", action="store_true", help="Registrar uso mesmo no modo --search")
+    parser.add_argument("--no-touch", action="store_true", help="Não registrar uso no modo --recall")
     parser.add_argument("--json", action="store_true", help="Saída em JSON")
     args = parser.parse_args()
 
@@ -283,8 +457,17 @@ def main() -> int:
     if args.read_project:
         return read_tier(bank_root, args.read_project, args.tier)
 
-    if args.search:
-        return search_memory(bank_root, args.search, args.scope)
+    if args.recall is not None:
+        return search_memory(
+            bank_root, args.recall, args.scope, args.mem_type, args.tag, args.limit,
+            touch=not args.no_touch, as_json=args.json,
+        )
+
+    if args.search is not None or args.mem_type or args.tag:
+        return search_memory(
+            bank_root, args.search or "", args.scope, args.mem_type, args.tag, args.limit,
+            touch=args.touch, as_json=args.json,
+        )
 
     if args.project:
         target = bank_root / args.project
@@ -293,9 +476,7 @@ def main() -> int:
             return 1
         targets = [target]
     else:
-        targets = sorted(
-            d for d in bank_root.iterdir() if d.is_dir() and d.name not in IGNORED_DIRS and not d.name.startswith(".")
-        )
+        targets = sorted(d for d in bank_root.iterdir() if d.is_dir() and d.name not in IGNORED_DIRS and not d.name.startswith("."))
 
     summaries = [index_directory(t, use_llm=args.use_llm, model=args.model) for t in targets]
     if not args.project:
