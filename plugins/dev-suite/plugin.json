@@ -3,10 +3,11 @@
   "displayName": "Software Engineering & Architecture Suite",
   "version": "1.0.0",
   "disabled": true,
-  "description": "Specialized software engineering bundle: Rust systems and Windows desktop engineering, AST codebase knowledge graphs (Graphify), frontend UI/UX and motion design systems, and artifact reverse engineering (REA).",
+  "description": "Specialized software engineering bundle: Rust systems and Windows desktop engineering, AST codebase knowledge graphs (Graphify), frontend UI/UX and deterministic slop auditing (design-suite + impeccable), multi-phase security audits (security-audit), and artifact reverse engineering (REA).",
   "suggestedPrompts": [
     "Construir o grafo de dependências AST do projeto atual e listar god nodes",
     "Rodar diagnóstico Rust (check, clippy e testes) com saída comprimida via RTK",
-    "Extrair DESIGN.md e SITE.md do projeto frontend atual e propor ajustes visuais"
+    "Extrair DESIGN.md e SITE.md do projeto frontend atual e propor ajustes visuais",
+    "Executar auditoria de segurança (security-audit) no repositório atual"
   ]
 }
