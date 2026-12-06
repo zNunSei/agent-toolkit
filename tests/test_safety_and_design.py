@@ -55,6 +55,35 @@ class TestSafetyAndDesign(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(out["decision"], "allow")
 
+    def test_guard_blocks_malformed_pdf_and_allows_valid_pdf(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            empty_pdf = tmp_dir / "empty.pdf"
+            empty_pdf.write_bytes(b"")
+            bad_hdr = tmp_dir / "bad_hdr.pdf"
+            bad_hdr.write_bytes(b"NOTAPDF\n%%EOF\n")
+            no_eof = tmp_dir / "no_eof.pdf"
+            no_eof.write_bytes(b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n")
+            good_pdf = tmp_dir / "good.pdf"
+            good_pdf.write_bytes(b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n")
+            normal_md = tmp_dir / "note.md"
+            normal_md.write_text("# ok\n", encoding="utf-8")
+
+            for pdf_path, expected_rule in (
+                (empty_pdf, "pdf-empty"),
+                (bad_hdr, "pdf-invalid-header"),
+                (no_eof, "pdf-missing-eof"),
+            ):
+                rc, out = self._run_guard(json.dumps({"tool_args": {"Path": str(pdf_path)}}))
+                self.assertEqual(rc, 2, f"Expected block for {expected_rule}")
+                self.assertEqual(out["decision"], "deny")
+                self.assertEqual(out["rule"], expected_rule)
+
+            for ok_path in (good_pdf, normal_md):
+                rc, out = self._run_guard(json.dumps({"toolCall": {"args": {"Path": str(ok_path)}}}))
+                self.assertEqual(rc, 0, f"Expected allow for {ok_path}")
+                self.assertEqual(out["decision"], "allow")
+
     def test_extract_design_md_and_site_md(self):
         with tempfile.TemporaryDirectory() as tmp:
             proj = Path(tmp)

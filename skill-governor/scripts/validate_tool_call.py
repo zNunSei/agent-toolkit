@@ -15,6 +15,9 @@ import argparse
 import json
 import re
 import sys
+from pathlib import Path
+
+MAX_PDF_BYTES = 20 * 1024 * 1024
 
 BLOCK_RULES: list[tuple[str, re.Pattern[str], str]] = [
     (
@@ -78,6 +81,46 @@ def evaluate_command(command: str) -> dict:
     return {"allowed": True, "rule": None, "reason": "ok"}
 
 
+def extract_read_path(payload: dict) -> str:
+    """Extract target file path from read_file PreToolUse payloads."""
+    tool_call_args = (payload.get("toolCall") or {}).get("args") or {}
+    tool_args = payload.get("tool_args") or payload.get("toolArgs") or payload.get("arguments") or {}
+    for container in (tool_call_args, tool_args, payload):
+        if not isinstance(container, dict):
+            continue
+        for key in ("Path", "path", "file_path", "AbsolutePath"):
+            val = container.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+    return ""
+
+
+def evaluate_pdf_read(file_path: str) -> dict:
+    """Block malformed/truncated PDFs before read_file sends binary data to the model API."""
+    if not file_path or not file_path.lower().endswith(".pdf"):
+        return {"allowed": True, "rule": None, "reason": "ok"}
+    p = Path(file_path)
+    if not p.is_file():
+        return {"allowed": True, "rule": None, "reason": "ok"}
+    try:
+        size = p.stat().st_size
+        if size == 0:
+            return {"allowed": False, "rule": "pdf-empty", "reason": f"PDF vazio ({file_path}). Extraia ou gere novamente em vez de usar read_file."}
+        if size > MAX_PDF_BYTES:
+            return {"allowed": False, "rule": "pdf-too-large", "reason": f"PDF acima de 20 MB. Extraia texto com: python C:\\Projetos\\agent-toolkit\\office-suite\\scripts\\extract_doc.py \"{file_path}\" --raw-text"}
+        with p.open("rb") as fh:
+            head = fh.read(16)
+            if b"%PDF-" not in head:
+                return {"allowed": False, "rule": "pdf-invalid-header", "reason": f"PDF sem cabeçalho %PDF- válido. Use extract_doc.py \"{file_path}\" --raw-text ou PyMuPDF."}
+            fh.seek(max(0, size - 2048))
+            tail = fh.read(2048)
+            if b"%%EOF" not in tail:
+                return {"allowed": False, "rule": "pdf-missing-eof", "reason": f"PDF sem marcador %%EOF (derruba a API via read_file). Extraia o texto com: python C:\\Projetos\\agent-toolkit\\office-suite\\scripts\\extract_doc.py \"{file_path}\" --raw-text"}
+    except OSError as exc:
+        print(f"validate_tool_call warning: falha ao inspecionar PDF ({exc}); liberando.", file=sys.stderr)
+    return {"allowed": True, "rule": None, "reason": "ok"}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="PreToolUse safety hook for Antigravity.")
     parser.add_argument(
@@ -101,6 +144,9 @@ def main() -> int:
 
     command = extract_command(payload) if isinstance(payload, dict) else ""
     result = evaluate_command(command)
+    if result["allowed"]:
+        read_path = extract_read_path(payload) if isinstance(payload, dict) else ""
+        result = evaluate_pdf_read(read_path)
 
     if not result["allowed"]:
         json.dump(
