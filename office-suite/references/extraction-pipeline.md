@@ -14,3 +14,7 @@ Extracts and condenses large technical manuals, municipal codes, and engineering
 ```powershell
 python C:\Projetos\agent-toolkit\office-suite\scripts\extract_doc.py <caminho_do_arquivo>
 ```
+
+## Fallback para PDFs gerados no iOS (Safari / Atalhos)
+
+PDFs gerados pelo Safari ou Atalhos do iOS usam fontes CID não embutidas que o `poppler` (`pdftotext` / `pdftoppm`) descarta silenciosamente. Se a extração padrão retornar texto vazio ou truncado em um PDF aparentemente textual, reteste a extração com `PyMuPDF` (`fitz`) antes de classificá-lo como imagem ou acionar OCR.

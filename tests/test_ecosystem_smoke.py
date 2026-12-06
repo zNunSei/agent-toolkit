@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Smoke tests for critical agent-toolkit CLI tools and SDK integration."""
 
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -40,6 +42,52 @@ class EcosystemSmokeTests(unittest.TestCase):
 
     def test_scholar_cli_help(self):
         self._run_help("deep-research/scripts/scholar_cli.py")
+
+    def test_council_dry_run(self):
+        self._run_help("code-minimalist/scripts/council_deliberate.py", ["--mode", "duo", "--dry-run", "Teste"])
+
+    def test_x_thread_help(self):
+        self._run_help("web-extractor/scripts/x_thread.py")
+
+    def test_opencad_cli_status(self):
+        self._run_help("plugins/civil-suite/skills/civil-suite/scripts/opencad_cli.py", ["status", "--json"])
+
+    def test_skill_evals_validate(self):
+        self._run_help("skill-governor/scripts/run_skill_evals.py", ["--validate-only", "--json"])
+
+    def test_outcome_ledger_due_reviews(self):
+        distill = ROOT / "memory-engine" / "scripts" / "distill_trajectory.py"
+        indexer = ROOT / "memory-engine" / "scripts" / "index_memory_tiers.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            traj_dir = tmp_path / "trajectories"
+            p1 = subprocess.run(
+                [sys.executable, str(distill), "--task", "t1", "--solution", "s1", "--title", "rev-test",
+                 "--type", "decision", "--prediction", "ok", "--review-after", "2020-01-01",
+                 "--derived-from", "adr-01", "--supersedes", "old-01", "--no-llm", "--out-dir", str(traj_dir)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            p2 = subprocess.run(
+                [sys.executable, str(indexer), "--root", str(tmp_path), "--recall", "", "--due-reviews", "--json"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            data = json.loads(p2.stdout)
+            self.assertEqual(data["count"], 1)
+            self.assertEqual(data["results"][0]["outcome"], "pending")
+            self.assertEqual(data["results"][0]["supersedes"], "old-01")
+
+    def test_windows_optimizer_scan_json(self):
+        ps_script = ROOT / "plugins" / "windows-optimizer" / "core" / "engine" / "Invoke-StorageAndMemory.ps1"
+        proc = subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps_script), "-Mode", "ScanCleanup", "-AsJson"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertIn("Targets", data)
+        self.assertTrue(any(t.get("CacheReset") is True for t in data["Targets"]))
 
     def test_antigravity_sdk_imports(self):
         from google.antigravity import Agent, LocalOpenAIAgentConfig, types  # noqa: F401

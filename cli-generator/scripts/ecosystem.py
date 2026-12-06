@@ -34,7 +34,9 @@ SCRIPT_INDEX_MEM = SKILLS_DIR / "memory-engine" / "scripts" / "index_memory_tier
 SCRIPT_LINT = SKILLS_DIR / "human-writer" / "scripts" / "check_ai_slop.py"
 SCRIPT_DRIFT = SKILLS_DIR / "code-minimalist" / "scripts" / "verify_subagent_drift.py"
 SCRIPT_REVIEW = SKILLS_DIR / "code-minimalist" / "scripts" / "adversarial_review.py"
+SCRIPT_COUNCIL = SKILLS_DIR / "code-minimalist" / "scripts" / "council_deliberate.py"
 SCRIPT_RATCHET = SKILLS_DIR / "code-minimalist" / "scripts" / "quality_ratchet.py"
+SCRIPT_EVALS = SKILLS_DIR / "skill-governor" / "scripts" / "run_skill_evals.py"
 SCRIPT_COMMIT = SKILLS_DIR / "git-hygiene" / "scripts" / "smart_commit.py"
 SCRIPT_SYNC = Path(r"C:\Projetos\bank-memory\sync_memory.py")
 SCRIPT_SERVER = SKILLS_DIR / "llm-router" / "scripts" / "ensure_freellmapi.py"
@@ -90,6 +92,7 @@ def main():
     p_review.add_argument("--repo", default=".", help="Caminho do repositório")
     p_review.add_argument("--staged", action="store_true", help="Inspecionar apenas arquivos staged")
     p_review.add_argument("--target", help="Arquivo específico para revisão")
+    p_review.add_argument("--with-context", action="store_true", help="Incluir contexto completo dos arquivos modificados")
     p_review.add_argument("--model", default="smart", help="Modelo router FreeLLMAPI (fast/smart)")
 
     # 5. commit
@@ -130,6 +133,12 @@ def main():
 
     # 16. scholar (Scientific Literature CLI-First)
     subparsers.add_parser("scholar", add_help=False, help="Pesquisar literatura científica e verificar citações (OpenAlex, arXiv, Crossref)")
+
+    # 17. council (Multi-lens deliberation)
+    subparsers.add_parser("council", add_help=False, help="Deliberação estruturada multi-lente via FreeLLMAPI")
+
+    # 18. evals (Declarative skill evals)
+    subparsers.add_parser("evals", add_help=False, help="Validar ou executar evals declarativos das skills")
 
     args, remaining = parser.parse_known_args()
 
@@ -176,6 +185,8 @@ def main():
             rev_args.append("--staged")
         if args.target:
             rev_args.extend(["--target", args.target])
+        if args.with_context:
+            rev_args.append("--with-context")
         return run_py(SCRIPT_REVIEW, rev_args)
 
     elif args.subcommand == "commit":
@@ -225,6 +236,12 @@ def main():
 
     elif args.subcommand == "scholar":
         return run_py(SCRIPT_SCHOLAR, remaining)
+
+    elif args.subcommand == "council":
+        return run_py(SCRIPT_COUNCIL, remaining)
+
+    elif args.subcommand == "evals":
+        return run_py(SCRIPT_EVALS, remaining)
 
     return 0
 

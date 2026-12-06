@@ -15,11 +15,16 @@ Usage:
 """
 
 import sys
+import re
 import argparse
 import subprocess
 from pathlib import Path
 
 ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+TRUST_BOUNDARY_RE = re.compile(
+    r"\b(auth|token|secret|password|passwd|sqlite|sql|http|subprocess|remove-item|unlink|rmtree)\b",
+    re.IGNORECASE,
+)
 
 REVIEW_PROMPT_TEMPLATE = """Você é um Revisor Adversarial Sênior (Consensus Gate do ecossistema).
 Sua missão é analisar o diff/código a seguir com rigor técnico impiedoso sob 5 regras invioláveis:
@@ -34,6 +39,8 @@ DIFF / CÓDIGO A SER REVISADO:
 ```
 {content}
 ```
+
+DIRETRIZ DE CONTEXTO: Diffs isolados não bastam — trace fronteiras de confiança (autenticação, armazenamento, rede, segredos, exclusão de arquivos) no contexto completo dos arquivos modificados quando disponível.
 
 FORMATO DE RESPOSTA OBRIGATÓRIO:
 Primeira linha: [PASS] se estiver cirúrgico, minimalista, seguro e no escopo, ou [FLAG] se houver violação.
@@ -58,11 +65,40 @@ def get_diff(repo_path: Path, staged: bool) -> str:
     proc = subprocess.run(cmd, cwd=repo_path, capture_output=True, text=True, check=False)
     return proc.stdout.strip()
 
+def get_changed_files(repo_path: Path, staged: bool) -> list[str]:
+    cmd = ["git", "diff", "--name-only"]
+    if staged:
+        cmd.append("--cached")
+    proc = subprocess.run(cmd, cwd=repo_path, capture_output=True, text=True, check=False)
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+
+def collect_file_context(repo_path: Path, staged: bool, max_files: int = 3, per_file_chars: int = 4000) -> str:
+    blocks: list[str] = []
+    for rel in get_changed_files(repo_path, staged)[:max_files]:
+        fp = repo_path / rel
+        if not fp.is_file():
+            continue
+        try:
+            text = fp.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            print(f"Aviso: falha ao ler contexto de {rel}: {exc}", file=sys.stderr)
+            continue
+        snippet = text[:per_file_chars]
+        if len(text) > per_file_chars:
+            snippet += "\n... [arquivo truncado]"
+        blocks.append(f"### {rel}\n```\n{snippet}\n```")
+    if not blocks:
+        return ""
+    return "\n\nCONTEXTO DOS ARQUIVOS MODIFICADOS:\n" + "\n\n".join(blocks)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Adversarial Consensus Review Gate (Octopus / Karpathy / Superpowers)")
     parser.add_argument("--repo", default=".", help="Caminho do repositório git")
     parser.add_argument("--staged", action="store_true", help="Revisar apenas alterações preparadas (git diff --cached)")
     parser.add_argument("--target", help="Arquivo específico para revisão")
+    parser.add_argument("--with-context", action="store_true", help="Incluir contexto completo dos arquivos modificados")
     parser.add_argument("--model", default="smart", help="Modelo router FreeLLMAPI (fast/smart)")
     args = parser.parse_args()
 
@@ -81,9 +117,14 @@ def main():
         print("[PASS] Nenhuma alteração detectada para revisão.")
         sys.exit(0)
 
+    if not args.target and (args.with_context or TRUST_BOUNDARY_RE.search(content)):
+        ctx_block = collect_file_context(repo_dir, args.staged)
+        if ctx_block:
+            content = content + ctx_block
+
     # Limita tamanho máximo do prompt para evitar estouro
-    if len(content) > 30000:
-        content = content[:30000] + "\n... [diff truncado para revisão]"
+    if len(content) > 28000:
+        content = content[:28000] + "\n... [diff/contexto truncado para revisão]"
 
     prompt = REVIEW_PROMPT_TEMPLATE.format(content=content)
 

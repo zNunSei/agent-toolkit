@@ -20,6 +20,8 @@ Applies radical minimalism: the smallest complete change that solves the problem
 4. Zero silent failures: forbid empty `catch {}`, `let _ =`, or silent fallbacks that mask errors without context.
 5. Eval-first gate: define the objective pass/fail check or test before writing implementation code.
 6. Mandatory reply convention: state what was skipped/deferred and any operational limit.
+7. Authoritative derived state: prefer state derived from database, backend, or protocol over inventing parallel transient UI state.
+8. Coherent scope expansion: widen scope only when a local patch would create fragile coupling or duplicated state.
 
 ## Modular References
 
@@ -38,6 +40,10 @@ python C:\Projetos\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py
 
 # Verify changes against scope and anti-drift gate
 python C:\Projetos\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo <caminho> [--staged]
+
+# Context-aware adversarial review and multi-lens deliberation (zero quota)
+ecosystem review --staged --with-context
+ecosystem council --mode duo --triad architecture "Monorepo vs polyrepo?"
 
 # Run non-regression quality ratchet (.quality-baseline.json)
 ecosystem ratchet --repo <caminho> [--init|--update]

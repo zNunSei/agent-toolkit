@@ -34,11 +34,10 @@ GENERATED_NAMES = {".abstract.md", ".overview.md"}
 IGNORED_DIRS = {".git", "_template", "__pycache__", "node_modules"}
 USAGE_FILENAME = ".memory-usage.json"
 VALID_TYPES = ("decision", "error", "pattern", "learning")
+VALID_OUTCOMES = ("pending", "confirmed", "revised", "reversed", "inconclusive")
 STOPWORDS = {
-    "de", "da", "do", "das", "dos", "em", "na", "no", "nas", "nos",
-    "para", "por", "com", "sem", "que", "um", "uma", "os", "as", "ao",
-    "ou", "se", "the", "and", "for", "with", "from", "that", "this",
-    "are", "was", "not",
+    "de", "da", "do", "das", "dos", "em", "na", "no", "nas", "nos", "para", "por", "com", "sem", "que",
+    "um", "uma", "os", "as", "ao", "ou", "se", "the", "and", "for", "with", "from", "that", "this", "are", "was", "not",
 }
 
 
@@ -151,6 +150,12 @@ def extract_file_summary(md_path: Path) -> dict:
         "tags": [str(t).strip() for t in (meta.get("tags") or [])] if isinstance(meta.get("tags"), list) else [],
         "causes": [str(c).strip() for c in (meta.get("causes") or [])] if isinstance(meta.get("causes"), list) else [],
         "related": [str(r).strip() for r in (meta.get("related") or [])] if isinstance(meta.get("related"), list) else [],
+        "outcome": str(meta.get("outcome", "")).strip().lower(),
+        "review_after": str(meta.get("review_after", "")).strip()[:10],
+        "prediction": str(meta.get("prediction", "")).strip(),
+        "kill_criteria": str(meta.get("kill_criteria", "")).strip(),
+        "supersedes": str(meta.get("supersedes", "")).strip(),
+        "derived_from": [str(d).strip() for d in (meta.get("derived_from") or [])] if isinstance(meta.get("derived_from"), list) else [],
         "body_lines": lines[body_start:],
     }
 
@@ -159,28 +164,16 @@ def llm_abstract(folder_name: str, entries: list[tuple[str, dict]], model: str) 
     """Optionally enrich L0 abstract via local FreeLLMAPI (zero quota)."""
     if not ROUTER_SCRIPT.exists():
         return None
-    bullet_list = "\n".join(
-        f"- {rel}: {meta['title']} — {meta['description']}" for rel, meta in entries[:25]
-    )
-    prompt = (
-        f"Escreva exatamente UMA frase direta em português (máximo 30 palavras, sem rodeios) "
-        f"resumindo o escopo da pasta de memória '{folder_name}' com base nos arquivos abaixo:\n"
-        f"{bullet_list}"
-    )
+    bullet_list = "\n".join(f"- {rel}: {meta['title']} — {meta['description']}" for rel, meta in entries[:25])
+    prompt = f"Escreva exatamente UMA frase direta em português (máximo 30 palavras) resumindo '{folder_name}':\n{bullet_list}"
     proc = subprocess.run(
         [sys.executable, str(ROUTER_SCRIPT), "--model", model, "--compress", "stacked", "--prompt", prompt, "--json"],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-        timeout=45,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=45,
     )
     if proc.returncode != 0:
         return None
     try:
-        payload = json.loads(proc.stdout)
-        content = payload.get("content", "").strip().splitlines()[0].strip()
+        content = json.loads(proc.stdout).get("content", "").strip().splitlines()[0].strip()
         return content[:240] if content else None
     except (json.JSONDecodeError, IndexError, AttributeError):
         return None
@@ -235,7 +228,6 @@ def index_directory(target_dir: Path, use_llm: bool = False, model: str = "fast"
         ["", "---", f"_Gerado por `index_memory_tiers.py` em {now}. Leia L2 apenas quando necessário._", ""]
     )
     (target_dir / ".overview.md").write_text("\n".join(l1_lines), encoding="utf-8")
-    mtime = datetime.fromtimestamp(md_path.stat().st_mtime).strftime("%Y-%m-%d")
     return {"project": target_dir.name, "files": len(entries), "abstract": abstract_line}
 
 
@@ -295,6 +287,7 @@ def _best_snippet(summary: dict, query_tokens: set[str]) -> tuple[int, str]:
 def rank_memory(
     bank_root: Path, query: str, scope: str | None = None, mem_type: str | None = None,
     tag: str | None = None, limit: int = 10, touch: bool = False,
+    outcome: str | None = None, due_reviews: bool = False,
 ) -> list[dict]:
     """Rank L2 Markdown notes using BM25 + recency decay + local Hebbian usage."""
     search_root = bank_root / scope if scope else bank_root
@@ -302,6 +295,7 @@ def rank_memory(
         raise FileNotFoundError(f"Escopo não encontrado em {search_root}")
 
     tag_norm = " ".join(tokenize(tag)) if tag else None
+    today = date.today()
     docs: list[dict] = []
     for md_path in sorted(search_root.rglob("*.md")):
         if md_path.name in GENERATED_NAMES:
@@ -312,6 +306,17 @@ def rank_memory(
         summary = extract_file_summary(md_path)
         if mem_type and summary["mem_type"] != mem_type.lower():
             continue
+        if outcome and summary["outcome"] != outcome.lower():
+            continue
+        if due_reviews:
+            ra = summary["review_after"]
+            if not ra or summary["outcome"] not in ("", "pending"):
+                continue
+            try:
+                if date.fromisoformat(ra) > today:
+                    continue
+            except ValueError:
+                continue
         if tag_norm:
             doc_tags = {" ".join(tokenize(t)) for t in summary["tags"]}
             if tag_norm not in doc_tags:
@@ -335,7 +340,7 @@ def rank_memory(
     if not docs:
         return []
     query_tokens = tokenize(query)
-    if not query_tokens and not (mem_type or tag):
+    if not query_tokens and not (mem_type or tag or outcome or due_reviews):
         return []
     n_docs = len(docs)
     avgdl = sum(d["dl"] for d in docs) / n_docs
@@ -376,14 +381,19 @@ def rank_memory(
         recency_factor = 1.0 / (1.0 + age_days / 90.0)
         usage_factor = 1.0 + 0.15 * math.log1p(hits)
         base_score = bm25 if query_tokens else 1.0
-        score = round(base_score * (0.75 + 0.25 * recency_factor) * usage_factor, 4)
+        outcome_factor = 0.65 if d["summary"]["outcome"] == "reversed" else 1.0
+        score = round(base_score * (0.75 + 0.25 * recency_factor) * usage_factor * outcome_factor, 4)
 
         line_no, snippet = _best_snippet(d["summary"], set(query_tokens))
-        ranked.append({
+        entry_out = {
             "rel": d["rel"], "score": score, "type": d["summary"]["mem_type"] or "L2",
             "date": d["summary"]["date"], "hits": hits, "tags": d["summary"]["tags"],
             "causes": d["summary"]["causes"], "line": line_no, "snippet": snippet,
-        })
+        }
+        for k in ("outcome", "review_after", "supersedes", "derived_from"):
+            if d["summary"][k]:
+                entry_out[k] = d["summary"][k]
+        ranked.append(entry_out)
 
     ranked.sort(key=lambda item: (-item["score"], item["rel"]))
     top = ranked[: max(1, limit)]
@@ -395,10 +405,14 @@ def rank_memory(
 def search_memory(
     bank_root: Path, query: str, scope: str | None = None, mem_type: str | None = None,
     tag: str | None = None, limit: int = 10, touch: bool = False, as_json: bool = False,
+    outcome: str | None = None, due_reviews: bool = False,
 ) -> int:
     """Execute ranked memory search/recall and print formatted output."""
     try:
-        results = rank_memory(bank_root, query=query, scope=scope, mem_type=mem_type, tag=tag, limit=limit, touch=touch)
+        results = rank_memory(
+            bank_root, query=query, scope=scope, mem_type=mem_type, tag=tag,
+            limit=limit, touch=touch, outcome=outcome, due_reviews=due_reviews,
+        )
     except FileNotFoundError as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
@@ -406,13 +420,13 @@ def search_memory(
     if as_json:
         print(json.dumps({"query": query, "count": len(results), "results": results}, ensure_ascii=False, indent=2))
         return 0
-
     if not results:
         print(f"Nenhum resultado para '{query}'.")
         return 0
     for item in results:
         print(f"[score={item['score']:.2f} | {item['type']}] {item['rel']}:{item['line']} -> {item['snippet']}")
-        meta_parts = [p for p in (f"tags: {', '.join(item['tags'])}" if item["tags"] else "", f"causes: {', '.join(item['causes'])}" if item["causes"] else "") if p]
+        parts = [f"tags: {', '.join(item['tags'])}" if item["tags"] else "", f"causes: {', '.join(item['causes'])}" if item["causes"] else "", f"outcome: {item['outcome']}" if item.get("outcome") else "", f"review_after: {item['review_after']}" if item.get("review_after") else "", f"supersedes: {item['supersedes']}" if item.get("supersedes") else ""]
+        meta_parts = [p for p in parts if p]
         if meta_parts:
             print(f"   {' | '.join(meta_parts)}")
     return 0
@@ -431,44 +445,35 @@ def read_tier(bank_root: Path, project: str, tier: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Hierarchical L0/L1/L2 indexer & BM25 recall for bank-memory.")
-    parser.add_argument("--root", type=Path, default=DEFAULT_BANK_ROOT, help="Caminho raiz do bank-memory")
-    parser.add_argument("--project", help="Indexar apenas um projeto específico")
-    parser.add_argument("--use-llm", action="store_true", help="Enriquecer resumos L0 via FreeLLMAPI")
-    parser.add_argument("--model", default="fast", help="Modelo do llm-router (padrão: fast)")
-    parser.add_argument("--read", dest="read_project", help="Ler L0/L1 de um projeto (use '.' para raiz)")
-    parser.add_argument("--tier", choices=["l0", "l1"], default="l1", help="Camada de leitura (l0 ou l1)")
-    parser.add_argument("--search", help="Buscar termo com ranking BM25 (somente leitura por padrão)")
-    parser.add_argument("--recall", help="Buscar termo com ranking BM25 e reforçar uso local")
-    parser.add_argument("--scope", help="Subpasta para restringir a busca (ex: trajectories, agent-toolkit)")
-    parser.add_argument("--type", dest="mem_type", choices=VALID_TYPES, help="Filtrar por tipo no frontmatter")
-    parser.add_argument("--tag", help="Filtrar por tag no frontmatter")
-    parser.add_argument("--limit", type=int, default=10, help="Máximo de resultados (padrão: 10)")
-    parser.add_argument("--touch", action="store_true", help="Registrar uso mesmo no modo --search")
-    parser.add_argument("--no-touch", action="store_true", help="Não registrar uso no modo --recall")
-    parser.add_argument("--json", action="store_true", help="Saída em JSON")
-    args = parser.parse_args()
-
+    p = argparse.ArgumentParser(description="Hierarchical L0/L1/L2 indexer & BM25 recall for bank-memory.")
+    p.add_argument("--root", type=Path, default=DEFAULT_BANK_ROOT)
+    p.add_argument("--project")
+    p.add_argument("--use-llm", action="store_true")
+    p.add_argument("--model", default="fast")
+    p.add_argument("--read", dest="read_project")
+    p.add_argument("--tier", choices=["l0", "l1"], default="l1")
+    p.add_argument("--search")
+    p.add_argument("--recall")
+    p.add_argument("--scope")
+    p.add_argument("--type", dest="mem_type", choices=VALID_TYPES)
+    p.add_argument("--outcome", choices=VALID_OUTCOMES)
+    p.add_argument("--due-reviews", action="store_true")
+    p.add_argument("--tag")
+    p.add_argument("--limit", type=int, default=10)
+    p.add_argument("--touch", action="store_true")
+    p.add_argument("--no-touch", action="store_true")
+    p.add_argument("--json", action="store_true")
+    args = p.parse_args()
     bank_root = args.root.resolve()
     if not bank_root.exists():
         print(f"Erro: diretório bank-memory não encontrado em {bank_root}", file=sys.stderr)
         return 1
-
     if args.read_project:
         return read_tier(bank_root, args.read_project, args.tier)
-
     if args.recall is not None:
-        return search_memory(
-            bank_root, args.recall, args.scope, args.mem_type, args.tag, args.limit,
-            touch=not args.no_touch, as_json=args.json,
-        )
-
-    if args.search is not None or args.mem_type or args.tag:
-        return search_memory(
-            bank_root, args.search or "", args.scope, args.mem_type, args.tag, args.limit,
-            touch=args.touch, as_json=args.json,
-        )
-
+        return search_memory(bank_root, args.recall, args.scope, args.mem_type, args.tag, args.limit, touch=not args.no_touch, as_json=args.json, outcome=args.outcome, due_reviews=args.due_reviews)
+    if args.search is not None or args.mem_type or args.tag or args.outcome or args.due_reviews:
+        return search_memory(bank_root, args.search or "", args.scope, args.mem_type, args.tag, args.limit, touch=args.touch, as_json=args.json, outcome=args.outcome, due_reviews=args.due_reviews)
     if args.project:
         target = bank_root / args.project
         if not target.is_dir():
@@ -477,11 +482,9 @@ def main() -> int:
         targets = [target]
     else:
         targets = sorted(d for d in bank_root.iterdir() if d.is_dir() and d.name not in IGNORED_DIRS and not d.name.startswith("."))
-
     summaries = [index_directory(t, use_llm=args.use_llm, model=args.model) for t in targets]
     if not args.project:
         index_root(bank_root, summaries)
-
     if args.json:
         print(json.dumps({"root": str(bank_root), "indexed": summaries}, ensure_ascii=False, indent=2))
     else:
