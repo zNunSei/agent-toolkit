@@ -44,15 +44,16 @@ ecosystem index-memory --read agent-toolkit --tier l1
 # Busca ranqueada (BM25 + recência + reforço local de uso)
 ecosystem recall "<termo>" --scope trajectories
 ecosystem recall "<termo>" --type decision --tag memory-engine --limit 5
+ecosystem recall --due-reviews
 
 # Busca somente leitura (não altera .memory-usage.json)
 ecosystem index-memory --search "<termo>" --scope trajectories
 ```
 
-### B. Destilação de aprendizado contínuo (ReasoningBank via FreeLLMAPI)
-Consolida soluções de problemas recorrentes em arquivos `.md` tipados (`decision`, `error`, `pattern`, `learning`) dentro de `C:\Projetos\bank-memory\trajectories\`, com deduplicação por hash SHA-256:
+### B. Destilação de aprendizado contínuo e Outcome Ledger (ReasoningBank via FreeLLMAPI)
+Consolida soluções e decisões em arquivos `.md` tipados (`decision`, `error`, `pattern`, `learning`) dentro de `C:\Projetos\bank-memory\trajectories\`, com deduplicação por hash SHA-256 e rastreio opcional de proveniência (`--derived-from`, `--supersedes`) e revisão (`--prediction`, `--review-after`, `--kill-criteria`, `--outcome`):
 ```powershell
-ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>" --type error --tags "rust,borrow"
+ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>" --type decision --review-after 2027-01-06 --prediction "<previsao>" --kill-criteria "<criterio>" --tags "rust,borrow"
 ```
 
 ### C. Gestão de bancos de memória por projeto

@@ -29,6 +29,7 @@ if sys.platform == "win32":
 ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 DEFAULT_TRAJECTORIES_DIR = Path(r"C:\Projetos\bank-memory\trajectories")
 VALID_TYPES = ("decision", "error", "pattern", "learning")
+VALID_OUTCOMES = ("pending", "confirmed", "revised", "reversed", "inconclusive")
 
 PROMPT_TEMPLATE = """You are an expert AI Reasoning Engine.
 Analyze the following problem and resolution trajectory:
@@ -183,6 +184,12 @@ def render_markdown(
     related: list[str],
     problem: str,
     solution: str,
+    prediction: str = "",
+    review_after: str = "",
+    kill_criteria: str = "",
+    outcome: str = "",
+    derived_from: list[str] | None = None,
+    supersedes: str = "",
 ) -> str:
     """Render trajectory record as Markdown with typed YAML frontmatter."""
     lines = [
@@ -194,6 +201,20 @@ def render_markdown(
         f"causes: {format_yaml_list(causes)}",
         f"related: {format_yaml_list(related)}",
         f"routed_via: {result.get('routed_via', 'unknown')}",
+    ]
+    if derived_from:
+        lines.append(f"derived_from: {format_yaml_list(derived_from)}")
+    if supersedes:
+        lines.append(f'supersedes: "{supersedes.replace(chr(34), chr(39))}"')
+    if outcome:
+        lines.append(f"outcome: {outcome}")
+    if review_after:
+        lines.append(f"review_after: {review_after}")
+    if prediction:
+        lines.append(f'prediction: "{prediction.replace(chr(34), chr(39))}"')
+    if kill_criteria:
+        lines.append(f'kill_criteria: "{kill_criteria.replace(chr(34), chr(39))}"')
+    lines.extend([
         "---",
         "",
         f"# {title}",
@@ -209,8 +230,16 @@ def render_markdown(
         "## Contexto original",
         f"- **Problema:** {problem}",
         f"- **Solução:** {solution}",
-        "",
-    ]
+    ])
+    if prediction or kill_criteria or review_after:
+        lines.extend(["", "## Verificação e critérios de descarte"])
+        if prediction:
+            lines.append(f"- **Previsão:** {prediction}")
+        if review_after:
+            lines.append(f"- **Revisão em:** {review_after}")
+        if kill_criteria:
+            lines.append(f"- **Critério de descarte:** {kill_criteria}")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -225,6 +254,12 @@ def main() -> int:
     parser.add_argument("--tags", default="", help="Comma-separated technical tags.")
     parser.add_argument("--causes", action="append", default=[], help="Causal lineage item (repeatable).")
     parser.add_argument("--related", action="append", default=[], help="Related note or file (repeatable).")
+    parser.add_argument("--prediction", default="", help="Verifiable prediction for outcome tracking.")
+    parser.add_argument("--review-after", default="", help="ISO date (YYYY-MM-DD) for outcome review.")
+    parser.add_argument("--kill-criteria", default="", help="Objective condition that invalidates this decision.")
+    parser.add_argument("--outcome", choices=VALID_OUTCOMES, default="", help="Initial outcome status.")
+    parser.add_argument("--derived-from", action="append", default=[], help="Source note/ADR (repeatable).")
+    parser.add_argument("--supersedes", default="", help="Previous note/decision superseded by this record.")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_TRAJECTORIES_DIR, help="Output trajectories directory.")
     parser.add_argument("--no-llm", action="store_true", help="Skip FreeLLMAPI and use deterministic formatting.")
     parser.add_argument("--force", action="store_true", help="Write even if content_hash already exists.")
@@ -268,6 +303,13 @@ def main() -> int:
     if out_file.exists():
         out_file = out_dir / f"{date_str}-{slug}-{now.strftime('%H%M%S')}.md"
 
+    if args.review_after:
+        try:
+            datetime.strptime(args.review_after.strip()[:10], "%Y-%m-%d")
+        except ValueError:
+            parser.error("--review-after must be in YYYY-MM-DD format")
+    resolved_outcome = args.outcome or ("pending" if (args.review_after or args.prediction) else "")
+
     md_content = render_markdown(
         title=args.title,
         date_str=date_str,
@@ -277,6 +319,12 @@ def main() -> int:
         related=args.related,
         problem=problem_text,
         solution=solution_text,
+        prediction=args.prediction.strip(),
+        review_after=args.review_after.strip()[:10],
+        kill_criteria=args.kill_criteria.strip(),
+        outcome=resolved_outcome,
+        derived_from=args.derived_from,
+        supersedes=args.supersedes.strip(),
     )
     out_file.write_text(md_content, encoding="utf-8")
     print(f"[OK] Trajectory distilled into {out_file}")

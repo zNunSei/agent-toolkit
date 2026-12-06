@@ -68,6 +68,10 @@ The definitive frontend design and animation intelligence for web, mobile, and d
 - **Single-File Design System**: Extract or maintain `DESIGN.md` (palette, CSS variables, typography, interaction states) and `SITE.md` (live route/screen manifest) locally without requiring a persistent Stitch MCP server.
 - Full workflow: [`references/design-md-and-site-md.md`](references/design-md-and-site-md.md).
 
+### H. Static UI Code Audit (`ui-code-audit`)
+- **Source-Level Review**: Audit React/CSS/Tailwind and Rust `egui` UI code via `rg` + line-anchored findings (`path:line`, What/Why/Fix) to catch hidden states and accessibility regressions beyond screenshots.
+- Checklist: [`references/ui-code-audit.md`](references/ui-code-audit.md).
+
 ## 2. Fast Search & Extraction Tools
 Query design patterns or extract portable contracts and static HTML snapshots from the shell:
 ```powershell
