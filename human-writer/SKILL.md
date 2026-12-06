@@ -1,6 +1,6 @@
 ---
 name: human-writer
-description: Redação humana, autêntica e sem vícios de IA baseada no catálogo enciclopédico da Wikipédia de sinais de texto gerado por modelos de linguagem. Elimina slop de IA, vocabulário clichê ("crucial", "divisor de águas", "tapeçaria"), fuga de cópula ("serve como" no lugar de "é"), paralelismos negativos ("não apenas X, mas também Y"), tríades mecânicas, resumos moralistas de "desafios e futuro", excesso de negrito em bullets e disclaimers defensivos em todo texto, documento, relatório e apresentação.
+description: Redação humana, autêntica e sem vícios de IA baseada no catálogo enciclopédico da Wikipédia de sinais de texto gerado por modelos de linguagem. Elimina slop de IA, vocabulário clichê ("crucial", "divisor de águas", "tapeçaria"), fuga de cópula ("serve como" no lugar de "é"), paralelismos negativos ("não apenas X, mas também Y"), tríades mecânicas, resumos moralistas de "desafios e futuro", excesso de negrito em bullets, disclaimers defensivos e vícios visuais em PDF/DOCX (títulos e cabeçalhos de tabela azuis chamativos).
 ---
 
 # Human Writer
@@ -14,18 +14,21 @@ Garante redação técnica natural, substantiva e livre de vícios de linguagem 
 - **Zero Falso Contraste**: Afirme diretamente em vez de usar *não apenas X, mas também Y*.
 - **Corte de Finais Clichês**: Termine no último dado técnico, sem previsões mornas de futuro.
 - **Sentence Case**: Títulos em português usam inicial maiúscula apenas na primeira palavra.
+- **Sobriedade Visual (PDF/DOCX)**: Documentos acadêmicos e técnicos usam paleta monocromática (texto `#000000`, fundo `#FFFFFF`), sem títulos azuis, sem cabeçalhos de tabela coloridos e sem caixas de destaque decorativas.
 
 ## Referências Modulares
 
 - **Catálogo de vícios e léxico banido**: [wikipedia-slop-catalog.md](references/wikipedia-slop-catalog.md)
+- **Sinais visuais de IA em PDF e DOCX**: [visual-anti-slop.md](references/visual-anti-slop.md)
+- **Normas ABNT (trabalhos, relatórios e citações)**: [abnt-document-standards.md](../office-suite/references/abnt-document-standards.md)
 - **Comunicação executiva de alto sinal (ADHD / BLUF)**: [executive-communication.md](references/executive-communication.md)
 - **Integração transversal com ferramentas**: [integration-guide.md](references/integration-guide.md)
 
 ## Ferramenta de Verificação (Linter)
 
 ```bash
-# Validar arquivo contra padrões de slop de IA
-python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.txt|arquivo.md>
+# Validar arquivo de texto, Markdown, DOCX ou PDF contra slop textual, visual e normas ABNT
+python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.md|arquivo.docx|arquivo.pdf> [--abnt]
 
 # Validar texto direto via terminal
 python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py --text "O saneamento básico é..."

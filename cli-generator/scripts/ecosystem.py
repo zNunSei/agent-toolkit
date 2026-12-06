@@ -78,7 +78,7 @@ def main():
 
     # 3. lint
     p_lint = subparsers.add_parser("lint", help="Verificar texto/markdown com o linter anti-slop")
-    p_lint.add_argument("target", help="Arquivo .md, .txt ou .docx")
+    p_lint.add_argument("target", help="Arquivo .md, .txt, .docx ou .pdf")
 
     # 4. drift
     p_drift = subparsers.add_parser("drift", help="Verificar barreira anti-drift em subagentes/branches")
@@ -162,7 +162,7 @@ def main():
         return run_py(SCRIPT_DISTILL, distill_args + remaining)
 
     elif args.subcommand == "lint":
-        return run_py(SCRIPT_LINT, [args.target])
+        return run_py(SCRIPT_LINT, [args.target, *remaining])
 
     elif args.subcommand == "drift":
         drift_args = ["--repo", args.repo]
