@@ -68,7 +68,8 @@ The definitive frontend design and animation intelligence for web, mobile, and d
 - **Single-File Design System**: Extract or maintain `DESIGN.md` (palette, CSS variables, typography, interaction states) and `SITE.md` (live route/screen manifest) locally without requiring a persistent Stitch MCP server.
 - Full workflow: [`references/design-md-and-site-md.md`](references/design-md-and-site-md.md).
 
-### H. Static UI Code Audit (`ui-code-audit`)
+### H. Static UI Code Audit (`ui-code-audit` + `impeccable`)
+- **Deterministic Slop Detector**: Run `impeccable.exe detect` (62 rules, zero LLM) before manual `rg` inspection, classify findings into `Floor` (blocking), `Reflex` (needs justification), and `Finish` (optional polish), and use [`references/impeccable-vocabulary.md`](references/impeccable-vocabulary.md) for surgical refinement (`critique`, `audit`, `polish`, `bolder`, `quieter`, `harden`).
 - **Source-Level Review**: Audit React/CSS/Tailwind and Rust `egui` UI code via `rg` + line-anchored findings (`path:line`, What/Why/Fix) to catch hidden states and accessibility regressions beyond screenshots.
 - Checklist: [`references/ui-code-audit.md`](references/ui-code-audit.md).
 
@@ -79,6 +80,7 @@ python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\s
 python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\extract_design_md.py --project <caminho> --out DESIGN.md --site SITE.md
 python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\extract_design_md.py --enhance-prompt "<pedido>" --design DESIGN.md
 python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\design-suite\scripts\extract_static_html.py http://localhost:3000 -o snapshot.html
+C:\Projetos\tools\bin\impeccable\impeccable.exe detect <arquivo_ou_pasta> --json
 ```
 
 ## 3. Integração automática (Handoffs)

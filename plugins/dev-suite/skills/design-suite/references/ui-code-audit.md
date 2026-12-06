@@ -2,6 +2,22 @@
 
 Auditoria estática de interface diretamente no código-fonte. Screenshots mostram apenas o estado capturado; o código mostra todas as telas, estados de erro e fluxos ocultos.
 
+## Detector determinístico (`impeccable` CLI)
+
+Antes da busca manual com `rg`, rode o detector determinístico em Rust (62 regras, sem LLM) em alvos Web/HTML/CSS/JSX/TSX:
+
+```powershell
+C:\Projetos\tools\bin\impeccable\impeccable.exe detect <arquivo_ou_pasta> --json
+```
+
+Para projetos Rust `egui` ou verificações específicas fora do escopo do `impeccable`, siga com o fluxo manual abaixo.
+
+## Classificação de gates em 3 níveis
+
+1. Floor (bloqueia entrega): contraste WCAG AA, foco visível de teclado, `prefers-reduced-motion`, layout móvel quebrado, fatos inventados e ações destrutivas sem confirmação.
+2. Reflex (exige justificativa): padrões repetitivos de IA (eyebrow acima de todo título, cards aninhados, palavra isolada colorida em título, rodapé genérico). Só manter se houver razão explícita no briefing.
+3. Finish (polimento opcional): detalhes de acabamento que não bloqueiam a entrega.
+
 ## Fluxo de execução
 
 1. **Buscar padrões (`rg`)**: localize possíveis violações com os padrões abaixo.
