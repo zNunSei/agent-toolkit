@@ -165,6 +165,13 @@ def audit_skills_integrity() -> dict:
     if legacy_dir.exists():
         details["legacy_skills_dir"] = {"status": "WARN", "info": "Deprecated ~/.gemini/skills exists; run 'ecosystem setup'"}
 
+    duplicate_reach = Path.home() / ".agents" / "skills" / "agent-reach"
+    if duplicate_reach.exists():
+        details["duplicate_agent_reach"] = {
+            "status": "WARN",
+            "info": "Duplicate ~/.agents/skills/agent-reach exists (covered by web-extractor)",
+        }
+
     if not skills_json.exists():
         details["skills_json"] = {"status": "FAIL", "info": "Missing ~/.gemini/config/skills.json (run 'ecosystem setup')"}
         return {"category": "Skills & Contract Integrity", "score": 0, "max_score": max_score, "details": details}
@@ -274,6 +281,21 @@ def audit_linters_and_quality() -> dict:
         details["mcp_placeholders"] = {"status": "PASS", "info": "No unresolved API key placeholders in MCP configs"}
     else:
         details["mcp_placeholders"] = {"status": "WARN", "info": f"Unresolved placeholders: {', '.join(placeholder_hits)}"}
+
+    # 5. AGENTS.md size budget guard (Antigravity 24 KB per-file limit)
+    agents_md = Path(r"C:\Projetos\AGENTS.md")
+    if agents_md.exists():
+        size = agents_md.stat().st_size
+        kb = size / 1024
+        if size <= 18 * 1024:
+            details["agents_md_budget"] = {"status": "PASS", "info": f"{size} bytes ({kb:.1f} KB / 24 KB limit)"}
+        elif size < 24 * 1024:
+            details["agents_md_budget"] = {"status": "WARN", "info": f"{size} bytes ({kb:.1f} KB) approaching 24 KB limit"}
+        else:
+            score = max(0, score - 2)
+            details["agents_md_budget"] = {"status": "FAIL", "info": f"{size} bytes ({kb:.1f} KB) exceeds 24 KB limit"}
+    else:
+        details["agents_md_budget"] = {"status": "WARN", "info": "C:\\Projetos\\AGENTS.md not found"}
 
     return {"category": "Quality, Safety & Doctor Checks", "score": score, "max_score": max_score, "details": details}
 

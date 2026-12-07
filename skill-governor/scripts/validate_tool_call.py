@@ -56,6 +56,16 @@ BLOCK_RULES: list[tuple[str, re.Pattern[str], str]] = [
         ),
         "Exclusão recursiva da raiz de uma unidade Windows bloqueada.",
     ),
+    (
+        "git-force-push",
+        re.compile(r"\bgit\b[^\n]*\bpush\b[^\n]*(?:\s-f\b|\s--force(?!-with-lease)\b)", re.IGNORECASE),
+        "Force push bloqueado. Use --force-with-lease ou confirme explicitamente.",
+    ),
+    (
+        "git-hard-reset",
+        re.compile(r"\bgit\b[^\n]*\breset\b[^\n]*--hard\b", re.IGNORECASE),
+        "git reset --hard bloqueado para evitar perda de alterações locais.",
+    ),
 ]
 
 
@@ -152,7 +162,6 @@ def main() -> int:
         json.dump(
             {
                 "decision": "deny",
-                "rule": result["rule"],
                 "reason": f"BLOCKED ({result['rule']}): {result['reason']}",
             },
             sys.stdout,

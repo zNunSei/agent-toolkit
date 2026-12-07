@@ -12,6 +12,7 @@ Headless manipulation and automated generation of Word documents, Excel spreadsh
 - **Application engines and syntax**: [formats-and-tools.md](references/formats-and-tools.md)
 - **Dense document extraction**: [extraction-pipeline.md](references/extraction-pipeline.md)
 - **ABNT academic and technical standards**: [abnt-document-standards.md](references/abnt-document-standards.md)
+- **Background removal CLI (`rembg` via `uvx`)**: [rembg-cli.md](references/rembg-cli.md)
 
 ## Fast-Path CLI Tools
 
@@ -21,6 +22,9 @@ python C:\Projetos\agent-toolkit\office-suite\scripts\artcraft_bridge.py <word|g
 
 # Dense document extraction with token compression
 python C:\Projetos\agent-toolkit\office-suite\scripts\extract_doc.py <arquivo>
+
+# Background removal on demand (zero global install)
+uvx --from "rembg[cli]" rembg i <entrada.png> <saida.png>
 ```
 
 ## Writing, Visual & ABNT Standards
