@@ -3,7 +3,7 @@ name: memory-engine
 description: >-
   Motor de memória declarativa e destilação de heurísticas entre sessões para agentes de código (100% local e gratuito).
   Use para resgatar histórico de decisões ("já corrigimos isso?", "como foi configurado X?"), consultar camadas L0/L1/L2
-  em C:\Projetos\bank-memory, inicializar bancos de memória de projetos ou destilar trajetórias de raciocínio via FreeLLMAPI.
+  em C:\Agentes\bank-memory, inicializar bancos de memória de projetos ou destilar trajetórias de raciocínio via FreeLLMAPI.
 allowed-tools:
   - run_command
   - read_file
@@ -13,7 +13,7 @@ allowed-tools:
 
 # Memory Engine (`memory-engine`)
 
-Motor local e gratuito de persistência declarativa entre sessões, baseado em `C:\Projetos\bank-memory` (Markdown versionado em repositório Git privado) com leitura progressiva em três camadas (L0/L1/L2) e destilação de aprendizados via `FreeLLMAPI` (cota zero).
+Motor local e gratuito de persistência declarativa entre sessões, baseado em `C:\Agentes\bank-memory` (Markdown versionado em repositório Git privado) com leitura progressiva em três camadas (L0/L1/L2) e destilação de aprendizados via `FreeLLMAPI` (cota zero).
 
 ## 1. Roteamento sob demanda (`references/memory-bank/`)
 
@@ -51,7 +51,7 @@ ecosystem index-memory --search "<termo>" --scope trajectories
 ```
 
 ### B. Destilação de aprendizado contínuo e Outcome Ledger (ReasoningBank via FreeLLMAPI)
-Consolida soluções e decisões em arquivos `.md` tipados (`decision`, `error`, `pattern`, `learning`) dentro de `C:\Projetos\bank-memory\trajectories\`, com deduplicação por hash SHA-256 e rastreio opcional de proveniência (`--derived-from`, `--supersedes`) e revisão (`--prediction`, `--review-after`, `--kill-criteria`, `--outcome`):
+Consolida soluções e decisões em arquivos `.md` tipados (`decision`, `error`, `pattern`, `learning`) dentro de `C:\Agentes\bank-memory\trajectories\`, com deduplicação por hash SHA-256 e rastreio opcional de proveniência (`--derived-from`, `--supersedes`) e revisão (`--prediction`, `--review-after`, `--kill-criteria`, `--outcome`):
 ```powershell
 ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>" --type decision --review-after 2027-01-06 --prediction "<previsao>" --kill-criteria "<criterio>" --tags "rust,borrow"
 ```
@@ -59,19 +59,19 @@ ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>" --
 ### C. Gestão de bancos de memória por projeto
 ```powershell
 # Listar bancos disponíveis
-powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 list
+powershell -ExecutionPolicy Bypass -File C:\Agentes\agent-toolkit\memory-engine\scripts\memory-bank.ps1 list
 
 # Inicializar banco para um novo projeto
-powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 init <projeto>
+powershell -ExecutionPolicy Bypass -File C:\Agentes\agent-toolkit\memory-engine\scripts\memory-bank.ps1 init <projeto>
 
 # Verificar integridade dos índices e scripts locais
-powershell -ExecutionPolicy Bypass -File C:\Projetos\agent-toolkit\memory-engine\scripts\memory-bank.ps1 status
+powershell -ExecutionPolicy Bypass -File C:\Agentes\agent-toolkit\memory-engine\scripts\memory-bank.ps1 status
 ```
 
 ---
 
 ## 3. Diretriz de consulta progressiva
-Leia primeiro `.abstract.md` (**L0**) e `.overview.md` (**L1**) antes de abrir arquivos Markdown completos (**L2**) em `C:\Projetos\bank-memory`. Após registrar decisões ou trajetórias, atualize os índices com `ecosystem index-memory` e sincronize no GitHub privado com `ecosystem sync`.
+Leia primeiro `.abstract.md` (**L0**) e `.overview.md` (**L1**) antes de abrir arquivos Markdown completos (**L2**) em `C:\Agentes\bank-memory`. Após registrar decisões ou trajetórias, atualize os índices com `ecosystem index-memory` e sincronize no GitHub privado com `ecosystem sync`.
 
 ## 4. Integração automática (Handoffs)
 - **Redação limpa**: aplicar `human-writer` ao registrar ADRs, resumos e trajetórias em `bank-memory`.

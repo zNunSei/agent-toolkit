@@ -1,6 +1,6 @@
 # Obscura CLI (`web-extractor`)
 
-O Obscura é um navegador headless em Rust com V8 embutido e renderização própria (`taffy` e `tiny-skia`), instalado como CLI portátil em `C:\Projetos\tools\bin\obscura\`. Ele complementa o `agent-reach` em páginas que dependem de JavaScript ou renderização no cliente.
+O Obscura é um navegador headless em Rust com V8 embutido e renderização própria (`taffy` e `tiny-skia`), instalado como CLI portátil em `C:\Agentes\tools\bin\obscura\`. Ele complementa o `agent-reach` em páginas que dependem de JavaScript ou renderização no cliente.
 
 ## Quando usar
 
@@ -34,4 +34,4 @@ No Windows, o cliente HTTPS ignora o repositório de certificados do sistema (is
 
 ## Instalação e manutenção
 
-A instalação e a atualização são gerenciadas por `C:\Projetos\tools\setup-tools.ps1` com validação SHA256. Siga o protocolo CLI-First (`obscura fetch`, `obscura scrape`, `obscura serve`) e não registre `obscura mcp` no Antigravity para evitar sobrecarga de tokens no prompt do sistema.
+A instalação e a atualização são gerenciadas por `C:\Agentes\tools\setup-tools.ps1` com validação SHA256. Siga o protocolo CLI-First (`obscura fetch`, `obscura scrape`, `obscura serve`) e não registre `obscura mcp` no Antigravity para evitar sobrecarga de tokens no prompt do sistema.

@@ -56,7 +56,7 @@ def main():
     parser = argparse.ArgumentParser(description="Forge a new AI agent skill.")
     parser.add_argument("name", help="Kebab-case skill name (e.g. data-analyzer)")
     parser.add_argument("--description", default="Custom skill for automated tasks.", help="Short skill description")
-    parser.add_argument("--base-dir", default=r"C:\Projetos\agent-toolkit", help="Directory where skill will be created")
+    parser.add_argument("--base-dir", default=r"C:\Agentes\agent-toolkit", help="Directory where skill will be created")
     args = parser.parse_args()
 
     skill_dir = Path(args.base_dir) / args.name
@@ -86,7 +86,7 @@ def main():
     print(f"Skill '{args.name}' scaffolded at: {skill_dir} seguindo o padrao Hub & Modular References.")
 
     # Run audit
-    audit_script = Path(r"C:\Projetos\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py")
+    audit_script = Path(r"C:\Agentes\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py")
     if audit_script.exists():
         print("Running security audit via SkillSpector + FreeLLMAPI...")
         subprocess.run([sys.executable, str(audit_script), str(skill_dir)], check=False)

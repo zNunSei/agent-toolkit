@@ -30,7 +30,7 @@ Read-only retrieval across 14 web platforms via the `agent-reach` unified CLI to
 agent-reach read <url>
 
 # Fallback browser-free para posts/threads públicos do X (endpoint syndication não documentado; leitura pontual)
-python C:\Projetos\agent-toolkit\web-extractor\scripts\x_thread.py "https://x.com/<user>/status/<id>" [--mode thread|post] [--json]
+python C:\Agentes\agent-toolkit\web-extractor\scripts\x_thread.py "https://x.com/<user>/status/<id>" [--mode thread|post] [--json]
 
 # Channel search query
 agent-reach <channel> search "<query>"

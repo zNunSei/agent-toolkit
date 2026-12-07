@@ -18,10 +18,10 @@ Headless manipulation and automated generation of Word documents, Excel spreadsh
 
 ```bash
 # ArtCraft Unified Bridge
-python C:\Projetos\agent-toolkit\office-suite\scripts\artcraft_bridge.py <word|grid|deck|pdf> <subcommand> [args...] [--json]
+python C:\Agentes\agent-toolkit\office-suite\scripts\artcraft_bridge.py <word|grid|deck|pdf> <subcommand> [args...] [--json]
 
 # Dense document extraction with token compression
-python C:\Projetos\agent-toolkit\office-suite\scripts\extract_doc.py <arquivo>
+python C:\Agentes\agent-toolkit\office-suite\scripts\extract_doc.py <arquivo>
 
 # Background removal on demand (zero global install)
 uvx --from "rembg[cli]" rembg i <entrada.png> <saida.png>
@@ -29,7 +29,7 @@ uvx --from "rembg[cli]" rembg i <entrada.png> <saida.png>
 
 ## Writing, Visual & ABNT Standards
 
-All generated text, reports, and slides strictly follow `human-writer` anti-slop rules: zero conversational filler, direct verbs, and clean sentence case in Portuguese. Academic and technical `.docx`/`.pdf` deliverables must follow [abnt-document-standards.md](references/abnt-document-standards.md) and [visual-anti-slop.md](../human-writer/references/visual-anti-slop.md) (monochrome `#000000` on `#FFFFFF`, no blue headings or colored table headers) and pass `python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo> --abnt` before delivery.
+All generated text, reports, and slides strictly follow `human-writer` anti-slop rules: zero conversational filler, direct verbs, and clean sentence case in Portuguese. Academic and technical `.docx`/`.pdf` deliverables must follow [abnt-document-standards.md](references/abnt-document-standards.md) and [visual-anti-slop.md](../human-writer/references/visual-anti-slop.md) (monochrome `#000000` on `#FFFFFF`, no blue headings or colored table headers) and pass `python C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo> --abnt` before delivery.
 
 ## Integração automática (Handoffs)
 - **Extração e compressão**: usar `token-compressor` + `rtk` (`extract_doc.py`) ao ingerir PDFs ou planilhas extensas, e `llm-router` para resumir o conteúdo.

@@ -10,14 +10,14 @@ import sys
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 
 def main():
     if len(sys.argv) < 2:
         print("Usage: python graphify_freellm.py <subcommand> [args...]")
         print("Examples:")
         print("  python graphify_freellm.py label C:\\Projetos\\gestao-loteamentos")
-        print("  python graphify_freellm.py extract C:\\Projetos\\bank-memory --model smart")
+        print("  python graphify_freellm.py extract C:\\Agentes\\bank-memory --model smart")
         sys.exit(1)
 
     # Ensure FreeLLMAPI server is up

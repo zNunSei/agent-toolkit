@@ -1,2 +1,2 @@
 #!/bin/sh
-python C:/Projetos/agent-toolkit/git-hygiene/scripts/pre_commit_gate.py --repo .
+python C:/Agentes/agent-toolkit/git-hygiene/scripts/pre_commit_gate.py --repo .

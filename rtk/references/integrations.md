@@ -1,6 +1,6 @@
 # RTK Cross-Skill Integrations Guide
 
-This document details how **RTK (Rust Token Killer)** integrates with and amplifies the existing skills in the monorepo (`C:\Projetos\agent-toolkit`).
+This document details how **RTK (Rust Token Killer)** integrates with and amplifies the existing skills in the monorepo (`C:\Agentes\agent-toolkit`).
 
 ---
 
@@ -31,7 +31,7 @@ Both tools share the same lossless recovery philosophy:
 1. **Pre-filtered Context Ingestion**:
    When preparing prompts containing log files or build output for FreeLLMAPI analysis, pipe them through RTK first:
    ```powershell
-   Get-Content build.log | rtk pipe cargo | python C:\Projetos\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py --model smart --prompt "Analyze these compilation errors:"
+   Get-Content build.log | rtk pipe cargo | python C:\Agentes\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py --model smart --prompt "Analyze these compilation errors:"
    ```
 2. **JSON Compact Mode**:
    For large API JSON responses:
@@ -82,7 +82,7 @@ Both tools share the same lossless recovery philosophy:
 
 ### Integration Points:
 1. **Lean Observation Traces**:
-   When storing tool execution outcomes into memory banks (`C:\Projetos\bank-memory\<project>`), capturing RTK-compressed outputs ensures memory files don't bloat.
+   When storing tool execution outcomes into memory banks (`C:\Agentes\bank-memory\<project>`), capturing RTK-compressed outputs ensures memory files don't bloat.
 2. **Context Window Rehydration**:
    Reading `.abstract.md` (L0) and `.overview.md` (L1) before full Markdown files (L2) keeps re-priming fast and token consumption minimal.
 

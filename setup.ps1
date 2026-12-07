@@ -2,8 +2,8 @@
 .SYNOPSIS
     Inicialização e vinculação portável do ecossistema agent-toolkit no Antigravity.
 .DESCRIPTION
-    Registra C:\Projetos\agent-toolkit em ~/.gemini/config/skills.json, copia AGENTS.md
-    para a raiz do workspace e remove duplicatas antigas em ~/.gemini/skills e ~/.gemini/GEMINI.md.
+    Registra C:\Agentes\agent-toolkit em ~/.gemini/config/skills.json, copia AGENTS.md
+    para a raiz do workspace (C:\Agentes\AGENTS.md e C:\Projetos\AGENTS.md) e remove duplicatas antigas em ~/.gemini/skills e ~/.gemini/GEMINI.md.
 #>
 [CmdletBinding()]
 param()
@@ -63,7 +63,7 @@ if (Test-Path $ToolkitPluginsDir) {
     }
 }
 
-# 3. Copiar AGENTS.md para o diretório pai (ex: C:\Projetos\AGENTS.md) como fonte única de regras
+# 3. Copiar AGENTS.md para o diretório pai (C:\Agentes\AGENTS.md) e espelhar em C:\Projetos\AGENTS.md
 $SourceAgents = Join-Path $ToolkitDir "AGENTS.md"
 $WorkspaceRoot = Split-Path $ToolkitDir -Parent
 $TargetAgents = Join-Path $WorkspaceRoot "AGENTS.md"
@@ -71,9 +71,27 @@ $TargetAgents = Join-Path $WorkspaceRoot "AGENTS.md"
 if (Test-Path $SourceAgents) {
     Copy-Item -Path $SourceAgents -Destination $TargetAgents -Force
     Write-Host "  [SINCRONIZADO] AGENTS.md copiado para $TargetAgents" -ForegroundColor Green
+    $ProjectsRoot = "C:\Projetos"
+    if ((Test-Path $ProjectsRoot) -and ($ProjectsRoot -ne $WorkspaceRoot)) {
+        $ProjectsAgents = Join-Path $ProjectsRoot "AGENTS.md"
+        Copy-Item -Path $SourceAgents -Destination $ProjectsAgents -Force
+        Write-Host "  [SINCRONIZADO] AGENTS.md espelhado para $ProjectsAgents" -ForegroundColor Green
+    }
 }
 
-# 4. Remover GEMINI.md duplicados (regra única vem de C:\Projetos\AGENTS.md)
+# 3b. Atualizar hooks.json se apontar para caminho antigo do agent-toolkit
+$HooksJsonPath = Join-Path $ConfigDir "hooks.json"
+if (Test-Path $HooksJsonPath) {
+    $HooksRaw = [System.IO.File]::ReadAllText($HooksJsonPath)
+    $ToolkitSlash = ($ToolkitDir -replace "\\", "/")
+    $HooksUpdated = $HooksRaw -replace "C:/Agentes/agent-toolkit", $ToolkitSlash
+    if ($HooksUpdated -ne $HooksRaw) {
+        [System.IO.File]::WriteAllText($HooksJsonPath, $HooksUpdated, $Utf8NoBom)
+        Write-Host "  [ATUALIZADO] hooks.json atualizado para $ToolkitSlash" -ForegroundColor Green
+    }
+}
+
+# 4. Remover GEMINI.md duplicados (regra única vem de C:\Agentes\AGENTS.md)
 foreach ($ObsoleteGemini in @((Join-Path $GeminiHome "GEMINI.md"), (Join-Path $ConfigDir "GEMINI.md"))) {
     if (Test-Path $ObsoleteGemini) {
         Remove-Item $ObsoleteGemini -Force

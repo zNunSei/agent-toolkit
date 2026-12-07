@@ -22,13 +22,13 @@ Transforms traditional GUI and desktop applications into structured, scriptable 
 
 ```bash
 # Wrap a new desktop program
-python C:\Projetos\agent-toolkit\cli-generator\cli-anything-plugin\repl_skin.py --target "<programa>"
+python C:\Agentes\agent-toolkit\cli-generator\cli-anything-plugin\repl_skin.py --target "<programa>"
 
 # Open file in Sublime Text at exact line/col
-python C:\Projetos\agent-toolkit\cli-generator\scripts\desktop_bridge.py subl <arquivo> -l <linha> -c <coluna>
+python C:\Agentes\agent-toolkit\cli-generator\scripts\desktop_bridge.py subl <arquivo> -l <linha> -c <coluna>
 
 # Open preview in Zen Browser
-python C:\Projetos\agent-toolkit\cli-generator\scripts\desktop_bridge.py zen <url_ou_html>
+python C:\Agentes\agent-toolkit\cli-generator\scripts\desktop_bridge.py zen <url_ou_html>
 ```
 
 ## Integração automática (Handoffs)

@@ -28,10 +28,10 @@ Garante redação técnica natural, substantiva e livre de vícios de linguagem 
 
 ```bash
 # Validar arquivo de texto, Markdown, DOCX ou PDF contra slop textual, visual e normas ABNT
-python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.md|arquivo.docx|arquivo.pdf> [--abnt]
+python C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.md|arquivo.docx|arquivo.pdf> [--abnt]
 
 # Validar texto direto via terminal
-python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py --text "O saneamento básico é..."
+python C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py --text "O saneamento básico é..."
 ```
 
 ## Integração automática (Handoffs)

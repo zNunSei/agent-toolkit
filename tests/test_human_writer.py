@@ -16,7 +16,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet
 
-TOOLKIT = Path(r"C:\Projetos\agent-toolkit")
+TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
 LINTER = TOOLKIT / "human-writer" / "scripts" / "check_ai_slop.py"
 
 

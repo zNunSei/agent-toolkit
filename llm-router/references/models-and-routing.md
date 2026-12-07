@@ -16,5 +16,5 @@ Architecture and model taxonomy of the local FreeLLMAPI router (`http://localhos
 When querying via `call_freellmapi.py --compress stacked`:
 1. **Headroom SmartCrusher**: Compresses JSON payloads and tabular data.
 2. **RTK Line Trimmer**: Strips ANSI escape codes, terminal noise, and blank padding.
-3. **Caveman Filler Removal**: Strips conversational filler and boilerplate.
+3. **Caveman Filler Removal**: Strips conversational filler and boilerplate (and `--terse` enforces ultra-concise ASD-STE100 output while preserving negations, numbers, units, and code verbatim).
 4. **Result**: 20% to 95% input token reduction before the payload reaches external providers.

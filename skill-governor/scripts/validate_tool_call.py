@@ -117,7 +117,7 @@ def evaluate_pdf_read(file_path: str) -> dict:
         if size == 0:
             return {"allowed": False, "rule": "pdf-empty", "reason": f"PDF vazio ({file_path}). Extraia ou gere novamente em vez de usar read_file."}
         if size > MAX_PDF_BYTES:
-            return {"allowed": False, "rule": "pdf-too-large", "reason": f"PDF acima de 20 MB. Extraia texto com: python C:\\Projetos\\agent-toolkit\\office-suite\\scripts\\extract_doc.py \"{file_path}\" --raw-text"}
+            return {"allowed": False, "rule": "pdf-too-large", "reason": f"PDF acima de 20 MB. Extraia texto com: python C:\\Agentes\\agent-toolkit\\office-suite\\scripts\\extract_doc.py \"{file_path}\" --raw-text"}
         with p.open("rb") as fh:
             head = fh.read(16)
             if b"%PDF-" not in head:
@@ -125,7 +125,7 @@ def evaluate_pdf_read(file_path: str) -> dict:
             fh.seek(max(0, size - 2048))
             tail = fh.read(2048)
             if b"%%EOF" not in tail:
-                return {"allowed": False, "rule": "pdf-missing-eof", "reason": f"PDF sem marcador %%EOF (derruba a API via read_file). Extraia o texto com: python C:\\Projetos\\agent-toolkit\\office-suite\\scripts\\extract_doc.py \"{file_path}\" --raw-text"}
+                return {"allowed": False, "rule": "pdf-missing-eof", "reason": f"PDF sem marcador %%EOF (derruba a API via read_file). Extraia o texto com: python C:\\Agentes\\agent-toolkit\\office-suite\\scripts\\extract_doc.py \"{file_path}\" --raw-text"}
     except OSError as exc:
         print(f"validate_tool_call warning: falha ao inspecionar PDF ({exc}); liberando.", file=sys.stderr)
     return {"allowed": True, "rule": None, "reason": "ok"}

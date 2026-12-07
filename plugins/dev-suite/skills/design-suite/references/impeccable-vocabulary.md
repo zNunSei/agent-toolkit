@@ -28,6 +28,6 @@ Referência rápida para orientar ajustes de interface sem termos genéricos.
 Executa varredura estática com 62 regras anti-slop sem usar LLM ou chave de API:
 
 ```powershell
-C:\Projetos\tools\bin\impeccable\impeccable.exe detect <arquivo_ou_pasta> --json
-C:\Projetos\tools\bin\impeccable\impeccable.exe detect --changed --json
+C:\Agentes\tools\bin\impeccable\impeccable.exe detect <arquivo_ou_pasta> --json
+C:\Agentes\tools\bin\impeccable\impeccable.exe detect --changed --json
 ```

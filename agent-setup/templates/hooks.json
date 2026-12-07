@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python C:/Projetos/agent-toolkit/skill-governor/scripts/validate_tool_call.py",
+            "command": "python C:/Agentes/agent-toolkit/skill-governor/scripts/validate_tool_call.py",
             "timeout": 10
           }
         ]

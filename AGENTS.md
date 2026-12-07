@@ -1,4 +1,4 @@
-# Workspace Master Guide (`C:\Projetos\AGENTS.md`)
+# Workspace Master Guide (`C:\Agentes\AGENTS.md`)
 
 This document is the authoritative map and operating protocol for AI agents navigating this workspace.
 
@@ -7,7 +7,7 @@ This document is the authoritative map and operating protocol for AI agents navi
 ## 1. Directory Layout & Roles
 
 ```text
-C:\Projetos/
+C:\Agentes/                    # AI Ecosystem & Infrastructure
 ├── AGENTS.md                  # Master system guide & navigation map
 ├── bank-memory/               # Declarative cross-session memory (Markdown)
 │   ├── _template/             # Clean scaffold for new project memory banks
@@ -16,7 +16,7 @@ C:\Projetos/
 │   ├── athletics-hub/         # Domain models, finance & student athlete registry
 │   └── trajectories/          # Distilled incident and architecture learnings
 │
-├── agent-toolkit/             # Unified Agent Skills & Tools Monorepo (NEVER use C:\Projetos\skills)
+├── agent-toolkit/             # Unified Agent Skills & Tools Monorepo (NEVER use C:\Agentes\skills)
 │   ├── office-suite/          # Word (.docx), Excel (.xlsx), Deck (.pptx), PDF & images
 │   ├── plugins/civil-suite/       # Git submodule (zNunSei/civil-suite): CAD/BIM/GIS, OmniBridge MCP, earthwork
 │   ├── plugins/dev-suite/         # Plugin bundle: Rust, code-graph (Graphify), design-suite, reverse-engineer-anything
@@ -35,16 +35,21 @@ C:\Projetos/
 │   ├── find-skills/           # Open agent skills discovery (skills.sh) & pre-audit installation
 │   └── rtk/                   # Rust Token Killer shell proxy
 │
-├── athletics-hub/             # Standalone Rust Windows desktop software (Athletics management)
-├── civil-core/                # Standalone Rust software (Civil infrastructure, subdivision & earthworks)
 ├── tools/                     # Standalone engines, local runtimes, and external MCP servers (not git)
 │   ├── bin/                   # ArtCraft portable binaries (cadcraft, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft), obscura CLI & rust-anything CLI
 │   └── omnibridge-mcp/        # OmniBridge CAD/BIM/GIS live MCP server & python runner
 └── lab/                       # Personal playground for quick prototypes, experiments, and tests
+
+C:\Projetos/                   # User Software Projects & Studies
+├── AGENTS.md                  # Synced mirror of C:\Agentes\AGENTS.md (updated by setup.ps1)
+├── civil-core/                # Standalone Rust software (Civil infrastructure, subdivision & earthworks)
+├── athletics-hub/             # Standalone Rust Windows desktop software (Athletics management)
+├── Atletica/                  # Athletics organization materials
+└── UTFPR/                     # University studies and coursework
 ```
 
 > [!IMPORTANT]
-> **Single Source of Truth**: The skills monorepo is located strictly at `C:\Projetos\agent-toolkit`. The folder or junction `C:\Projetos\skills` is deprecated and must never be recreated. Standalone binaries and external MCP servers belong under `C:\Projetos\tools/`.
+> **Single Source of Truth**: The skills monorepo is located strictly at `C:\Agentes\agent-toolkit`. The folder or junction `C:\Agentes\skills` is deprecated and must never be recreated. Standalone binaries and external MCP servers belong under `C:\Agentes\tools/`.
 
 ---
 
@@ -76,7 +81,7 @@ Follow the enciclopedic writing standards defined in `agent-toolkit/human-writer
 ### C. Quota Preservation & LLM Router (`llm-router`)
 Delegate heavy reasoning, text generation, batch extraction, and summarization to the local router:
 ```powershell
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."
 ```
 Native agent credits are reserved for tool orchestration and file operations.
 The FreeLLMAPI process must remain running; it is a shared background daemon on port 3001 serving concurrent sessions.
@@ -88,14 +93,14 @@ Whenever evaluating or integrating any new engine, tool, or capability:
 - MCP is reserved strictly for persistent live bidirectional interfaces (OmniBridge CAD/BIM).
 
 ### E. Skill Onboarding & Cross-Skill Handoff Gate
-Every skill added to `C:\Projetos\agent-toolkit` (external or newly forged) must pass:
+Every skill added to `C:\Agentes\agent-toolkit` (external or newly forged) must pass:
 1. **Trust & Security Audit (`skill-governor`)**: Verify source reputation (`find-skills/references/evaluation-criteria.md`), minimal permissions, and run `audit_with_freellmapi.py`. Reject any `BLOCKED` verdict.
 2. **Hub & Handoff Integration**: Structure with `SKILL.md` + `references/` (`human-writer` + `code-minimalist`) and include an explicit `## Integração automática (Handoffs)` section routing to upstream/downstream skills (`llm-router`, `rtk`, `human-writer`, `office-suite`, `gdrive`, `git-hygiene`, etc.).
 3. **Directed Anti-Loop Handoffs**: Follow each activated skill's `Integração automática (Handoffs)` section sequentially without cycles (at most 1 round-trip for review pairs such as `code-minimalist` ↔ `code-graph` or `rust-engineer` ↔ `code-minimalist`).
 4. **Sync**: Run `setup.ps1`, commit, and push `agent-toolkit`.
 
 ### F. Progressive Memory (L0/L1/L2) & Quality Ratchet
-- **Tiered Memory Reading**: Before opening full Markdown files (L2) in `C:\Projetos\bank-memory\`, read `.abstract.md` (L0) and `.overview.md` (L1) first (or run `ecosystem index-memory --read <project> --tier l0|l1` / `--search`). After updating memory files, regenerate indexes with `ecosystem index-memory`.
+- **Tiered Memory Reading**: Before opening full Markdown files (L2) in `C:\Agentes\bank-memory\`, read `.abstract.md` (L0) and `.overview.md` (L1) first (or run `ecosystem index-memory --read <project> --tier l0|l1` / `--search`). After updating memory files, regenerate indexes with `ecosystem index-memory`.
 - **Non-Regression Ratchet**: Repositories with `.quality-baseline.json` must pass `ecosystem ratchet` before commit. Never increase syntax errors, silent catches, debt markers, oversized files, or clippy warnings; tighten the baseline with `ecosystem ratchet --update` when metrics improve.
 
 ### G. Operating Posture (Opinionated Pushback, Autonomy & Discretion)
@@ -129,7 +134,7 @@ The workspace provides the global `ecosystem` CLI command hub to orchestrate dev
 
 ## 4. Live CAD, BIM & GIS Operations (`civil-suite` plugin)
 
-Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screenshot verification rules, and headless `accoreconsole` batch scripts are bundled in the **`civil-suite` plugin** (`C:\Projetos\agent-toolkit\plugins\civil-suite\`), registered via `~/.gemini/config/plugins.json`. Enable or disable the `civil-suite` plugin in Antigravity Customizations to toggle its skill, rules, and `omnibridge` MCP server together.
+Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screenshot verification rules, and headless `accoreconsole` batch scripts are bundled in the **`civil-suite` plugin** (`C:\Agentes\agent-toolkit\plugins\civil-suite\`), registered via `~/.gemini/config/plugins.json`. Enable or disable the `civil-suite` plugin in Antigravity Customizations to toggle its skill, rules, and `omnibridge` MCP server together.
 
 ---
 
@@ -148,19 +153,19 @@ Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screensh
 
 | Layer | Repository / Location | Purpose |
 |---|---|---|
-| **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Projetos\agent-toolkit`, public) | Skills, `AGENTS.md` (single rules source, mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
+| **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Agentes\agent-toolkit`, public) | Skills, `AGENTS.md` (single rules source, mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
 | **Plugin Submodules** | `zNunSei/civil-suite` & `zNunSei/windows-optimizer` (public) | Mounted under `agent-toolkit/plugins/civil-suite` and `agent-toolkit/plugins/windows-optimizer` |
-| **Local Runtimes & Binaries** | `zNunSei/tools` (`C:\Projetos\tools`, public) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`, `obscura` `v0.2.8` official release, `rust-anything` `v5.1.1` official release) |
-| **Declarative Memory** | `zNunSei/bank-memory` (`C:\Projetos\bank-memory`, private) | Cross-session ADRs, project memory, private Drive folder map, and distilled trajectories |
+| **Local Runtimes & Binaries** | `zNunSei/tools` (`C:\Agentes\tools`, public) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`, `obscura` `v0.2.8` official release, `rust-anything` `v5.1.1` official release) |
+| **Declarative Memory** | `zNunSei/bank-memory` (`C:\Agentes\bank-memory`, private) | Cross-session ADRs, project memory, private Drive folder map, and distilled trajectories |
 | **Documents & Deliverables** | Google Drive (`Projetos`) | Docs, sheets, PDFs, DWG/RDO deliverables (via `gdrive`/`gdocs`/`gsheets`; IDs in private `bank-memory`) |
 
 ### Single Source of Truth & Sync Rules
-- **No `~/.gemini/skills` or duplicate `GEMINI.md`**: Do NOT save or link skills in `~/.gemini/skills`, and do NOT create `~/.gemini/config/GEMINI.md` or `~/.gemini/GEMINI.md`. All skills live strictly in `C:\Projetos\agent-toolkit` (registered via `~/.gemini/config/skills.json`), and `C:\Projetos\AGENTS.md` is the single active rules file.
+- **No `~/.gemini/skills` or duplicate `GEMINI.md`**: Do NOT save or link skills in `~/.gemini/skills`, and do NOT create `~/.gemini/config/GEMINI.md` or `~/.gemini/GEMINI.md`. All skills live strictly in `C:\Agentes\agent-toolkit` (registered via `~/.gemini/config/skills.json`), and `C:\Projetos\AGENTS.md` is the single active rules file.
 - **Keep GitHub synchronized**: After modifying skills, rules, tools, or memory on any machine, commit and push `agent-toolkit` (and submodules `civil-suite` / `windows-optimizer` when changed), `tools`, and `bank-memory` so every computer stays aligned.
 - **Async Duck (Meta Muse) handoff**: Cross-agent tasks from Duck use GitHub Issues on `zNunSei/bank-memory` (`from-duck` + `for-antigravity`) per `bank-memory/inbox/README.md`, avoiding `main` branch merge conflicts.
-- **New machine `.env` check**: When setting up on a new computer, if `C:\Projetos\tools\freellmapi\.env` does not exist, immediately alert the user to create it with `FREELLMAPI_API_KEY=...` before starting `FreeLLMAPI`.
-- **Workspace hygiene (zero residual files)**: Never leave temporary scripts, logs, zips, `*.tmp`, `*.bak`, or cloned research folders inside `C:\Projetos\` or project repos. Use the conversation scratch directory for throwaway scripts, upload heavy reference PDFs/deliverables to Google Drive, and clean `C:\Projetos\lab\` and temporary files before concluding any task.
+- **New machine `.env` check**: When setting up on a new computer, if `C:\Agentes\tools\freellmapi\.env` does not exist, immediately alert the user to create it with `FREELLMAPI_API_KEY=...` before starting `FreeLLMAPI`.
+- **Workspace hygiene (zero residual files)**: Never leave temporary scripts, logs, zips, `*.tmp`, `*.bak`, or cloned research folders inside `C:\Projetos\` or project repos. Use the conversation scratch directory for throwaway scripts, upload heavy reference PDFs/deliverables to Google Drive, and clean `C:\Agentes\lab\` and temporary files before concluding any task.
 - **Execution transparency (skills, models & quota)**: At the end of every task response, report objectively which **skills** were used (or `none`), which **AI models** ran (the active Antigravity model in human-readable form, any subagent models, and any `FreeLLMAPI`/`llm-router` models invoked), and a simple **estimated quota savings** note based only on what already ran (`FreeLLMAPI`, `rtk`, `stacked` compression).
 
 ### Google Drive Folder Map
-Personal Google Drive folder and spreadsheet IDs (`Projetos`, `civil-core`, `athletics-hub`, `antigravity-workspace`) are stored in the private `bank-memory` repository: `C:\Projetos\bank-memory\agent-toolkit\details\drive-map.md`.
+Personal Google Drive folder and spreadsheet IDs (`Projetos`, `civil-core`, `athletics-hub`, `antigravity-workspace`) are stored in the private `bank-memory` repository: `C:\Agentes\bank-memory\agent-toolkit\details\drive-map.md`.

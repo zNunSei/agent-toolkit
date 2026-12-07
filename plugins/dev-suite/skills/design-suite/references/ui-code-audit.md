@@ -7,7 +7,7 @@ Auditoria estática de interface diretamente no código-fonte. Screenshots mostr
 Antes da busca manual com `rg`, rode o detector determinístico em Rust (62 regras, sem LLM) em alvos Web/HTML/CSS/JSX/TSX:
 
 ```powershell
-C:\Projetos\tools\bin\impeccable\impeccable.exe detect <arquivo_ou_pasta> --json
+C:\Agentes\tools\bin\impeccable\impeccable.exe detect <arquivo_ou_pasta> --json
 ```
 
 Para projetos Rust `egui` ou verificações específicas fora do escopo do `impeccable`, siga com o fluxo manual abaixo.

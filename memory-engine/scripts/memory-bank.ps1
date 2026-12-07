@@ -1,8 +1,8 @@
 ﻿<#
 .SYNOPSIS
-    Gerenciador local do Memory Bank (C:\Projetos\bank-memory) para o Antigravity.
+    Gerenciador local do Memory Bank (C:\Agentes\bank-memory) para o Antigravity.
 .DESCRIPTION
-    Permite listar, inicializar e ler os Bancos de Memória em C:\Projetos\bank-memory.
+    Permite listar, inicializar e ler os Bancos de Memória em C:\Agentes\bank-memory.
 #>
 
 param(
@@ -17,7 +17,7 @@ param(
     [string]$Section
 )
 
-$BankRoot = "C:\Projetos\bank-memory"
+$BankRoot = "C:\Agentes\bank-memory"
 $TemplateDir = Join-Path $BankRoot "_template"
 
 function Show-Header {

@@ -44,5 +44,5 @@ As **Normas de Apresentação Tabular do IBGE (1993)** e a **NBR 14724** disting
 3. Antes da entrega, execute a validação automática:
 
 ```bash
-python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.docx|arquivo.pdf> --abnt
+python C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.docx|arquivo.pdf> --abnt
 ```

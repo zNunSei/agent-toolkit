@@ -18,7 +18,7 @@ Assists with idiomatic Rust architecture, compiler/borrow-checker diagnostics, t
 - **Portable Config & CLI Diagnostics**: Resolve `.env` / `service-account.json` across `current_exe().parent()`, `current_dir()`, and `%LOCALAPPDATA%\<app>\`; expose `--version` / `--sync-check` flags before `run_native`.
 - **egui Desktop Hygiene**: Load `seguisym.ttf` fallback fonts (no `□` glyphs), enforce ≥ 4.5:1 button contrast (dark `#065F46` behind white badge text), `.selectable(false)` on clickable nav labels, `.hint_text(...)` placeholders, close modals on tab switch, and `available_width()` responsive layouts.
 - **Non-Blocking UI & Sheets Sync**: Never run XLSX parsing, SQLite bulk writes, or HTTP on the `egui` thread; resize Google Sheets `gridProperties.rowCount` before `values:batchUpdate` in 2,000-row chunks.
-- **Rust Anything CLI-First**: Use `rust-anything` (`C:\Projetos\tools\bin\rust-anything\rust-anything.exe`) exclusively via CLI for incremental migrations and spec-driven Rust CLIs; never run `rust-anything setup` or register `rust-anything mcp`.
+- **Rust Anything CLI-First**: Use `rust-anything` (`C:\Agentes\tools\bin\rust-anything\rust-anything.exe`) exclusively via CLI for incremental migrations and spec-driven Rust CLIs; never run `rust-anything setup` or register `rust-anything mcp`.
 
 ## Modular References
 
@@ -31,13 +31,13 @@ Assists with idiomatic Rust architecture, compiler/borrow-checker diagnostics, t
 
 ```bash
 # Compiler check with RTK noise suppression
-python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py check
+python C:\Agentes\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py check
 
 # Strict clippy linter pass
-python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py clippy
+python C:\Agentes\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py clippy
 
 # Unit and integration test runner
-python C:\Projetos\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py test
+python C:\Agentes\agent-toolkit\plugins\dev-suite\skills\rust-engineer\scripts\rust_check.py test
 
 # Rust Anything environment check, migration plan, and verification gate (CLI-only)
 rust-anything doctor

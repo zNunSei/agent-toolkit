@@ -15,7 +15,7 @@ Tracked metrics:
   - rust_clippy_warnings : Cargo clippy warnings (when Cargo.toml exists and --skip-rust is not set)
 
 Usage:
-    python quality_ratchet.py --repo C:\Projetos\agent-toolkit
+    python quality_ratchet.py --repo C:\Agentes\agent-toolkit
     python quality_ratchet.py --repo . --init
     python quality_ratchet.py --repo . --update
 """

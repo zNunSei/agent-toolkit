@@ -22,8 +22,8 @@ from pathlib import Path
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
-DISTILL_SCRIPT = Path(r"C:\Projetos\agent-toolkit\memory-engine\scripts\distill_trajectory.py")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+DISTILL_SCRIPT = Path(r"C:\Agentes\agent-toolkit\memory-engine\scripts\distill_trajectory.py")
 
 TRIADS: dict[str, list[tuple[str, str]]] = {
     "architecture": [

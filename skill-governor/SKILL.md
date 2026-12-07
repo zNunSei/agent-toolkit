@@ -19,16 +19,16 @@ Audits third-party AI agent skills and plugins before installation to prevent ma
 
 ```bash
 # Semantic audit via local FreeLLMAPI (zero external quota)
-python C:\Projetos\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py <skill_folder_or_skill.md>
+python C:\Agentes\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py <skill_folder_or_skill.md>
 
 # Check environment readiness, hooks JSON, and MCP placeholders
 ecosystem audit --verbose
 
 # Test PreToolUse destructive-command safety hook
-echo '{"tool_args":{"CommandLine":"rm -rf /"}}' | python C:\Projetos\agent-toolkit\skill-governor\scripts\validate_tool_call.py --strict-exit
+echo '{"tool_args":{"CommandLine":"rm -rf /"}}' | python C:\Agentes\agent-toolkit\skill-governor\scripts\validate_tool_call.py --strict-exit
 
 # Forge a new secure skill scaffold adhering to hub standards
-python C:\Projetos\agent-toolkit\skill-governor\scripts\forge_skill.py <nome-da-skill>
+python C:\Agentes\agent-toolkit\skill-governor\scripts\forge_skill.py <nome-da-skill>
 ```
 
 ## Audit Protocol

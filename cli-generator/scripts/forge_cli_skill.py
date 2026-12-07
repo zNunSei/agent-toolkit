@@ -11,7 +11,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-SKILLS_ROOT = Path(r"C:\Projetos\agent-toolkit")
+SKILLS_ROOT = Path(r"C:\Agentes\agent-toolkit")
 FORGE_SCRIPT = SKILLS_ROOT / "skill-governor" / "scripts" / "forge_skill.py"
 AUDIT_SCRIPT = SKILLS_ROOT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
 

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-TOOLKIT = Path(r"C:\Projetos\agent-toolkit")
+TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
 GUARD_SCRIPT = TOOLKIT / "skill-governor" / "scripts" / "validate_tool_call.py"
 DESIGN_SCRIPT = TOOLKIT / "plugins" / "dev-suite" / "skills" / "design-suite" / "scripts" / "extract_design_md.py"
 FIND_SKILLS_SCRIPT = TOOLKIT / "find-skills" / "scripts" / "find_skills_cli.py"

@@ -15,7 +15,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 VERDICT_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}(APPROVE|MANUAL_REVIEW_REQUIRED|BLOCKED|CAUTION|REJECT)\b", re.I)
 
 SEMANTIC_AUDIT_PROMPT_TEMPLATE = """

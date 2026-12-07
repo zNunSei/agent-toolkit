@@ -34,8 +34,8 @@ try:
 except Exception:
     HEADROOM_AVAILABLE = False
 
-_TOOLS_FREELLMAPI = Path(r"C:\Projetos\tools\freellmapi")
-FREELLMAPI_DIR = _TOOLS_FREELLMAPI if _TOOLS_FREELLMAPI.exists() else Path(r"C:\Projetos\agent-toolkit\FreeLLMAPI")
+_TOOLS_FREELLMAPI = Path(r"C:\Agentes\tools\freellmapi")
+FREELLMAPI_DIR = _TOOLS_FREELLMAPI if _TOOLS_FREELLMAPI.exists() else Path(r"C:\Agentes\agent-toolkit\FreeLLMAPI")
 ENV_FILE = FREELLMAPI_DIR / ".env"
 NODE_EXE = FREELLMAPI_DIR / ".tools" / "node" / "node.exe"
 SERVER_ENTRY = FREELLMAPI_DIR / "server" / "dist" / "index.js"
@@ -44,10 +44,8 @@ DEFAULT_PORT = 3001
 HEADROOM_PROXY_PORT = 8787
 
 # --- Headroom Context Compression Engine ---
-
 ANTI_SLOP_SYSTEM_PROMPT = (
-    "DIRETRIZ DE REDAÇÃO HUMANA (Wikipédia Anti-Slop): "
-    "Escreva de forma natural, direta e factual. "
+    "DIRETRIZ DE REDAÇÃO HUMANA (Wikipédia Anti-Slop): Escreva de forma natural, direta e factual. "
     "Proibido usar vocabulário de IA: 'crucial', 'divisor de águas', 'tapeçaria', 'farol de', 'testemunho de', "
     "'cenário dinâmico', 'ecossistema em constante evolução', 'lapidar', 'resiliência', 'multifacetado', 'delve', 'pivotal', 'tapestry'. "
     "Nunca evite verbos de ligação: use diretamente 'é', 'são', 'foi', 'tem' (nunca 'serve como' ou 'atua como'). "
@@ -55,6 +53,8 @@ ANTI_SLOP_SYSTEM_PROMPT = (
     "Sem conclusões mornas de 'apesar dos desafios, o futuro...'. Sem introduções servis ('certamente!') ou disclaimers ('vale ressaltar que'). "
     "Em português, nunca use Title Case em títulos (use Sentence case). Vá direto aos fatos."
 )
+
+TERSE_OUTPUT_SYSTEM_PROMPT = "MODO CAVEMAN (ASD-STE100): Responda primeiro com fato/ação/motivo. Uma ideia por frase (máx. 20 palavras), voz ativa, sem saudações/recapitulações/enchimento. Preserve negações, números, unidades, caminhos e código verbatim."
 
 def headroom_compress_text(text: str, model: str = "gpt-4o", role: str = "tool") -> tuple[str, float, int]:
     """Applies Headroom context compression (SmartCrusher, log trimmer, AST slicing)."""
@@ -74,9 +74,7 @@ def headroom_compress_text(text: str, model: str = "gpt-4o", role: str = "tool")
         pct_saved = max(0.0, ((orig_len - new_len) / orig_len) * 100) if orig_len else 0.0
         return compressed_text, pct_saved, tokens_saved
     except Exception:
-        # Fail open: never break the call if Headroom encounters an edge case
         return text, 0.0, 0
-
 
 # --- OmniRoute-Inspired Compression Engines (RTK + Caveman) ---
 
@@ -337,6 +335,7 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", dest="as_json", help="Output JSON metadata + text")
     parser.add_argument("--via-headroom-proxy", action="store_true", help="Route via Headroom HTTP reverse proxy on port 8787")
     parser.add_argument("--no-anti-slop", action="store_true", help="Disable automatic human-writer anti-slop guidelines")
+    parser.add_argument("--terse", action="store_true", help="Enforce ultra-concise Caveman/ASD-STE100 output for internal triage/extraction calls")
     parser.add_argument("--base-url", default=None, help="Override FreeLLMAPI base URL (or set FREELLMAPI_BASE_URL)")
     args = parser.parse_args()
 
@@ -396,7 +395,7 @@ def main() -> int:
         print(
             "ERROR: FREELLMAPI_API_KEY is not set. Open http://localhost:3001, "
             "add your provider keys, copy the Unified API Key, and add "
-            "FREELLMAPI_API_KEY=freellmapi-... to C:\\Projetos\\tools\\freellmapi\\.env",
+            "FREELLMAPI_API_KEY=freellmapi-... to C:\\Agentes\\tools\\freellmapi\\.env",
             file=sys.stderr,
         )
         if args.close_after and is_local_target:
@@ -438,6 +437,8 @@ def main() -> int:
         system_parts = []
         if not args.no_anti_slop:
             system_parts.append(ANTI_SLOP_SYSTEM_PROMPT)
+        if args.terse:
+            system_parts.append(TERSE_OUTPUT_SYSTEM_PROMPT)
         if args.system:
             system_parts.append(args.system)
         toolkit_root = Path(__file__).resolve().parents[2]

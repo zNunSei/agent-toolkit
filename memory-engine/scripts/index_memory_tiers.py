@@ -28,8 +28,8 @@ from pathlib import Path
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-DEFAULT_BANK_ROOT = Path(r"C:\Projetos\bank-memory")
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+DEFAULT_BANK_ROOT = Path(r"C:\Agentes\bank-memory")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 GENERATED_NAMES = {".abstract.md", ".overview.md"}
 IGNORED_DIRS = {".git", "_template", "__pycache__", "node_modules"}
 USAGE_FILENAME = ".memory-usage.json"

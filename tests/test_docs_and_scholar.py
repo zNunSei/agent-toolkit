@@ -11,7 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-TOOLKIT = Path(r"C:\Projetos\agent-toolkit")
+TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
 CONTEXT7_PATH = TOOLKIT / "web-extractor" / "scripts" / "context7_cli.py"
 SCHOLAR_PATH = TOOLKIT / "deep-research" / "scripts" / "scholar_cli.py"
 ECOSYSTEM_PATH = TOOLKIT / "cli-generator" / "scripts" / "ecosystem.py"

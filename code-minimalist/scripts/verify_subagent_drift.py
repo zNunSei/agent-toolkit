@@ -17,8 +17,8 @@ import argparse
 import subprocess
 from pathlib import Path
 
-SLOP_LINTER = Path(r"C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py")
-GRAPH_AUDIT = Path(r"C:\Projetos\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py")
+SLOP_LINTER = Path(r"C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py")
+GRAPH_AUDIT = Path(r"C:\Agentes\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py")
 
 def get_changed_files(repo_path: Path, staged: bool = False) -> list[str]:
     cmd = ["git", "-C", str(repo_path), "diff", "--name-only"]

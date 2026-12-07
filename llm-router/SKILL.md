@@ -9,7 +9,7 @@ Delegates heavy reasoning, code generation, and analysis to the local FreeLLMAPI
 
 ## Quota-Saving Rules
 
-- **Complexity-Aware Routing**: Use `--model fast` for short triage/extraction (`< 10k chars`) and `--model smart` for deep reasoning, code review, or large contexts (`>= 10k chars`), always with `--compress stacked`.
+- **Complexity-Aware Routing**: Use `--model fast` for short triage/extraction (`< 10k chars`) and `--model smart` for deep reasoning, code review, or large contexts (`>= 10k chars`), always with `--compress stacked`. Use `--terse` for ultra-concise Caveman/ASD-STE100 output in internal triage/extraction calls.
 - **Default Delegation**: Delegate heavy reasoning, drafting, code generation, and long file analysis to FreeLLMAPI.
 - **Model Reporting**: Always report which model/provider executed the task via `routed_via`.
 - **Multi-Chat Safety**: Never kill or stop the shared server process automatically.
@@ -23,16 +23,16 @@ Delegates heavy reasoning, code generation, and analysis to the local FreeLLMAPI
 
 ```bash
 # Query FreeLLMAPI with smart model and stacked compression
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "<prompt>"
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "<prompt>"
 
 # Check server status and healthy providers
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --status
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --status
 
 # Call a remote FreeLLMAPI gateway inside the private Tailscale tailnet
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --base-url http://<host>.tailnet.ts.net:3001 --model smart --prompt "<prompt>"
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --base-url http://<host>.tailnet.ts.net:3001 --model smart --prompt "<prompt>"
 
 # Explicit server stop (only when user asks)
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
 ```
 
 ## Integração automática (Handoffs)

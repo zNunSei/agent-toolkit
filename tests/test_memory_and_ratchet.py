@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-TOOLKIT = Path(r"C:\Projetos\agent-toolkit")
+TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
 INDEX_SCRIPT = TOOLKIT / "memory-engine" / "scripts" / "index_memory_tiers.py"
 DISTILL_SCRIPT = TOOLKIT / "memory-engine" / "scripts" / "distill_trajectory.py"
 ECOSYSTEM_SCRIPT = TOOLKIT / "cli-generator" / "scripts" / "ecosystem.py"

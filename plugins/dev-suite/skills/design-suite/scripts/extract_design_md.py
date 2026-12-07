@@ -22,7 +22,7 @@ from pathlib import Path
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 SCAN_EXTS = {".css", ".scss", ".ts", ".tsx", ".js", ".jsx", ".html", ".rs", ".json"}
 IGNORED_DIRS = {".git", "node_modules", "dist", "build", "target", ".next", ".venv", "__pycache__"}
 

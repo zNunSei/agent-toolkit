@@ -13,7 +13,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-DRIVE_MAP_PATH = Path(r"C:\Projetos\bank-memory\agent-toolkit\details\drive-map.md")
+DRIVE_MAP_PATH = Path(r"C:\Agentes\bank-memory\agent-toolkit\details\drive-map.md")
 
 
 def resolve_default_sheet_id() -> str:

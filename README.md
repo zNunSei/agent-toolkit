@@ -59,7 +59,7 @@ Isola procedimentos operacionais, equações, tabelas de coeficientes, parâmetr
 Agrupa utilitários em Python para processamento numérico, cálculos de engenharia, extrações IFC e formatações estruturadas. A execução ocorre diretamente no terminal da máquina, sem consumo de tokens do modelo principal.
 
 ### Conexão com o ambiente do sistema
-As skills em `C:\Projetos\agent-toolkit\<nome>` e os plugins em `C:\Projetos\agent-toolkit\plugins` são registrados pelo `setup.ps1` diretamente em `~/.gemini/config/skills.json` e `~/.gemini/config/plugins.json`.
+As skills em `C:\Agentes\agent-toolkit\<nome>` e os plugins em `C:\Agentes\agent-toolkit\plugins` são registrados pelo `setup.ps1` diretamente em `~/.gemini/config/skills.json` e `~/.gemini/config/plugins.json`.
 
 ---
 
@@ -77,35 +77,35 @@ Este ecossistema funciona com repositórios públicos (`agent-toolkit`, `civil-s
 
 1. **Clonar e vincular as skills e submódulos (`agent-toolkit`)**:
    ```powershell
-   git clone --recurse-submodules https://github.com/zNunSei/agent-toolkit.git C:\Projetos\agent-toolkit
-   cd C:\Projetos\agent-toolkit
+   git clone --recurse-submodules https://github.com/zNunSei/agent-toolkit.git C:\Agentes\agent-toolkit
+   cd C:\Agentes\agent-toolkit
    powershell -ExecutionPolicy Bypass -File .\setup.ps1
    git config core.hooksPath .githooks
    ```
-   O `setup.ps1` inicializa os submódulos (`civil-suite` e `windows-optimizer`), registra `C:\Projetos\agent-toolkit` em `~/.gemini/config/skills.json` e `plugins.json`, copia `AGENTS.md` para `C:\Projetos\AGENTS.md` e remove `~/.gemini/skills`, `~/.gemini/GEMINI.md` e `~/.gemini/config/GEMINI.md` para manter fonte única sem duplicação.
+   O `setup.ps1` inicializa os submódulos (`civil-suite` e `windows-optimizer`), registra `C:\Agentes\agent-toolkit` em `~/.gemini/config/skills.json` e `plugins.json`, copia `AGENTS.md` para `C:\Agentes\AGENTS.md` e remove `~/.gemini/skills`, `~/.gemini/GEMINI.md` e `~/.gemini/config/GEMINI.md` para manter fonte única sem duplicação.
 
 2. **Clonar e instalar os runtimes e binários (`tools`)**:
    ```powershell
-   git clone https://github.com/zNunSei/tools.git C:\Projetos\tools
-   cd C:\Projetos\tools
+   git clone https://github.com/zNunSei/tools.git C:\Agentes\tools
+   cd C:\Agentes\tools
    powershell -ExecutionPolicy Bypass -File .\setup-tools.ps1
    ```
    O `setup-tools.ps1` baixa os binários ArtCraft (`tools\bin`) da Release `v1.0.0`, instala o `omnibridge-mcp` via `pip` e prepara o `freellmapi`.
 
 3. **Clonar a memória declarativa opcional (`bank-memory`, privado)**:
    ```powershell
-   git clone https://github.com/zNunSei/bank-memory.git C:\Projetos\bank-memory
+   git clone https://github.com/zNunSei/bank-memory.git C:\Agentes\bank-memory
    ```
 
 4. **Configurar credenciais, plugins e Google Drive**:
    - **[AVISO AO ANTIGRAVITY]** Se o `setup.ps1` apontar plugins ausentes (`gdrive`, `gdocs`, `gsheets`, `gmail`, `gcalendar`, `gslides`, `gemini-api`, `google-antigravity-sdk`), **avise o usuário imediatamente** para instalá-los no Marketplace do Antigravity e autenticar a conta Google (lista completa em `agent-setup/templates/config.json`).
-   - Se `C:\Projetos\tools\freellmapi\.env` não existir, **avise o usuário** para criá-lo com `FREELLMAPI_API_KEY=...`.
+   - Se `C:\Agentes\tools\freellmapi\.env` não existir, **avise o usuário** para criá-lo com `FREELLMAPI_API_KEY=...`.
 
 5. **Indexar memória declarativa e iniciar o roteador**:
    ```powershell
-   python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py index-memory
-   python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py server start
-   python C:\Projetos\agent-toolkit\cli-generator\scripts\ecosystem.py audit
+   python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py index-memory
+   python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py server start
+   python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py audit
    ```
 
 ---
@@ -230,7 +230,7 @@ python civil-suite/scripts/sdk_civil_pipeline.py <arquivo> --task "extrair quant
 - Headroom: utilitário SmartCrusher para reestruturação colunar de arquivos JSON extensos e recuperação por cache CCR (Compress-Cache-Retrieve).
 
 ### Memória persistente entre sessões (`memory-engine`)
-- Memory Engine: índices L0/L1/L2 sobre `C:\Projetos\bank-memory` e destilação de trajetórias (`ReasoningBank`) via `FreeLLMAPI`.
+- Memory Engine: índices L0/L1/L2 sobre `C:\Agentes\bank-memory` e destilação de trajetórias (`ReasoningBank`) via `FreeLLMAPI`.
 - ReasoningBank: registro e reutilização de heurísticas consolidadas para soluções de engenharia e problemas de compilação.
 
 ### Código minimalista, revisão adversarial e anti-drift (`code-minimalist` e `git-hygiene`)

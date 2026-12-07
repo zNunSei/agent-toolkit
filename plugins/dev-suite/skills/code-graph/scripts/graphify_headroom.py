@@ -12,7 +12,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 
 GRAPHIFY_PROMPT = """
 You are a senior software architect analyzing a project's knowledge graph.
@@ -36,7 +36,7 @@ def main():
     
     if not graph_json.exists():
         # Fallback to skills repo graphify-out if in subproject
-        alt_graph = Path(r"C:\Projetos\agent-toolkit\graphify-out\graph.json")
+        alt_graph = Path(r"C:\Agentes\agent-toolkit\graphify-out\graph.json")
         if alt_graph.exists():
             graph_json = alt_graph
         else:

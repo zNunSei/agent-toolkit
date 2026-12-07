@@ -2,7 +2,7 @@
 """
 Find Skills CLI Helper (`find_skills_cli.py`)
 Discovers, verifies, and installs open agent skills from skills.sh / GitHub
-into the C:\\Projetos\\agent-toolkit ecosystem with automated skill-governor audit.
+into the C:\\Agentes\\agent-toolkit ecosystem with automated skill-governor audit.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-TOOLKIT_ROOT = Path(r"C:\Projetos\agent-toolkit")
+TOOLKIT_ROOT = Path(r"C:\Agentes\agent-toolkit")
 SETUP_SCRIPT = TOOLKIT_ROOT / "setup.ps1"
 AUDIT_SCRIPT = TOOLKIT_ROOT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
 

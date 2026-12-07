@@ -36,10 +36,10 @@ Applies radical minimalism: the smallest complete change that solves the problem
 
 ```bash
 # Audit project coupling and detect god nodes
-python C:\Projetos\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py <caminho>
+python C:\Agentes\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py <caminho>
 
 # Verify changes against scope and anti-drift gate
-python C:\Projetos\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo <caminho> [--staged]
+python C:\Agentes\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo <caminho> [--staged]
 
 # Context-aware adversarial review and multi-lens deliberation (zero quota)
 ecosystem review --staged --with-context

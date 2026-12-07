@@ -26,7 +26,7 @@ FORBIDDEN_FILES = [
     "token.json",
 ]
 
-SLOP_LINTER = Path(r"C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py")
+SLOP_LINTER = Path(r"C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py")
 EXCLUDED_FROM_SLOP = [
     "gemini.md",
     "claude.md",

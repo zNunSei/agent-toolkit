@@ -1,6 +1,6 @@
 # Rust Anything CLI (`rust-engineer`)
 
-A CLI portátil `rust-anything` (`v5.1.1`) fica em `C:\Projetos\tools\bin\rust-anything\rust-anything.exe` em modo CLI-only (sem servidor MCP e sem `rust-anything setup`). Ela não traduz código automaticamente: grava o comportamento do programa original, gera a ponte FFI e valida o port em Rust escrito pelo agente.
+A CLI portátil `rust-anything` (`v5.1.1`) fica em `C:\Agentes\tools\bin\rust-anything\rust-anything.exe` em modo CLI-only (sem servidor MCP e sem `rust-anything setup`). Ela não traduz código automaticamente: grava o comportamento do programa original, gera a ponte FFI e valida o port em Rust escrito pelo agente.
 
 ## Quando usar
 
@@ -61,4 +61,4 @@ rust-anything spec check
 
 ## Instalação e manutenção
 
-A instalação e a atualização são gerenciadas por `C:\Projetos\tools\setup-tools.ps1` com validação SHA256. Execute builds e testes Cargo via `rtk` quando aplicável.
+A instalação e a atualização são gerenciadas por `C:\Agentes\tools\setup-tools.ps1` com validação SHA256. Execute builds e testes Cargo via `rtk` quando aplicável.

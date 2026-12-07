@@ -23,10 +23,10 @@ Automates git commits and repository hygiene with zero bloat, RTK token compress
 
 ```bash
 # Generate AI conventional commit via local FreeLLMAPI (zero quota)
-python C:\Projetos\agent-toolkit\git-hygiene\scripts\smart_commit.py
+python C:\Agentes\agent-toolkit\git-hygiene\scripts\smart_commit.py
 
 # Run pre-commit gate check on staged files
-python C:\Projetos\agent-toolkit\git-hygiene\scripts\pre_commit_gate.py
+python C:\Agentes\agent-toolkit\git-hygiene\scripts\pre_commit_gate.py
 
 # RTK-compressed git inspection
 rtk git status

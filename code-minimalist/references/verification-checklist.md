@@ -43,5 +43,5 @@ EVERY CHANGED LINE MUST TRACE DIRECTLY TO THE REQUEST
 5. **Diff & Secret Inspection**:
    - Inspect `git diff` for stray print/debug statements and ensure zero `.env` or credential leaks.
 6. **Anti-Drift Verification**:
-   - Run `python C:\Projetos\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo "<caminho>"`.
+   - Run `python C:\Agentes\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo "<caminho>"`.
    - Verify compliance with human-writer standards and scope boundaries.

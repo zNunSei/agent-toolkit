@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 run_skill_evals.py - Declarative Skill Eval Validator & Runner (NotFair-inspired).
-Discovers **/evals/evals.json under C:\Projetos\agent-toolkit and validates schema,
+Discovers **/evals/evals.json under C:\Agentes\agent-toolkit and validates schema,
 parent SKILL.md presence, and unique IDs. Optional --run mode checks adherence via FreeLLMAPI.
 
 Usage:
@@ -18,7 +18,7 @@ from pathlib import Path
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-TOOLKIT_ROOT = Path(r"C:\Projetos\agent-toolkit")
+TOOLKIT_ROOT = Path(r"C:\Agentes\agent-toolkit")
 ROUTER_SCRIPT = TOOLKIT_ROOT / "llm-router" / "scripts" / "call_freellmapi.py"
 REQUIRED_CASE_KEYS = ("id", "category", "prompt", "expected_output", "expectations")
 

@@ -22,7 +22,7 @@ Local-first context optimization and token compression engine sitting between AI
 
 ```bash
 # Compress a file or JSON payload with metrics
-python C:\Projetos\agent-toolkit\token-compressor\scripts\compress_payload.py --file data.json --json-output
+python C:\Agentes\agent-toolkit\token-compressor\scripts\compress_payload.py --file data.json --json-output
 
 # Check proxy and engine health
 headroom doctor
@@ -35,7 +35,7 @@ headroom savings
 
 ```bash
 # Inlines and compresses payload before querying FreeLLMAPI
-python C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --file data.json --prompt "Analyze"
+python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --file data.json --prompt "Analyze"
 ```
 
 ## Integração automática (Handoffs)

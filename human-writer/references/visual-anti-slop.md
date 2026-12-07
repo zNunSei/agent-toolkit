@@ -23,5 +23,5 @@ Cor funcional é permitida apenas em gráficos de dados, mapas, pranchas CAD/GIS
 Execute o verificador antes de entregar qualquer `.docx` ou `.pdf`:
 
 ```bash
-python C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.docx|arquivo.pdf> --abnt
+python C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.docx|arquivo.pdf> --abnt
 ```

@@ -47,7 +47,7 @@ def audit_llm_infra(auto_start: bool = False) -> dict:
     # 1. Port 3001
     port_open = is_port_open("127.0.0.1", 3001)
     if not port_open and auto_start:
-        ensure_script = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\ensure_freellmapi.py")
+        ensure_script = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\ensure_freellmapi.py")
         if ensure_script.exists():
             try:
                 subprocess.run([sys.executable, str(ensure_script)], capture_output=True, timeout=15, check=False)
@@ -62,12 +62,12 @@ def audit_llm_infra(auto_start: bool = False) -> dict:
         details["port_3001"] = {"status": "FAIL", "info": "Port 3001 not listening (FreeLLMAPI stopped)"}
 
     # 2. .env configuration
-    env_path = Path(r"C:\Projetos\tools\freellmapi\.env")
+    env_path = Path(r"C:\Agentes\tools\freellmapi\.env")
     if env_path.exists() and "FREELLMAPI_API_KEY=" in env_path.read_text(encoding="utf-8", errors="ignore"):
         score += 8
-        details["env_key"] = {"status": "PASS", "info": "FREELLMAPI_API_KEY configured in C:\\Projetos\\tools\\freellmapi\\.env"}
+        details["env_key"] = {"status": "PASS", "info": "FREELLMAPI_API_KEY configured in C:\\Agentes\\tools\\freellmapi\\.env"}
     else:
-        details["env_key"] = {"status": "WARN", "info": "API key missing or C:\\Projetos\\tools\\freellmapi\\.env not found"}
+        details["env_key"] = {"status": "WARN", "info": "API key missing or C:\\Agentes\\tools\\freellmapi\\.env not found"}
 
     # 3. HTTP endpoint ping
     if port_open:
@@ -92,7 +92,7 @@ def audit_memory_engine() -> dict:
     details = {}
 
     # 1. Bank memory repository
-    bank_dir = Path(r"C:\Projetos\bank-memory")
+    bank_dir = Path(r"C:\Agentes\bank-memory")
     if bank_dir.exists() and bank_dir.is_dir():
         score += 8
         details["bank_memory"] = {"status": "PASS", "info": f"Persistent store active at {bank_dir}"}
@@ -109,7 +109,7 @@ def audit_memory_engine() -> dict:
         details["l0_l1_indexes"] = {"status": "WARN", "info": "L0/L1 indexes missing (run 'ecosystem index-memory')"}
 
     # 3. Free memory scripts (index + ReasoningBank distillation)
-    scripts_dir = Path(r"C:\Projetos\agent-toolkit\memory-engine\scripts")
+    scripts_dir = Path(r"C:\Agentes\agent-toolkit\memory-engine\scripts")
     if (scripts_dir / "index_memory_tiers.py").exists() and (scripts_dir / "distill_trajectory.py").exists():
         score += 6
         details["memory_scripts"] = {"status": "PASS", "info": "index_memory_tiers.py and distill_trajectory.py ready"}
@@ -185,7 +185,7 @@ def audit_skills_integrity() -> dict:
         details["skills_json"] = {"status": "FAIL", "info": f"Invalid JSON in skills.json: {exc}"}
         return {"category": "Skills & Contract Integrity", "score": 0, "max_score": max_score, "details": details}
 
-    toolkit_dir = Path(r"C:\Projetos\agent-toolkit")
+    toolkit_dir = Path(r"C:\Agentes\agent-toolkit")
     plugin_skills: dict[str, str] = {}
     plugins_json = Path.home() / ".gemini" / "config" / "plugins.json"
     if plugins_json.exists():
@@ -229,7 +229,7 @@ def audit_linters_and_quality() -> dict:
     details = {}
 
     # 1. human-writer check_ai_slop.py
-    slop_linter = Path(r"C:\Projetos\agent-toolkit\human-writer\scripts\check_ai_slop.py")
+    slop_linter = Path(r"C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py")
     if slop_linter.exists():
         score += 4
         details["human_writer_linter"] = {"status": "PASS", "info": "check_ai_slop.py available"}
@@ -237,7 +237,7 @@ def audit_linters_and_quality() -> dict:
         details["human_writer_linter"] = {"status": "FAIL", "info": "check_ai_slop.py missing"}
 
     # 2. code-minimalist quality ratchet + graph audit
-    ratchet_script = Path(r"C:\Projetos\agent-toolkit\code-minimalist\scripts\quality_ratchet.py")
+    ratchet_script = Path(r"C:\Agentes\agent-toolkit\code-minimalist\scripts\quality_ratchet.py")
     if ratchet_script.exists():
         score += 4
         details["quality_ratchet"] = {"status": "PASS", "info": "quality_ratchet.py available"}
@@ -245,10 +245,10 @@ def audit_linters_and_quality() -> dict:
         details["quality_ratchet"] = {"status": "WARN", "info": "quality_ratchet.py missing"}
 
     # 3. PreToolUse safety hook + Antigravity hooks JSON validation (ag-kit doctor pattern)
-    safety_hook = Path(r"C:\Projetos\agent-toolkit\skill-governor\scripts\validate_tool_call.py")
+    safety_hook = Path(r"C:\Agentes\agent-toolkit\skill-governor\scripts\validate_tool_call.py")
     hooks_files = [
         Path.home() / ".gemini" / "config" / "hooks.json",
-        Path(r"C:\Projetos\agent-toolkit\.agents\hooks.json"),
+        Path(r"C:\Agentes\agent-toolkit\.agents\hooks.json"),
     ]
     hooks_ok = safety_hook.exists()
     for hf in hooks_files:
@@ -283,7 +283,7 @@ def audit_linters_and_quality() -> dict:
         details["mcp_placeholders"] = {"status": "WARN", "info": f"Unresolved placeholders: {', '.join(placeholder_hits)}"}
 
     # 5. AGENTS.md size budget guard (Antigravity 24 KB per-file limit)
-    agents_md = Path(r"C:\Projetos\AGENTS.md")
+    agents_md = Path(r"C:\Agentes\AGENTS.md")
     if agents_md.exists():
         size = agents_md.stat().st_size
         kb = size / 1024
@@ -295,7 +295,7 @@ def audit_linters_and_quality() -> dict:
             score = max(0, score - 2)
             details["agents_md_budget"] = {"status": "FAIL", "info": f"{size} bytes ({kb:.1f} KB) exceeds 24 KB limit"}
     else:
-        details["agents_md_budget"] = {"status": "WARN", "info": "C:\\Projetos\\AGENTS.md not found"}
+        details["agents_md_budget"] = {"status": "WARN", "info": "C:\\Agentes\\AGENTS.md not found"}
 
     return {"category": "Quality, Safety & Doctor Checks", "score": score, "max_score": max_score, "details": details}
 

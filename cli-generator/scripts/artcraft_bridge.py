@@ -12,7 +12,7 @@ import subprocess
 import argparse
 from pathlib import Path
 
-TOOLS_BIN = Path(r"C:\Projetos\tools\bin")
+TOOLS_BIN = Path(r"C:\Agentes\tools\bin")
 ARTCRAFT_BASE = Path(r"C:\Program Files\ArtCraft")
 
 APPS = {
@@ -29,7 +29,7 @@ def get_binary(app_name: str) -> Path:
     if norm_name in APPS and APPS[norm_name].exists():
         return APPS[norm_name]
     
-    # Busca dinâmica em C:\Projetos\tools\bin
+    # Busca dinâmica em C:\Agentes\tools\bin
     if TOOLS_BIN.exists():
         matches = list(TOOLS_BIN.rglob(f"*{norm_name}*cli.exe"))
         if matches:

@@ -20,7 +20,7 @@ Scans project markers to configure tailored Antigravity automations, hooks, rule
 
 ```bash
 # Automated codebase stack detection
-python C:\Projetos\agent-toolkit\agent-setup\scripts\detect_stack.py [caminho_do_projeto]
+python C:\Agentes\agent-toolkit\agent-setup\scripts\detect_stack.py [caminho_do_projeto]
 ```
 
 ## Recommended Workflow

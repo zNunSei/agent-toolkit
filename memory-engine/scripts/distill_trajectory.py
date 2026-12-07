@@ -26,8 +26,8 @@ from pathlib import Path
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
-DEFAULT_TRAJECTORIES_DIR = Path(r"C:\Projetos\bank-memory\trajectories")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+DEFAULT_TRAJECTORIES_DIR = Path(r"C:\Agentes\bank-memory\trajectories")
 VALID_TYPES = ("decision", "error", "pattern", "learning")
 VALID_OUTCOMES = ("pending", "confirmed", "revised", "reversed", "inconclusive")
 

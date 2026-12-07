@@ -20,7 +20,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-ROUTER_SCRIPT = Path(r"C:\Projetos\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 TRUST_BOUNDARY_RE = re.compile(
     r"\b(auth|token|secret|password|passwd|sqlite|sql|http|subprocess|remove-item|unlink|rmtree)\b",
     re.IGNORECASE,
