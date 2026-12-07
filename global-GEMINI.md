@@ -14,7 +14,7 @@
    - Skills utilizadas: nomes das skills ativadas (ou `nenhuma`).
    - Modelos de IA: modelo ativo no Antigravity (nome legível), subagentes acionados e modelos chamados via `FreeLLMAPI`/`llm-router` (ou `nenhum`).
    - Economia estimada de cota: estimativa simples baseada apenas no que já rodou (`FreeLLMAPI`/`sdk_agent.py`, `rtk`, compressão `stacked`), sem executar chamadas extras para medir.
-5. Higiene contínua (zero arquivos residuais): nunca deixe scripts temporários, zips, logs, `*.tmp`, `*.bak` ou pastas soltas em `C:\Projetos\` ou nos repositórios. Use o diretório `scratch` da conversa para rascunhos, limpe `C:\Agentes\lab\` e envie PDFs pesados e entregáveis para o Google Drive. Sempre informe quanto espaço/quantidade de arquivos foi limpo.
+5. Higiene contínua (zero arquivos residuais): nunca deixe scripts temporários, zips, logs, `*.tmp`, `*.bak` ou pastas soltas em `C:\Projetos\` ou nos repositórios. Use o diretório `scratch` da conversa para rascunhos e envie PDFs pesados e entregáveis para o Google Drive. Sempre informe quanto espaço/quantidade de arquivos foi limpo.
 6. Verificação e escrita:
    - Nunca declare código ou correção como pronto sem executar o comando de verificação/teste e ler a saída fresca no mesmo turno.
    - Siga `human-writer` (BLUF, direto, sem clichês de IA, títulos em português em sentence case) e `code-minimalist` (menor diff funcional).

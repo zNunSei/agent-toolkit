@@ -35,10 +35,9 @@ C:\Agentes/                    # AI Ecosystem & Infrastructure
 │   ├── find-skills/           # Open agent skills discovery (skills.sh) & pre-audit installation
 │   └── rtk/                   # Rust Token Killer shell proxy
 │
-├── tools/                     # Standalone engines, local runtimes, and external MCP servers (not git)
-│   ├── bin/                   # ArtCraft portable binaries (cadcraft, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft), obscura CLI & rust-anything CLI
-│   └── omnibridge-mcp/        # OmniBridge CAD/BIM/GIS live MCP server & python runner
-└── lab/                       # Personal playground for quick prototypes, experiments, and tests
+└── tools/                     # Standalone engines, local runtimes, and external MCP servers (not git)
+    ├── bin/                   # ArtCraft portable binaries (cadcraft, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft), obscura CLI & rust-anything CLI
+    └── omnibridge-mcp/        # OmniBridge CAD/BIM/GIS live MCP server & python runner
 
 C:\Projetos/                   # User Software Projects & Studies
 ├── AGENTS.md                  # Synced mirror of C:\Agentes\AGENTS.md (updated by setup.ps1)
@@ -164,7 +163,7 @@ Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screensh
 - **Keep GitHub synchronized**: After modifying skills, rules, tools, or memory on any machine, commit and push `agent-toolkit` (and submodules `civil-suite` / `windows-optimizer` when changed), `tools`, and `bank-memory` so every computer stays aligned.
 - **Async Duck (Meta Muse) handoff**: Cross-agent tasks from Duck use GitHub Issues on `zNunSei/bank-memory` (`from-duck` + `for-antigravity`) per `bank-memory/inbox/README.md`, avoiding `main` branch merge conflicts.
 - **New machine `.env` check**: When setting up on a new computer, if `C:\Agentes\tools\freellmapi\.env` does not exist, immediately alert the user to create it with `FREELLMAPI_API_KEY=...` before starting `FreeLLMAPI`.
-- **Workspace hygiene (zero residual files)**: Never leave temporary scripts, logs, zips, `*.tmp`, `*.bak`, or cloned research folders inside `C:\Projetos\` or project repos. Use the conversation scratch directory for throwaway scripts, upload heavy reference PDFs/deliverables to Google Drive, and clean `C:\Agentes\lab\` and temporary files before concluding any task.
+- **Workspace hygiene (zero residual files)**: Never leave temporary scripts, logs, zips, `*.tmp`, `*.bak`, or cloned research folders inside `C:\Projetos\` or project repos. Use the conversation scratch directory for throwaway scripts, upload heavy reference PDFs/deliverables to Google Drive, and clean temporary files before concluding any task.
 - **Execution transparency (skills, models & quota)**: At the end of every task response, report objectively which **skills** were used (or `none`), which **AI models** ran (the active Antigravity model in human-readable form, any subagent models, and any `FreeLLMAPI`/`llm-router` models invoked), and a simple **estimated quota savings** note based only on what already ran (`FreeLLMAPI`, `rtk`, `stacked` compression).
 
 ### Google Drive Folder Map

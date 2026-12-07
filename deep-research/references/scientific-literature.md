@@ -13,7 +13,7 @@ ecosystem scholar resolve institutions "UTFPR"
 
 # 3. Buscar preprints no arXiv e baixar PDF
 ecosystem scholar arxiv "traffic flow simulation" --limit 5
-ecosystem scholar download 2305.10601v1 --out C:\Agentes\lab\paper.pdf
+ecosystem scholar download 2305.10601v1 --out .\paper.pdf
 
 # 4. Verificar DOI ou título no Crossref e formatar em ABNT ou BibTeX
 ecosystem scholar cite "10.1016/j.trd.2022.103395" --format abnt
