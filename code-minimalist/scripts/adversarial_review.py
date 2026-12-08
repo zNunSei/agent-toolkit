@@ -26,6 +26,13 @@ TRUST_BOUNDARY_RE = re.compile(
     re.IGNORECASE,
 )
 
+TERMINATE_FORMAT = """FORMATO DE RESPOSTA OBRIGATÓRIO:
+Primeira linha: [PASS] se estiver cirúrgico, minimalista, seguro e no escopo, ou [FLAG] se houver violação.
+Se [PASS]: 2 linhas justificando a aprovação objetiva.
+Se [FLAG]: Liste até 3 apontamentos cirúrgicos com o problema exato e a sugestão de simplificação ou correção.
+Termine sem saudações ou preâmbulos.
+"""
+
 REVIEW_PROMPT_TEMPLATE = """Você é um Revisor Adversarial Sênior (Consensus Gate do ecossistema).
 Sua missão é analisar o diff/código a seguir com rigor técnico impiedoso sob 5 regras invioláveis:
 
@@ -42,12 +49,23 @@ DIFF / CÓDIGO A SER REVISADO:
 
 DIRETRIZ DE CONTEXTO: Diffs isolados não bastam — trace fronteiras de confiança (autenticação, armazenamento, rede, segredos, exclusão de arquivos) no contexto completo dos arquivos modificados quando disponível.
 
-FORMATO DE RESPOSTA OBRIGATÓRIO:
-Primeira linha: [PASS] se estiver cirúrgico, minimalista, seguro e no escopo, ou [FLAG] se houver violação.
-Se [PASS]: 2 linhas justificando a aprovação objetiva.
-Se [FLAG]: Liste até 3 apontamentos cirúrgicos com o problema exato e a sugestão de simplificação ou correção.
-Termine sem saudações ou preâmbulos.
-"""
+""" + TERMINATE_FORMAT
+
+GOLDFISH_PROMPT_TEMPLATE = """Você é um Revisor Goldfish (Time Vermelho sem memória prévia da conversa).
+Você NÃO conhece o histórico nem as justificativas do autor — avalie apenas o artefato abaixo com ceticismo total:
+{goal_block}
+Ataque 4 frentes:
+1. SUPOSIÇÕES IMPLÍCITAS: O que o plano/código assume como garantido sem evidência ou validação?
+2. PONTOS DE FALHA E BORDAS: Onde pode quebrar (concorrência, rede, permissões, dados nulos, rollback)?
+3. COMPLEXIDADE DISFARÇADA: Há etapas frágeis, acoplamento oculto ou excesso de engenharia?
+4. ADERÊNCIA AO OBJETIVO: O artefato resolve o problema declarado sem desvios?
+
+ARTEFATO A REVISAR:
+```
+{content}
+```
+
+""" + TERMINATE_FORMAT
 
 def get_diff(repo_path: Path, staged: bool) -> str:
     cmd = ["git", "diff"]
@@ -99,6 +117,8 @@ def main():
     parser.add_argument("--staged", action="store_true", help="Revisar apenas alterações preparadas (git diff --cached)")
     parser.add_argument("--target", help="Arquivo específico para revisão")
     parser.add_argument("--with-context", action="store_true", help="Incluir contexto completo dos arquivos modificados")
+    parser.add_argument("--goldfish", action="store_true", help="Modo Goldfish: revisão Red Team sem memória ou contexto extra")
+    parser.add_argument("--goal", default="", help="Objetivo declarado para validar aderência no modo Goldfish")
     parser.add_argument("--model", default="smart", help="Modelo router FreeLLMAPI (fast/smart)")
     args = parser.parse_args()
 
@@ -117,7 +137,7 @@ def main():
         print("[PASS] Nenhuma alteração detectada para revisão.")
         sys.exit(0)
 
-    if not args.target and (args.with_context or TRUST_BOUNDARY_RE.search(content)):
+    if not args.goldfish and not args.target and (args.with_context or TRUST_BOUNDARY_RE.search(content)):
         ctx_block = collect_file_context(repo_dir, args.staged)
         if ctx_block:
             content = content + ctx_block
@@ -126,7 +146,11 @@ def main():
     if len(content) > 28000:
         content = content[:28000] + "\n... [diff/contexto truncado para revisão]"
 
-    prompt = REVIEW_PROMPT_TEMPLATE.format(content=content)
+    if args.goldfish:
+        goal_block = f"\nOBJETIVO DECLARADO: {args.goal.strip()}\n" if args.goal.strip() else ""
+        prompt = GOLDFISH_PROMPT_TEMPLATE.format(goal_block=goal_block, content=content)
+    else:
+        prompt = REVIEW_PROMPT_TEMPLATE.format(content=content)
 
     if not ROUTER_SCRIPT.exists():
         print(f"Aviso: Router script não encontrado em {ROUTER_SCRIPT}. Verificação local aprovada por fallback.")
@@ -147,7 +171,12 @@ def main():
         print(f"Aviso na execução do router: {proc.stderr.strip()}", file=sys.stderr)
         sys.exit(0)
 
-    print("\n--- Parecer do Revisor Adversarial (Octopus Consensus Gate) ---")
+    header = (
+        "--- Parecer do Revisor Goldfish (Red Team sem memória) ---"
+        if args.goldfish
+        else "--- Parecer do Revisor Adversarial (Octopus Consensus Gate) ---"
+    )
+    print(f"\n{header}")
     print(output)
     print("----------------------------------------------------------------\n")
 

@@ -134,6 +134,28 @@ class TestMemoryTiersAndRatchet(unittest.TestCase):
             overview = (traj_dir / ".overview.md").read_text(encoding="utf-8")
             self.assertIn("[error] Borrow fix", overview)
 
+    def test_distill_correction_reflexio_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            traj_dir = Path(tmp) / "trajectories"
+            cmd = [
+                sys.executable,
+                str(DISTILL_SCRIPT),
+                "--out-dir",
+                str(traj_dir),
+                "--no-llm",
+                "--correction",
+                "Nunca rodar pytest direto sem checar unittest",
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            md_files = list(traj_dir.glob("*.md"))
+            self.assertEqual(len(md_files), 1)
+            self.assertIn("nunca-rodar-pytest-direto-sem", md_files[0].name)
+            content = md_files[0].read_text(encoding="utf-8")
+            self.assertIn("type: learning", content)
+            self.assertIn("correction", content)
+            self.assertIn("reflexio", content)
+
     def test_ranked_search_accent_folding_filters_and_recall_usage(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

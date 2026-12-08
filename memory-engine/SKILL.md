@@ -54,6 +54,9 @@ ecosystem index-memory --search "<termo>" --scope trajectories
 Consolida soluções e decisões em arquivos `.md` tipados (`decision`, `error`, `pattern`, `learning`) dentro de `C:\Agentes\bank-memory\trajectories\`, com deduplicação por hash SHA-256 e rastreio opcional de proveniência (`--derived-from`, `--supersedes`) e revisão (`--prediction`, `--review-after`, `--kill-criteria`, `--outcome`):
 ```powershell
 ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>" --type decision --review-after 2027-01-06 --prediction "<previsao>" --kill-criteria "<criterio>" --tags "rust,borrow"
+
+# Modo Reflexio: registrar correção direta do usuário como regra permanente e atualizar L0/L1
+ecosystem distill --correction "<regra_ou_correcao>" [--no-llm]
 ```
 
 ### C. Gestão de bancos de memória por projeto

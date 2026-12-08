@@ -67,8 +67,9 @@ def main():
 
     # 2. distill
     p_distill = subparsers.add_parser("distill", help="Destilar heurística de raciocínio no bank-memory")
-    p_distill.add_argument("--task", "-t", required=True, help="Descrição do problema")
-    p_distill.add_argument("--solution", "-s", required=True, help="Solução que funcionou")
+    p_distill.add_argument("--task", "-t", default="", help="Descrição do problema")
+    p_distill.add_argument("--solution", "-s", default="", help="Solução que funcionou")
+    p_distill.add_argument("--correction", "-c", default="", help="Correção direta do usuário para regra permanente (modo Reflexio)")
     p_distill.add_argument("--title", default="trajetoria", help="Slug ou título do registro")
     p_distill.add_argument("--model", default="fast", help="Modelo router (fast/smart)")
     p_distill.add_argument("--type", dest="mem_type", choices=["decision", "error", "pattern", "learning"], default=None, help="Tipo explícito")
@@ -93,6 +94,8 @@ def main():
     p_review.add_argument("--staged", action="store_true", help="Inspecionar apenas arquivos staged")
     p_review.add_argument("--target", help="Arquivo específico para revisão")
     p_review.add_argument("--with-context", action="store_true", help="Incluir contexto completo dos arquivos modificados")
+    p_review.add_argument("--goldfish", action="store_true", help="Modo Goldfish: revisão Red Team sem memória ou contexto extra")
+    p_review.add_argument("--goal", default="", help="Objetivo declarado para validar aderência no modo Goldfish")
     p_review.add_argument("--model", default="smart", help="Modelo router FreeLLMAPI (fast/smart)")
 
     # 5. commit
@@ -155,7 +158,13 @@ def main():
         return run_py(SCRIPT_AUDIT, audit_args)
 
     elif args.subcommand == "distill":
-        distill_args = ["--task", args.task, "--solution", args.solution, "--title", args.title, "--model", args.model]
+        distill_args = ["--title", args.title, "--model", args.model]
+        if args.task:
+            distill_args.extend(["--task", args.task])
+        if args.solution:
+            distill_args.extend(["--solution", args.solution])
+        if args.correction:
+            distill_args.extend(["--correction", args.correction])
         if args.mem_type:
             distill_args.extend(["--type", args.mem_type])
         if args.tags:
@@ -187,6 +196,10 @@ def main():
             rev_args.extend(["--target", args.target])
         if args.with_context:
             rev_args.append("--with-context")
+        if args.goldfish:
+            rev_args.append("--goldfish")
+        if args.goal:
+            rev_args.extend(["--goal", args.goal])
         return run_py(SCRIPT_REVIEW, rev_args)
 
     elif args.subcommand == "commit":

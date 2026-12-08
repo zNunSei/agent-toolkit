@@ -41,8 +41,9 @@ python C:\Agentes\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py 
 # Verify changes against scope and anti-drift gate
 python C:\Agentes\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo <caminho> [--staged]
 
-# Context-aware adversarial review and multi-lens deliberation (zero quota)
+# Context-aware adversarial review, Goldfish red-team (zero memory) and multi-lens deliberation (zero quota)
 ecosystem review --staged --with-context
+ecosystem review --goldfish --target <plano_ou_diff> [--goal "<objetivo>"]
 ecosystem council --mode duo --triad architecture "Monorepo vs polyrepo?"
 
 # Run non-regression quality ratchet (.quality-baseline.json)

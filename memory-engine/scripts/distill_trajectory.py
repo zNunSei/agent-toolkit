@@ -247,6 +247,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Distill trajectory into bank-memory (ReasoningBank).")
     parser.add_argument("--task", "-t", help="Description of the task or problem encountered.")
     parser.add_argument("--solution", "-s", help="The solution or fix that worked.")
+    parser.add_argument("--correction", "-c", default="", help="Direct user correction to turn into a permanent rule (Reflexio mode).")
     parser.add_argument("--context-file", "-f", help="Optional file containing problem/solution context.")
     parser.add_argument("--title", default="unnamed-trajectory", help="Short title or slug.")
     parser.add_argument("--model", default="fast", help="Router model (default: fast).")
@@ -265,8 +266,19 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="Write even if content_hash already exists.")
     args = parser.parse_args()
 
+    correction_text = (args.correction or "").strip()
     problem_text = (args.task or "").strip()
     solution_text = (args.solution or "").strip()
+    if correction_text:
+        if not problem_text:
+            problem_text = f"Correção do usuário: {correction_text}"
+        if not solution_text:
+            solution_text = correction_text
+        if args.mem_type is None:
+            args.mem_type = "learning"
+        if args.title in ("unnamed-trajectory", "trajetoria"):
+            words = re.findall(r"[a-z0-9]+", correction_text.lower())[:5]
+            args.title = "-".join(words) if words else "correcao-usuario"
     if args.context_file:
         cp = Path(args.context_file)
         if cp.exists():
@@ -277,7 +289,7 @@ def main() -> int:
                 solution_text = (solution_text + "\n\n" + file_text)[:4000].strip()
 
     if not problem_text and not solution_text:
-        parser.error("Must provide --task and --solution, or --context-file")
+        parser.error("Must provide --task and --solution, --correction, or --context-file")
 
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -290,6 +302,8 @@ def main() -> int:
             return 0
 
     extra_tags = [t.strip() for t in args.tags.split(",") if t.strip()]
+    if correction_text:
+        extra_tags = list(dict.fromkeys(extra_tags + ["correction", "reflexio"]))
     if args.no_llm:
         result = build_fallback_result(problem_text, solution_text, args.mem_type, extra_tags)
     else:
@@ -327,6 +341,10 @@ def main() -> int:
         supersedes=args.supersedes.strip(),
     )
     out_file.write_text(md_content, encoding="utf-8")
+    if out_dir == DEFAULT_TRAJECTORIES_DIR.resolve():
+        indexer = Path(__file__).resolve().parent / "index_memory_tiers.py"
+        if indexer.exists():
+            subprocess.run([sys.executable, str(indexer)], capture_output=True, check=False)
     print(f"[OK] Trajectory distilled into {out_file}")
     print(f"  Type     : {result['type']}")
     print(f"  Hash     : {content_hash}")

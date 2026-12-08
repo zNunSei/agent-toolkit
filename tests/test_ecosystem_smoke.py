@@ -93,6 +93,22 @@ class EcosystemSmokeTests(unittest.TestCase):
         from google.antigravity import Agent, LocalOpenAIAgentConfig, types  # noqa: F401
         from google.antigravity.hooks import policy  # noqa: F401
 
+    def test_review_goldfish_and_distill_correction_cli_flags(self):
+        rev = subprocess.run(
+            [sys.executable, str(ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "review", "--help"],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        self.assertEqual(rev.returncode, 0, rev.stderr)
+        self.assertIn("--goldfish", rev.stdout)
+        self.assertIn("--goal", rev.stdout)
+
+        dis = subprocess.run(
+            [sys.executable, str(ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "distill", "--help"],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        self.assertEqual(dis.returncode, 0, dis.stderr)
+        self.assertIn("--correction", dis.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
