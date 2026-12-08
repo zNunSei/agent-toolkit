@@ -23,6 +23,11 @@ python C:\Agentes\agent-toolkit\office-suite\scripts\artcraft_bridge.py <word|gr
 # Dense document extraction with token compression
 python C:\Agentes\agent-toolkit\office-suite\scripts\extract_doc.py <arquivo>
 
+# ABNT monochrome PDF reports (ReportLab 2-pass TOC + TTF glyph check) & PDF sheet crops (pypdfium2 + PIL; fitz is not installed)
+python C:\Agentes\agent-toolkit\office-suite\scripts\abnt_report_pdf.py build spec.json -o parecer.pdf
+python C:\Agentes\agent-toolkit\office-suite\scripts\abnt_report_pdf.py pdf-crop prancha.pdf --pages 1 --crop 0.04,0.67,0.55,0.97 -o zoom.png
+python C:\Agentes\agent-toolkit\office-suite\scripts\abnt_report_pdf.py check-glyphs parecer.md
+
 # Background removal on demand (zero global install)
 uvx --from "rembg[cli]" rembg i <entrada.png> <saida.png>
 ```

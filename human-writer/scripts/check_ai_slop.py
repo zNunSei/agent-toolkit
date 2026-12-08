@@ -142,13 +142,14 @@ def check_title_case(line: str) -> str | None:
     if not m:
         return None
     title = m.group(2).strip()
-    words = [w for w in title.split() if w.isalpha()]
+    cleaned = re.sub(r"`[^`]*`", " ", title)
+    words = re.findall(r"[A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*", cleaned)
     has_pt_words = any(w.lower() in PT_STOPWORDS for w in words)
-    has_pt_accents = bool(re.search(r"[áéíóúãõçêâôà]", title, re.IGNORECASE))
+    has_pt_accents = bool(re.search(r"[áéíóúãõçêâôà]", cleaned, re.IGNORECASE))
     if (has_pt_words or has_pt_accents) and len(words) >= 3:
-        cap_words = [w for w in words if len(w) > 3 and w[0].isupper()]
-        med_words = [w for w in words if len(w) > 3]
-        if med_words and (len(cap_words) / len(med_words) >= 0.8):
+        med_words = [w for w in words if len(w) > 3 and not w.isupper()]
+        cap_words = [w for w in med_words if w[0].isupper()]
+        if len(med_words) >= 2 and len(cap_words) >= 2 and (len(cap_words) / len(med_words) >= 0.8):
             return f"Título em português com Title Case ('{title}'). No português correto, use Sentence case (apenas a inicial maiúscula)."
     return None
 
