@@ -63,7 +63,14 @@ def audit_llm_infra(auto_start: bool = False) -> dict:
 
     # 2. .env configuration
     env_path = Path(r"C:\Agentes\tools\freellmapi\.env")
-    if env_path.exists() and "FREELLMAPI_API_KEY=" in env_path.read_text(encoding="utf-8", errors="ignore"):
+    api_key = ""
+    if env_path.exists():
+        for line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("FREELLMAPI_API_KEY="):
+                api_key = stripped.split("=", 1)[1].strip().strip('"').strip("'")
+                break
+    if api_key:
         score += 8
         details["env_key"] = {"status": "PASS", "info": "FREELLMAPI_API_KEY configured in C:\\Agentes\\tools\\freellmapi\\.env"}
     else:
@@ -72,7 +79,10 @@ def audit_llm_infra(auto_start: bool = False) -> dict:
     # 3. HTTP endpoint ping
     if port_open:
         try:
-            req = urllib.request.Request("http://127.0.0.1:3001/v1/models", headers={"User-Agent": "AgentReadinessAuditor/1.0"})
+            headers = {"User-Agent": "AgentReadinessAuditor/1.0"}
+            if api_key:
+                headers["Authorization"] = f"Bearer {api_key}"
+            req = urllib.request.Request("http://127.0.0.1:3001/v1/models", headers=headers)
             with urllib.request.urlopen(req, timeout=1.5) as resp:
                 if resp.status == 200:
                     score += 7
