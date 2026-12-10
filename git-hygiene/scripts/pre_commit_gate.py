@@ -119,7 +119,13 @@ def main():
         print("\nCorrija os problemas acima antes de realizar o commit.\n")
         return 1
 
-    print(f"✓ Gate Aprovado: {len(staged_entries)} arquivo(s) verificado(s) com sucesso.")
+    # Use safe ASCII or reconfigure stdout encoding
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    print(f"[OK] Gate Aprovado: {len(staged_entries)} arquivo(s) verificado(s) com sucesso.")
     return 0
 
 if __name__ == "__main__":

@@ -6,49 +6,14 @@ This document is the authoritative map and operating protocol for AI agents navi
 
 ## 1. Directory Layout & Roles
 
-```text
-C:\Agentes/                    # AI Ecosystem & Infrastructure
-├── AGENTS.md                  # Master system guide & navigation map
-├── bank-memory/               # Declarative cross-session memory (Markdown)
-│   ├── _template/             # Clean scaffold for new project memory banks
-│   ├── agent-toolkit/         # Architecture records and tech context for toolkit skills
-│   ├── civil-core/            # Domain rules, topography & land subdivision memory
-│   ├── athletics-hub/         # Domain models, finance & student athlete registry
-│   └── trajectories/          # Distilled incident and architecture learnings
-│
-├── agent-toolkit/             # Unified Agent Skills & Tools Monorepo (NEVER use C:\Agentes\skills)
-│   ├── office-suite/          # Word (.docx), Excel (.xlsx), Deck (.pptx), PDF & images
-│   ├── plugins/civil-suite/       # Git submodule (zNunSei/civil-suite): CAD/BIM/GIS, OmniBridge MCP, earthwork
-│   ├── plugins/dev-suite/         # Plugin bundle: Rust, code-graph (Graphify), design-suite, reverse-engineer-anything
-│   ├── plugins/video-studio/      # Plugin bundle: video-director (Lemo-Opuscar), short-video-studio, social-distribution
-│   └── plugins/windows-optimizer/ # Git submodule (zNunSei/windows-optimizer): Windows 10/11 diagnostics, debloat, UCPD, /limpar, rollback
-│   ├── llm-router/            # Local OpenAI router (FreeLLMAPI on port 3001) for zero-quota tasks
-│   ├── memory-engine/         # Declarative memory (bank-memory L0/L1/L2) & ReasoningBank distillation
-│   ├── git-hygiene/           # Conventional commits, diff inspection, secret leak prevention
-│   ├── skill-governor/        # AI skill security audit & skill forge
-│   ├── web-extractor/         # Social & web read-only search, subtitle scraper (Agent Reach) & JS/SPA headless CLI (Obscura)
-│   ├── cli-generator/         # Desktop software to CLI converter with REPL & JSON
-│   ├── token-compressor/      # Headroom token compression layer & CCR store
-│   ├── human-writer/          # Natural anti-AI-slop writing standard (Wikipedia based)
-│   ├── code-minimalist/       # Ponytail minimalism (YAGNI, smallest working diff)
-│   ├── agent-setup/           # Antigravity codebase setup & recommendation engine
-│   ├── find-skills/           # Open agent skills discovery (skills.sh) & pre-audit installation
-│   └── rtk/                   # Rust Token Killer shell proxy
-│
-└── tools/                     # Standalone engines, local runtimes, and external MCP servers (not git)
-    ├── bin/                   # ArtCraft portable binaries (cadcraft, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft), obscura CLI & rust-anything CLI
-    └── omnibridge-mcp/        # OmniBridge CAD/BIM/GIS live MCP server & python runner
-
-C:\Projetos/                   # User Software Projects & Studies
-├── AGENTS.md                  # Synced mirror of C:\Agentes\AGENTS.md (updated by setup.ps1)
-├── civil-core/                # Standalone Rust software (Civil infrastructure, subdivision & earthworks)
-├── athletics-hub/             # Standalone Rust Windows desktop software (Athletics management)
-├── Atletica/                  # Athletics organization materials
-└── UTFPR/                     # University studies and coursework
-```
+- `C:\Agentes\AGENTS.md` — Master guide & rules (synced from `agent-toolkit\AGENTS.md` via `setup.ps1`).
+- `C:\Agentes\agent-toolkit\` — Unified skills & plugins monorepo (`plugins/civil-suite`, `plugins/dev-suite`, `plugins/video-studio`, `plugins/windows-optimizer`). **Never** recreate `C:\Agentes\skills`.
+- `C:\Agentes\bank-memory\` — Declarative cross-session memory (`_template/`, `agent-toolkit/`, `civil-core/`, `athletics-hub/`, `trajectories/`).
+- `C:\Agentes\tools\` — Standalone runtimes (`freellmapi/` port `3001`, `omnibridge-mcp/`, `bin/` ArtCraft, `obscura`, `rust-anything`).
+- `C:\Projetos\` — User projects (`civil-core/`, `athletics-hub/`, `Atletica/`, `UTFPR/`, synced `AGENTS.md`).
 
 > [!IMPORTANT]
-> **Single Source of Truth**: The skills monorepo is located strictly at `C:\Agentes\agent-toolkit`. The folder or junction `C:\Agentes\skills` is deprecated and must never be recreated. Standalone binaries and external MCP servers belong under `C:\Agentes\tools/`.
+> **Single Source of Truth**: Skills live strictly in `C:\Agentes\agent-toolkit` (registered in `~/.gemini/config/skills.json`). Standalone binaries and external MCP servers belong under `C:\Agentes\tools/`.
 
 ---
 
@@ -112,22 +77,7 @@ Every skill added to `C:\Agentes\agent-toolkit` (external or newly forged) must 
 
 ## 3. Unified Ecosystem Operations (`ecosystem` CLI)
 
-The workspace provides the global `ecosystem` CLI command hub to orchestrate developer operations:
-
-| Command | Action |
-|---|---|
-| `ecosystem audit` | Runs MetaHarness environment and agent readiness scorecard (0-100) |
-| `ecosystem commit` | Generates conventional git commits via local zero-quota AI |
-| `ecosystem review [--staged]` | Runs adversarial multi-model consensus gate (Octopus / Karpathy / Superpowers) |
-| `ecosystem distill -t "..." -s "..."` | Consolidates learnings into `bank-memory/trajectories/` |
-| `ecosystem index-memory [--search ...]` | Builds or queries L0/L1/L2 tiered summaries in `bank-memory/` |
-| `ecosystem ratchet [--init\|--update]` | Enforces non-regression quality metrics against `.quality-baseline.json` |
-| `ecosystem lint <file>` | Scans documents and code comments with the `human-writer` anti-slop linter |
-| `ecosystem drift [--staged]` | Validates subagent consensus and blocks unauthorized scope drift |
-| `ecosystem sync` | Backs up declarative memory banks to private GitHub repository |
-| `ecosystem stats` | Displays global compiler cache statistics (`sccache`) |
-| `ecosystem server [status\|start\|stop]` | Controls the shared local FreeLLMAPI service |
-| `ecosystem net [status\|expose\|unexpose\|send\|receive]` | Manages private Tailscale Serve routes and Taildrop |
+Run `ecosystem --help` (or `python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py --help`) for subcommands: `audit`, `commit`, `review`, `distill`, `index-memory`, `ratchet`, `lint`, `drift`, `sync`, `stats`, `server`, `net`.
 
 ---
 
