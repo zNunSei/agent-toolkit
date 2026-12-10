@@ -46,3 +46,13 @@ As **Normas de Apresentação Tabular do IBGE (1993)** e a **NBR 14724** disting
 ```bash
 python C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py <arquivo.docx|arquivo.pdf> --abnt
 ```
+
+## 4. Aproveitamento da folha e controle de paginação (anti-espaço vazio)
+
+Documentos `.docx` e `.pdf` devem aproveitar a área útil da página A4 (`16,0 cm` de largura × `24,7 cm` de altura com margens 3/3/2/2 cm), evitando grandes áreas em branco no rodapé das folhas:
+
+1. **Capa distribuída verticalmente**: calibre `space_before`/`space_after` para que instituição (topo), título e autores (meio) e cidade/ano (rodapé) ocupem toda a altura útil da folha, sem sobrar meio papel em branco abaixo do ano.
+2. **Fotos em retrato sempre em grade horizontal**: imagens verticais (`h > w`) embutidas isoladamente com largura grande ultrapassam `12 cm` de altura e fazem o Word/PDF empurrar o bloco para a página seguinte, gerando vazios no rodapé. Agrupe 2 ou 3 fotos em tabela sem bordas aproveitando os `16,0 cm` de largura (`5,0–5,2 cm` cada em 3 colunas; `7,4–7,8 cm` cada em 2 colunas), mantendo a altura máxima por figura em `7–10 cm` no corpo do texto.
+3. **Recorte de margens mortas**: ao embutir fotos de fichas, documentos ou prints com fundo ocioso (mesa, bordas escuras), recorte previamente com `Pillow` para a área útil do documento antes de inserir no `.docx`/`.pdf`.
+4. **Fluxo contínuo sem quebras artificiais**: não insira `page_break` entre subseções (`2.1`, `2.2`, `2.3`, `2.4`) nem force quebra antes de blocos curtos quando houver espaço útil restante na folha; reserve quebras explícitas apenas para elementos pré-textuais, seções primárias ABNT (quando exigido) e apêndices.
+5. **Proteção contra órfãos e quebras bruscas**: aplique `keep_with_next = True` em todos os títulos (`Heading 1`–`Heading 3`) e legendas (`Tabela`/`Quadro`/`Figura`), `cantSplit` nas linhas de tabela e `tblHeader` nos cabeçalhos de tabela.
