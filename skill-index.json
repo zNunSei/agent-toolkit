@@ -1,0 +1,56 @@
+{
+  "core": [
+    "agent-setup",
+    "code-minimalist",
+    "git-hygiene",
+    "human-writer",
+    "llm-router",
+    "memory-engine",
+    "rtk",
+    "skill-governor",
+    "token-compressor",
+    "find-skills"
+  ],
+  "plugins": {
+    "civil-suite": [
+      "civil-suite"
+    ],
+    "dev-suite": [
+      "code-graph",
+      "design-suite",
+      "reverse-engineer-anything",
+      "rust-engineer",
+      "security-audit"
+    ],
+    "video-studio": [
+      "short-video-studio",
+      "social-distribution",
+      "video-director"
+    ],
+    "windows-optimizer": [
+      "limpar",
+      "win-audit-diagnostics",
+      "win-memory-storage-cleanup",
+      "win-network-dns",
+      "win-performance-gaming",
+      "win-privacy-policy",
+      "win-safe-debloat",
+      "win-system-repair-rescue"
+    ],
+    "deep-research": [
+      "deep-research"
+    ],
+    "web-extractor": [
+      "web-extractor"
+    ],
+    "office-suite": [
+      "office-suite"
+    ]
+  },
+  "tools": {
+    "cli-generator": "C:/Agentes/tools/cli-generator",
+    "freellmapi": "C:/Agentes/tools/freellmapi",
+    "omnibridge-mcp": "C:\\Agentes/tools/omnibridge-mcp",
+    "bin": "C:/Agentes/tools/bin"
+  }
+}

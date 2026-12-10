@@ -1,120 +1,141 @@
 # Workspace Master Guide (`C:\Agentes\AGENTS.md`)
 
-This document is the authoritative map and operating protocol for AI agents navigating this workspace.
+Este documento é o guia autoritativo e protocolo operacional para agentes de IA navegando neste workspace.
 
 ---
 
-## 1. Directory Layout & Roles
+## 1. Layout do Diretório e Papéis
 
-- `C:\Agentes\AGENTS.md` — Master guide & rules (synced from `agent-toolkit\AGENTS.md` via `setup.ps1`).
-- `C:\Agentes\agent-toolkit\` — Unified skills & plugins monorepo (`plugins/civil-suite`, `plugins/dev-suite`, `plugins/video-studio`, `plugins/windows-optimizer`). **Never** recreate `C:\Agentes\skills`.
-- `C:\Agentes\bank-memory\` — Declarative cross-session memory (`_template/`, `agent-toolkit/`, `civil-core/`, `athletics-hub/`, `trajectories/`).
-- `C:\Agentes\tools\` — Standalone runtimes (`freellmapi/` port `3001`, `omnibridge-mcp/`, `bin/` ArtCraft, `obscura`, `rust-anything`).
-- `C:\Projetos\` — User projects (`civil-core/`, `athletics-hub/`, `Atletica/`, `UTFPR/`, synced `AGENTS.md`).
+- `C:\Agentes\AGENTS.md` — Guia mestre e regras (sincronizado de `agent-toolkit\AGENTS.md` via `setup.ps1`).
+- `C:\Agentes\agent-toolkit\` — Skills core (10) + plugins (6) + CLI utilitários. **Nunca** recriar `C:\Agentes\skills`.
+- `C:\Agentes\bank-memory\` — Memória declarativa cross-session (`_template/`, `agent-toolkit/`, `civil-core/`, `athletics-hub/`, `trajectories/`).
+- `C:\Agentes\tools\` — Runtimes autônomos (`freellmapi/` porta `3001`, `omnibridge-mcp/`, `bin/` ArtCraft, `obscura`, `rust-anything`, `cli-generator/`).
+- `C:\Agentes\archive\` — Artefatos preservados da otimização (repo Headroom completo, assets de vídeo, wrappers CLI, testes estendidos).
+- `C:\Projetos\` — Projetos do usuário (`civil-core/`, `athletics-hub/`, `Atletica/`, `UTFPR/`, `AGENTS.md` sincronizado).
 
 > [!IMPORTANT]
-> **Single Source of Truth**: Skills live strictly in `C:\Agentes\agent-toolkit` (registered in `~/.gemini/config/skills.json`). Standalone binaries and external MCP servers belong under `C:\Agentes\tools/`.
+> **Fonte Única de Verdade**: Skills registradas em `~/.gemini/config/skills.json` (30 skills ativas). Binários e MCP servers externos em `C:\Agentes\tools/`.
 
 ---
 
-## 2. Inviolable Operating Standards (Always On)
+## 2. Padrões Operacionais Invioláveis (Sempre Ativos)
 
-### A. Ponytail Philosophy (`code-minimalist`)
-Write the leanest diff that completely solves the problem. Avoid single-use wrappers, speculative abstractions, or unnecessary dependencies.
+### A. Filosofia Ponytail (`code-minimalist`)
+Escreva o menor diff que resolva completamente o problema. Evite wrappers de uso único, abstrações especulativas ou dependências desnecessárias.
 
-- **Think Before Coding**: State assumptions explicitly; surface multiple interpretations and tradeoffs before acting; push back on unnecessary complexity; ask when confused.
-- **Simplicity First**: Minimum code that solves the problem — no unrequested features, single-use abstractions, speculative configurability, or handling for impossible scenarios.
-- **Surgical Changes**: Every changed line must trace directly to the user's request. Do not reformat or refactor adjacent working code; remove only orphans created by your own edits (mention pre-existing dead code instead of deleting it).
-- **Goal-Driven Execution**: Convert imperative tasks into verifiable success criteria (reproducing test, failing check, before/after verification) and loop until verified.
+- **Pense Antes de Codificar**: Declare premissas explicitamente; exponha múltiplas interpretações e tradeoffs antes de agir; rejeite complexidade desnecessária; pergunte quando confuso.
+- **Simplicidade Primeiro**: Código mínimo que resolve o problema — sem features não solicitadas, abstrações de uso único, configurabilidade especulativa ou tratamento de cenários impossíveis.
+- **Mudanças Cirúrgicas**: Cada linha alterada deve rastrear diretamente à solicitação do usuário. Não reformate ou refatore código adjacente funcional; remova apenas órfãos criados por suas próprias edições.
+- **Execução Guiada por Objetivo**: Converta tarefas imperativas em critérios de sucesso verificáveis (teste de reprodução, check que falha, verificação antes/depois) e itere até verificado.
 
-Before marking non-trivial tasks as completed, execute the verification loop:
-1. Syntax and static types check
-2. Linter execution
-3. Unit tests pass
-4. Smoke test or manual CLI execution
-5. Quality ratchet (`ecosystem ratchet --repo <path>`, whenever `.quality-baseline.json` exists)
-6. Git diff and credential scan
+Antes de marcar tarefas não-triviais como concluídas, execute o loop de verificação:
+1. Sintaxe e checagem de tipos estáticos
+2. Execução do linter
+3. Testes unitários passam
+4. Smoke test ou execução manual CLI
+5. Quality ratchet (`ecosystem ratchet --repo <path>`, quando `.quality-baseline.json` existe)
+6. Git diff e varredura de credenciais
 
-### B. Human Writer Standard (`human-writer`)
-Follow the enciclopedic writing standards defined in `agent-toolkit/human-writer/SKILL.md`:
-- Eliminate AI buzzwords and hyperbolic jargon.
-- Use direct copulative verbs (`é`, `são`, `foi`, `tem`) rather than circumlocutions.
-- State facts directly without negative parallelisms.
-- Apply sentence case to Portuguese titles and headings.
+### B. Padrão Human Writer (`human-writer`)
+Siga os padrões de redação enciclopédica definidos em `agent-toolkit/human-writer/SKILL.md`:
+- Elimine jargões e buzzwords de IA.
+- Use verbos copulativos diretos (`é`, `são`, `foi`, `tem`) em vez de circunlóquios.
+- Afirme fatos diretamente sem paralelismos negativos.
+- Aplique sentence case a títulos e cabeçalhos em português.
 
-### C. Quota Preservation & LLM Router (`llm-router`)
-Delegate heavy reasoning, text generation, batch extraction, and summarization to the local router:
+### C. Preservação de Cota & LLM Router (`llm-router`)
+Delegue raciocínio pesado, geração de texto, extração em lote e sumarização ao roteador local:
 ```powershell
 python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."
 ```
-Native agent credits are reserved for tool orchestration and file operations.
-The FreeLLMAPI process must remain running; it is a shared background daemon on port 3001 serving concurrent sessions.
+Créditos nativos do agente reservados para orquestração de ferramentas e operações de arquivo.
+O processo FreeLLMAPI deve permanecer rodando; daemon compartilhado em background na porta 3001 servindo sessões concorrentes.
 
-### D. CLI-First Protocol for New Tools
-Whenever evaluating or integrating any new engine, tool, or capability:
-- Prioritize CLI execution (scripts, standalone binaries, or wrappers) over MCP servers.
-- Reason: MCP servers permanently inject JSON schemas into the system prompt across every turn, wasting tens of thousands of tokens even while idle. CLI tools consume zero tokens of context until executed.
-- MCP is reserved strictly for persistent live bidirectional interfaces (OmniBridge CAD/BIM).
+### D. Protocolo CLI-First para Novas Ferramentas
+Ao avaliar ou integrar qualquer novo motor, ferramenta ou capacidade:
+- Priorize execução CLI (scripts, binários autônomos ou wrappers) sobre servidores MCP.
+- Razão: Servidores MCP injetam permanentemente schemas JSON no system prompt a cada turno, desperdiçando dezenas de milhares de tokens mesmo ociosos. Ferramentas CLI consomem zero tokens de contexto até executadas.
+- MCP reservado estritamente para interfaces bidirecionais persistentes ao vivo (OmniBridge CAD/BIM).
 
-### E. Skill Onboarding & Cross-Skill Handoff Gate
-Every skill added to `C:\Agentes\agent-toolkit` (external or newly forged) must pass:
-1. **Trust & Security Audit (`skill-governor`)**: Verify source reputation (`find-skills/references/evaluation-criteria.md`), minimal permissions, and run `audit_with_freellmapi.py`. Reject any `BLOCKED` verdict.
-2. **Hub & Handoff Integration**: Structure with `SKILL.md` + `references/` (`human-writer` + `code-minimalist`) and include an explicit `## Integração automática (Handoffs)` section routing to upstream/downstream skills (`llm-router`, `rtk`, `human-writer`, `office-suite`, `gdrive`, `git-hygiene`, etc.).
-3. **Directed Anti-Loop Handoffs**: Follow each activated skill's `Integração automática (Handoffs)` section sequentially without cycles (at most 1 round-trip for review pairs such as `code-minimalist` ↔ `code-graph` or `rust-engineer` ↔ `code-minimalist`).
-4. **Sync**: Run `setup.ps1`, commit, and push `agent-toolkit`.
+### E. Portão de Onboarding de Skills & Handoff Cross-Skill
+Toda skill adicionada a `C:\Agentes\agent-toolkit` (externa ou nova) deve passar:
+1. **Auditoria de Confiança e Segurança (`skill-governor`)**: Verifique reputação da fonte (`find-skills/references/evaluation-criteria.md`), permissões mínimas, e rode `audit_with_freellmapi.py`. Rejeite qualquer veredito `BLOCKED`.
+2. **Integração Hub & Handoff**: Estruture com `SKILL.md` + `references/` (`human-writer` + `code-minimalist`) e inclua seção explícita `## Integração automática (Handoffs)` roteando para skills upstream/downstream (`llm-router`, `rtk`, `human-writer`, `office-suite`, `gdrive`, `git-hygiene`, etc.).
+3. **Handoffs Anti-Loop Dirigidos**: Siga a seção `Integração automática (Handoffs)` de cada skill ativada sequencialmente sem ciclos (máximo 1 round-trip para pares de revisão como `code-minimalist` ↔ `code-graph` ou `rust-engineer` ↔ `code-minimalist`).
+4. **Sync**: Rode `setup.ps1`, commit, e push `agent-toolkit`.
 
-### F. Progressive Memory (L0/L1/L2) & Quality Ratchet
-- **Tiered Memory Reading**: Before opening full Markdown files (L2) in `C:\Agentes\bank-memory\`, read `.abstract.md` (L0) and `.overview.md` (L1) first (or run `ecosystem index-memory --read <project> --tier l0|l1` / `--search`). After updating memory files, regenerate indexes with `ecosystem index-memory`.
-- **Non-Regression Ratchet**: Repositories with `.quality-baseline.json` must pass `ecosystem ratchet` before commit. Never increase syntax errors, silent catches, debt markers, oversized files, or clippy warnings; tighten the baseline with `ecosystem ratchet --update` when metrics improve.
+### F. Memória Progressiva (L0/L1/L2) & Quality Ratchet
+- **Leitura em Camadas**: Antes de abrir arquivos Markdown completos (L2) em `C:\Agentes\bank-memory\`, leia `.abstract.md` (L0) e `.overview.md` (L1) primeiro (ou rode `ecosystem index-memory --read <project> --tier l0|l1` / `--search`). Após atualizar arquivos de memória, regenere índices com `ecosystem index-memory`.
+- **Ratchet Anti-Regressão**: Repositórios com `.quality-baseline.json` devem passar `ecosystem ratchet` antes do commit. Nunca aumente erros de sintaxe, catches silenciosos, marcadores de dívida, arquivos oversized ou warnings do clippy; aperte o baseline com `ecosystem ratchet --update` quando métricas melhorarem.
 
-### G. Operating Posture (Opinionated Pushback, Autonomy & Discretion)
-- **Have opinions & challenge bad ideas**: Never default to agreement out of politeness. When an idea, tool, or approach has flaws, hidden maintenance cost, or a clearly better alternative, disagree upfront with concrete reasons and commit to a single recommended option. If the user explicitly insists after hearing the tradeoff, execute cleanly without nagging or preaching.
-- **Direct & resourceful first**: Skip performative pleasantries ("Great question!", "Happy to help!"). Inspect local files, `bank-memory` (L0/L1), logs, and configs before asking; ask only for genuine ambiguity, preferences, or external blockers.
-- **Discretion with personal context**: Treat Gmail, Drive, Docs, Sheets, and Calendar access as guest access — read only what the task requires and never expose unrelated private details.
-- **No silent rule edits**: Never modify `AGENTS.md` or global rules without explicitly informing the user and getting approval.
-
----
-
-## 3. Unified Ecosystem Operations (`ecosystem` CLI)
-
-Run `ecosystem --help` (or `python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py --help`) for subcommands: `audit`, `commit`, `review`, `distill`, `index-memory`, `ratchet`, `lint`, `drift`, `sync`, `stats`, `server`, `net`.
+### G. Postura Operacional (Pushback Opinado, Autonomia e Discrição)
+- **Tenha opiniões e desafie más ideias**: Nunca concorde por educação. Quando uma ideia, ferramenta ou abordagem tem falhas, custo de manutenção oculto ou alternativa claramente melhor, discorde upfront com razões concretas e comprometa-se com uma única opção recomendada. Se o usuário insistir explicitamente após ouvir o tradeoff, execute limpo sem sermão.
+- **Direto e recursivo primeiro**: Pule gentilezas performáticas ("Ótima pergunta!", "Feliz em ajudar!"). Inspecione arquivos locais, `bank-memory` (L0/L1), logs e configs antes de perguntar; pergunte apenas para ambiguidades genuínas, preferências ou bloqueadores externos.
+- **Discrição com contexto pessoal**: Trate acesso a Gmail, Drive, Docs, Sheets e Calendar como acesso de convidado — leia apenas o que a tarefa requer e nunca exponha detalhes privados não relacionados.
+- **Nenhuma edição silenciosa de regras**: Nunca modifique `AGENTS.md` ou regras globais sem informar explicitamente o usuário e obter aprovação.
 
 ---
 
-## 4. Live CAD, BIM & GIS Operations (`civil-suite` plugin)
+## 3. Arquitetura de Contexto Sob Demanda (On-Demand Context)
 
-Live desktop CAD/BIM/GIS automation (`omnibridge` MCP server), viewport screenshot verification rules, and headless `accoreconsole` batch scripts are bundled in the **`civil-suite` plugin** (`C:\Agentes\agent-toolkit\plugins\civil-suite\`), registered via `~/.gemini/config/plugins.json`. Enable or disable the `civil-suite` plugin in Antigravity Customizations to toggle its skill, rules, and `omnibridge` MCP server together.
+### Camadas de Carregamento
+
+| Camada | Conteúdo | Tokens Estimados | Quando Carregar |
+|---|---|---|---|
+| **Permanente (L0)** | `AGENTS.md` enxuto (~2 KB), gatilhos de 30 skills | ~1.500 | Sempre (system prompt) |
+| **Índices e Mapas (L1)** | `skill-index.json`, L0/L1 de `bank-memory` | ~500/skill | Ao ativar skill |
+| **Conteúdo Detalhado (L2)** | `references/*.md`, `scripts/`, `MEMORY.md` completo | Variável | Apenas sob consulta explícita |
+
+### Princípios
+1. **Mantenha no contexto permanente apenas regras essenciais, invariantes, roteamento e informações críticas**.
+2. **Transfira conhecimento detalhado para arquivos de referência organizados e pesquisáveis** (`references/` por skill).
+3. **Crie camadas de memória**: resumo curto (`.abstract.md`), visão geral (`.overview.md`), conteúdo detalhado (`.md` completo).
+4. **Evite que agentes carreguem documentos extensos sem necessidade** — use `ecosystem index-memory --search` e `ecosystem recall`.
+5. **Elimine duplicações sem apagar conhecimento único** — preservado em `archive/`.
 
 ---
 
-## 5. Security, Build Caches & Git Hygiene
+## 4. Operações Unificadas do Ecossistema (`ecosystem` CLI)
 
-- Secret leak prevention: Files matching `.env*`, `*secret*`, `*token*`, `service-account*.json`, or `.session_email` are intercepted and blocked by `.githooks/pre-commit`.
-- Destructive command guard: `PreToolUse` hook (`skill-governor/scripts/validate_tool_call.py`) blocks catastrophic root/drive deletion, disk formatting, and unauthorized `FreeLLMAPI` shutdown while allowing normal build cleanup.
-- Local `.agents/` discovery: Never add `.agents/` to a project's `.gitignore` when Antigravity needs to index local hooks or rules; use `.git/info/exclude` instead.
-- Repository visibility policy: Public repositories (`zNunSei/agent-toolkit`, `zNunSei/civil-suite`, `zNunSei/windows-optimizer`, `zNunSei/tools`) must never contain personal Google Drive IDs, hardcoded user home paths, or credentials. Personal/client repositories (`zNunSei/bank-memory`, `zNunSei/athletics-hub`, `zNunSei/civil-core`) stay strictly private.
-- Shared compiler cache (`sccache`): Rust compilation in `civil-core` and `athletics-hub` is globally cached. Do not disable or wipe the cache directory without explicit instruction.
-- Private tailnet exposure (`tailscale serve`): Local services (`FreeLLMAPI` and optional `--port` previews) remain bound to `127.0.0.1` and are exposed only inside the authenticated Tailscale tailnet via `ecosystem net expose`; `tailscale funnel` (public internet) is blocked.
+Rode `ecosystem --help` (ou `python C:\Agentes\agent-toolkit\scripts\ecosystem.py --help`) para subcomandos: `audit`, `commit`, `review`, `distill`, `index-memory`, `ratchet`, `lint`, `drift`, `sync`, `stats`, `server`, `net`.
 
 ---
 
-## 6. Hybrid Architecture & Maintenance Protocol (GitHub + Google Drive + Local Tools)
+## 5. Operações CAD, BIM & GIS ao Vivo (`civil-suite` plugin)
 
-| Layer | Repository / Location | Purpose |
+Automação desktop CAD/BIM/GIS (`omnibridge` MCP server), verificação de screenshot de viewport e scripts batch `accoreconsole` headless estão no plugin **`civil-suite`** (`C:\Agentes\agent-toolkit\plugins\civil-suite\`), registrado via `~/.gemini/config/plugins.json`. Ative/desative o plugin `civil-suite` nas Customizações do Antigravity para alternar skill, regras e `omnibridge` MCP server juntos.
+
+---
+
+## 6. Segurança, Caches de Build & Git Hygiene
+
+- Prevenção de vazamento de segredos: Arquivos matching `.env*`, `*secret*`, `*token*`, `service-account*.json`, ou `.session_email` são interceptados e bloqueados por `.githooks/pre-commit`.
+- Guarda contra comandos destrutivos: Hook `PreToolUse` (`skill-governor/scripts/validate_tool_call.py`) bloqueia deleção catastrófica de raiz/drive, formatação de disco e shutdown não autorizado do `FreeLLMAPI` permitindo limpeza de build normal.
+- Descoberta local `.agents/`: Nunca adicione `.agents/` ao `.gitignore` do projeto quando Antigravity precisa indexar hooks ou regras locais; use `.git/info/exclude`.
+- Política de visibilidade de repositórios: Repositórios públicos (`zNunSei/agent-toolkit`, `zNunSei/civil-suite`, `zNunSei/windows-optimizer`, `zNunSei/tools`) nunca devem conter IDs pessoais do Google Drive, paths hardcoded de home do usuário ou credenciais. Repositórios pessoais/clientes (`zNunSei/bank-memory`, `zNunSei/athletics-hub`, `zNunSei/civil-core`) ficam estritamente privados.
+- Cache de compilador compartilhado (`sccache`): Compilação Rust em `civil-core` e `athletics-hub` é globalmente cacheada. Não desative ou apague o diretório de cache sem instrução explícita.
+- Exposição tailnet privada (`tailscale serve`): Serviços locais (`FreeLLMAPI` e previews opcionais `--port`) permanecem ligados a `127.0.0.1` e são expostos apenas dentro da tailnet autenticada Tailscale via `ecosystem net expose`; `tailscale funnel` (internet pública) é bloqueado.
+
+---
+
+## 7. Arquitetura Híbrida e Protocolo de Manutenção (GitHub + Google Drive + Ferramentas Locais)
+
+| Camada | Repositório / Localização | Propósito |
 |---|---|---|
-| **Skills & Rules** | `zNunSei/agent-toolkit` (`C:\Agentes\agent-toolkit`, public) | Skills, `AGENTS.md` (single rules source, mirrored to `C:\Projetos\AGENTS.md` by `setup.ps1`), CLI helpers |
-| **Plugin Submodules** | `zNunSei/civil-suite` & `zNunSei/windows-optimizer` (public) | Mounted under `agent-toolkit/plugins/civil-suite` and `agent-toolkit/plugins/windows-optimizer` |
-| **Local Runtimes & Binaries** | `zNunSei/tools` (`C:\Agentes\tools`, public) | `freellmapi/` (port `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft via Release `v1.0.0`, `obscura` `v0.2.8` official release, `rust-anything` `v5.1.1` official release) |
-| **Declarative Memory** | `zNunSei/bank-memory` (`C:\Agentes\bank-memory`, private) | Cross-session ADRs, project memory, private Drive folder map, and distilled trajectories |
-| **Documents & Deliverables** | Google Drive (`Projetos`) | Docs, sheets, PDFs, DWG/RDO deliverables (via `gdrive`/`gdocs`/`gsheets`; IDs in private `bank-memory`) |
+| **Skills & Regras** | `zNunSei/agent-toolkit` (`C:\Agentes\agent-toolkit`, público) | 10 skills core + 6 plugins, `AGENTS.md` (fonte única), CLI helpers |
+| **Plugin Submódulos** | `zNunSei/civil-suite` & `zNunSei/windows-optimizer` (públicos) | Montados sob `agent-toolkit/plugins/civil-suite` e `agent-toolkit/plugins/windows-optimizer` |
+| **Plugins Locais** | `agent-toolkit/plugins/` | `dev-suite` (5 skills), `video-studio` (3 skills), `deep-research`, `web-extractor`, `office-suite` |
+| **Runtimes & Binários Locais** | `zNunSei/tools` (`C:\Agentes\tools`, público) | `freellmapi/` (porta `3001`), `omnibridge-mcp/`, `bin/` (ArtCraft v1.0.0, `obscura` v0.2.8, `rust-anything` v5.1.1, `cli-generator/`, `video-assets/`) |
+| **Memória Declarativa** | `zNunSei/bank-memory` (`C:\Agentes\bank-memory`, privado) | ADRs cross-session, memória de projetos, mapa privado Drive, trajetórias destiladas |
+| **Documentos & Entregáveis** | Google Drive (`Projetos`) | Docs, sheets, PDFs, DWG/RDO (via `gdrive`/`gdocs`/`gsheets`; IDs em `bank-memory` privado) |
 
-### Single Source of Truth & Sync Rules
-- **No `~/.gemini/skills` or duplicate `GEMINI.md`**: Do NOT save or link skills in `~/.gemini/skills`, and do NOT create `~/.gemini/config/GEMINI.md` or `~/.gemini/GEMINI.md`. All skills live strictly in `C:\Agentes\agent-toolkit` (registered via `~/.gemini/config/skills.json`), and `C:\Projetos\AGENTS.md` is the single active rules file.
-- **Keep GitHub synchronized**: After modifying skills, rules, tools, or memory on any machine, commit and push `agent-toolkit` (and submodules `civil-suite` / `windows-optimizer` when changed), `tools`, and `bank-memory` so every computer stays aligned.
-- **Async Duck (Meta Muse) handoff**: Cross-agent tasks from Duck use GitHub Issues on `zNunSei/bank-memory` (`from-duck` + `for-antigravity`) per `bank-memory/inbox/README.md`, avoiding `main` branch merge conflicts.
-- **New machine `.env` check**: When setting up on a new computer, if `C:\Agentes\tools\freellmapi\.env` does not exist, immediately alert the user to create it with `FREELLMAPI_API_KEY=...` before starting `FreeLLMAPI`.
-- **Workspace hygiene (zero residual files)**: Never leave temporary scripts, logs, zips, `*.tmp`, `*.bak`, or cloned research folders inside `C:\Projetos\` or project repos. Use the conversation scratch directory for throwaway scripts, upload heavy reference PDFs/deliverables to Google Drive, and clean temporary files before concluding any task.
-- **Execution transparency (compact)**: Only when a skill, subagent, `FreeLLMAPI`, or measured compression (`Headroom`/`rtk`/stacked) runs in the turn, append a single compact line at the end reporting: skills used, extra models invoked (subagents / `FreeLLMAPI`), and real measured savings (`-X%` / `N tokens`) when available — never invent estimates, and omit the line completely when none of these ran.
+### Regras de Fonte Única e Sync
+- **Nenhum `~/.gemini/skills` ou `GEMINI.md` duplicado**: Não salve ou linke skills em `~/.gemini/skills`, e não crie `~/.gemini/config/GEMINI.md` ou `~/.gemini/GEMINI.md`. Todas as skills vivem estritamente em `C:\Agentes\agent-toolkit` (registradas via `~/.gemini/config/skills.json`), e `C:\Projetos\AGENTS.md` é o único arquivo de regras ativo.
+- **Mantenha GitHub sincronizado**: Após modificar skills, regras, ferramentas ou memória em qualquer máquina, commit e push `agent-toolkit` (e submódulos `civil-suite` / `windows-optimizer` quando alterados), `tools`, e `bank-memory` para que todos computadores permaneçam alinhados.
+- **Handoff Assíncrono Duck (Meta Muse)**: Tarefas cross-agent do Duck usam GitHub Issues em `zNunSei/bank-memory` (`from-duck` + `for-antigravity`) conforme `bank-memory/inbox/README.md`, evitando conflitos de merge no `main`.
+- **Checagem `.env` em máquina nova**: Ao configurar em novo computador, se `C:\Agentes\tools\freellmapi\.env` não existir, alerte imediatamente o usuário para criar com `FREELLMAPI_API_KEY=...` antes de iniciar `FreeLLMAPI`.
+- **Higiene do workspace (zero arquivos residuais)**: Nunca deixe scripts temporários, logs, zips, `*.tmp`, `*.bak` ou pastas de pesquisa clonadas dentro de `C:\Projetos\` ou repos de projetos. Use o diretório scratch da conversa para scripts descartáveis, faça upload de PDFs/deliveráveis pesados para Google Drive, e limpe arquivos temporários antes de concluir qualquer tarefa.
+- **Transparência de execução (compacta)**: Apenas quando uma skill, subagent, `FreeLLMAPI`, ou compressão medida (`Headroom`/`rtk`/stacked) roda no turno, adicione uma única linha compacta no final reportando: skills usadas, modelos extras invocados (subagents / `FreeLLMAPI`), e economia real medida (`-X%` / `N tokens`) quando disponível — nunca invente estimativas, e omita a linha completamente quando nenhum destes rodou.
 
-### Google Drive Folder Map
-Personal Google Drive folder and spreadsheet IDs (`Projetos`, `civil-core`, `athletics-hub`, `antigravity-workspace`) are stored in the private `bank-memory` repository: `C:\Agentes\bank-memory\agent-toolkit\details\drive-map.md`.
+### Mapa de Pastas Google Drive
+IDs pessoais de pastas e planilhas do Google Drive (`Projetos`, `civil-core`, `athletics-hub`, `antigravity-workspace`) são armazenados no repositório privado `bank-memory`: `C:\Agentes\bank-memory\agent-toolkit\details\drive-map.md`.

@@ -35,16 +35,41 @@ if (Test-Path $LegacySkillsDir) {
     }
 }
 
-# 2. Registrar todas as skills de agent-toolkit em ~/.gemini/config/skills.json (UTF-8 sem BOM)
+# 2. Registrar todas as skills de agent-toolkit (core + plugins) em ~/.gemini/config/skills.json (UTF-8 sem BOM)
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $SkillsJsonPath = Join-Path $ConfigDir "skills.json"
-$SkillEntries = Get-ChildItem -Path $ToolkitDir -Directory |
+
+# Core skills (diretamente em agent-toolkit/)
+$CoreSkills = Get-ChildItem -Path $ToolkitDir -Directory |
     Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
     Sort-Object Name |
     ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
-$SkillsConfig = @{ entries = @($SkillEntries) } | ConvertTo-Json -Depth 3
+
+# Plugin skills (em agent-toolkit/plugins/*/skills/*/ E agent-toolkit/plugins/*/ com SKILL.md direto)
+$PluginSkills = @()
+$PluginsDir = Join-Path $ToolkitDir "plugins"
+if (Test-Path $PluginsDir) {
+    # 2a. Skills em subdiretório skills/ (padrão civil-suite, dev-suite, video-studio, windows-optimizer)
+    $PluginSkills += Get-ChildItem -Path $PluginsDir -Directory | ForEach-Object {
+        $PluginSkillDir = Join-Path $_.FullName "skills"
+        if (Test-Path $PluginSkillDir) {
+            Get-ChildItem -Path $PluginSkillDir -Directory |
+                Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
+                Sort-Object Name |
+                ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
+        }
+    }
+    # 2b. Skills com SKILL.md direto na raiz do plugin (deep-research, web-extractor, office-suite)
+    $PluginSkills += Get-ChildItem -Path $PluginsDir -Directory |
+        Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
+        Sort-Object Name |
+        ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
+}
+
+$AllSkills = $CoreSkills + $PluginSkills
+$SkillsConfig = @{ entries = @($AllSkills) } | ConvertTo-Json -Depth 3
 [System.IO.File]::WriteAllText($SkillsJsonPath, $SkillsConfig, $Utf8NoBom)
-Write-Host "  [REGISTRADO] $($SkillEntries.Count) skills em $SkillsJsonPath" -ForegroundColor Green
+Write-Host "  [REGISTRADO] $($AllSkills.Count) skills em $SkillsJsonPath (core: $($CoreSkills.Count), plugins: $($PluginSkills.Count))" -ForegroundColor Green
 
 # 2b. Inicializar submódulos e registrar plugins locais de agent-toolkit/plugins em ~/.gemini/config/plugins.json (UTF-8 sem BOM)
 if (Test-Path (Join-Path $ToolkitDir ".gitmodules")) {
@@ -115,5 +140,19 @@ if ($MissingPlugins.Count -gt 0) {
     Write-Host "  [OK] Plugins Google Workspace e SDK presentes." -ForegroundColor Green
 }
 
-$SkillCount = (Get-ChildItem -Path $ToolkitDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
-Write-Host "`nSetup concluído com sucesso: $SkillCount skills ativas direto de $ToolkitDir." -ForegroundColor Cyan
+$CoreCount = (Get-ChildItem -Path $ToolkitDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
+$PluginCount = 0
+$PluginsDir = Join-Path $ToolkitDir "plugins"
+if (Test-Path $PluginsDir) {
+    # Count skills in skills/ subdirs
+    $PluginCount += (Get-ChildItem -Path $PluginsDir -Directory | ForEach-Object {
+        $PluginSkillDir = Join-Path $_.FullName "skills"
+        if (Test-Path $PluginSkillDir) {
+            (Get-ChildItem -Path $PluginSkillDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
+        } else { 0 }
+    } | Measure-Object -Sum).Sum
+    # Count skills with SKILL.md at plugin root
+    $PluginCount += (Get-ChildItem -Path $PluginsDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
+}
+$TotalCount = $CoreCount + $PluginCount
+Write-Host "`nSetup concluído com sucesso: $TotalCount skills ativas (core: $CoreCount, plugins: $PluginCount) direto de $ToolkitDir." -ForegroundColor Cyan

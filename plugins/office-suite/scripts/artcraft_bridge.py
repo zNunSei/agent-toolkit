@@ -3,8 +3,8 @@ import sys
 import subprocess
 from pathlib import Path
 
-# Delega para o script unificado em cli-generator
-bridge = Path(r"C:\Agentes\agent-toolkit\cli-generator\scripts\artcraft_bridge.py")
+# Delega para o script unificado em cli-generator (movido para tools/)
+bridge = Path(r"C:\Agentes\tools\cli-generator\scripts\artcraft_bridge.py")
 if bridge.exists():
     proc = subprocess.run([sys.executable, str(bridge)] + sys.argv[1:])
     sys.exit(proc.returncode)
