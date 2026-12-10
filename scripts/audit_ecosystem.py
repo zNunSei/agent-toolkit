@@ -64,18 +64,21 @@ def main():
         if not exists:
             all_passed = False
     
-    # 2. Skills count (fonte de verdade: skill-index.json, pois skills.json e dinamicamente atualizado pelo lazy loader)
+    # 2. Skills count (skills.json = 10 core; skill-index.json = 30 total)
     print("\n[2] Skills:")
     try:
+        with open(gems_dir / "skills.json") as f:
+            sj = json.load(f)
+        core_count = len(sj.get('entries', []))
         with open(toolkit_dir / "skill-index.json") as f:
             idx = json.load(f)
         count = len(idx.get('core', [])) + sum(len(v) for v in idx.get('plugins', {}).values())
-        status = "[OK]" if count >= 30 else "[PARTIAL]"
-        print(f"  {status} Total: {count}/30 skills (skill-index.json)")
-        if count < 30:
+        status = "[OK]" if (count >= 30 and core_count >= 10) else "[PARTIAL]"
+        print(f"  {status} Core em skills.json: {core_count}/10 | Catalogo em skill-index.json: {count}/30")
+        if count < 30 or core_count < 10:
             all_passed = False
     except Exception as e:
-        print(f"  [ERROR] Erro lendo skill-index.json: {e}")
+        print(f"  [ERROR] Erro lendo skills.json/skill-index.json: {e}")
         all_passed = False
     
     # 3. Plugins count

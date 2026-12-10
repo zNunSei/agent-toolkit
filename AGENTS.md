@@ -9,7 +9,7 @@
 - `C:\Agentes\archive\` — Artefatos preservados fora dos repos.
 - `C:\Projetos\` — Projetos + `AGENTS.md` synced (zero `athletics-hub`).
 
-> **Fonte Única**: Skills `~/.gemini/config/skills.json` (30 via `setup.ps1`). Binários/MCP em `C:\Agentes\tools/`.
+> **Fonte Única**: 10 core skills em `~/.gemini/config/skills.json`; 7 plugins (20 skills) em `~/.gemini/config/plugins.json`, ativados/desativados direto na UI do Antigravity. Binários/MCP em `C:\Agentes\tools/`.
 
 ## 2. Padrões Invioláveis
 - **Ponytail (`code-minimalist`)**: Menor diff completo; sem single-use ou abstrações especulativas. Loop: lint → testes → smoke → ratchet → diff/cred scan.

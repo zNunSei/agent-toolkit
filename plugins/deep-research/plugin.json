@@ -5,7 +5,7 @@
   "description": "Pesquisa profunda com subagentes paralelos, busca acadêmica (OpenAlex, arXiv, Crossref), verificação de citações e síntese baseada em evidências.",
   "skills": ["deep-research"],
   "entry_points": {
-    "cli": "scripts/scholar_cli.py"
+    "cli": "skills/deep-research/scripts/scholar_cli.py"
   },
   "compat": {
     "agent-toolkit": ">=1.0.0",

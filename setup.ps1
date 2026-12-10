@@ -35,7 +35,8 @@ if (Test-Path $LegacySkillsDir) {
     }
 }
 
-# 2. Registrar todas as skills de agent-toolkit (core + plugins) em ~/.gemini/config/skills.json (UTF-8 sem BOM)
+# 2. Registrar APENAS as core skills em ~/.gemini/config/skills.json (UTF-8 sem BOM)
+# Skills de plugins são carregadas via plugins.json para permitir ativar/desativar direto na UI do Antigravity.
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $SkillsJsonPath = Join-Path $ConfigDir "skills.json"
 
@@ -45,31 +46,9 @@ $CoreSkills = Get-ChildItem -Path $ToolkitDir -Directory |
     Sort-Object Name |
     ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
 
-# Plugin skills (em agent-toolkit/plugins/*/skills/*/ E agent-toolkit/plugins/*/ com SKILL.md direto)
-$PluginSkills = @()
-$PluginsDir = Join-Path $ToolkitDir "plugins"
-if (Test-Path $PluginsDir) {
-    # 2a. Skills em subdiretório skills/ (padrão civil-suite, dev-suite, video-studio, windows-optimizer)
-    $PluginSkills += Get-ChildItem -Path $PluginsDir -Directory | ForEach-Object {
-        $PluginSkillDir = Join-Path $_.FullName "skills"
-        if (Test-Path $PluginSkillDir) {
-            Get-ChildItem -Path $PluginSkillDir -Directory |
-                Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
-                Sort-Object Name |
-                ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
-        }
-    }
-    # 2b. Skills com SKILL.md direto na raiz do plugin (deep-research, web-extractor, office-suite)
-    $PluginSkills += Get-ChildItem -Path $PluginsDir -Directory |
-        Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } |
-        Sort-Object Name |
-        ForEach-Object { @{ path = ($_.FullName -replace "\\", "/") } }
-}
-
-$AllSkills = $CoreSkills + $PluginSkills
-$SkillsConfig = @{ entries = @($AllSkills) } | ConvertTo-Json -Depth 3
+$SkillsConfig = @{ entries = @($CoreSkills) } | ConvertTo-Json -Depth 3
 [System.IO.File]::WriteAllText($SkillsJsonPath, $SkillsConfig, $Utf8NoBom)
-Write-Host "  [REGISTRADO] $($AllSkills.Count) skills em $SkillsJsonPath (core: $($CoreSkills.Count), plugins: $($PluginSkills.Count))" -ForegroundColor Green
+Write-Host "  [REGISTRADO] $($CoreSkills.Count) core skills em $SkillsJsonPath (plugins gerenciados via plugins.json/UI)" -ForegroundColor Green
 
 # 2b. Inicializar submódulos e registrar plugins locais de agent-toolkit/plugins em ~/.gemini/config/plugins.json (UTF-8 sem BOM)
 if (Test-Path (Join-Path $ToolkitDir ".gitmodules")) {

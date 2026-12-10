@@ -5,7 +5,7 @@
   "description": "Geração e leitura de Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF/OCR, relatórios ABNT e processamento de imagens via ArtCraft.",
   "skills": ["office-suite"],
   "entry_points": {
-    "cli": "scripts/artcraft_bridge.py"
+    "cli": "skills/office-suite/scripts/artcraft_bridge.py"
   },
   "compat": {
     "agent-toolkit": ">=1.0.0",

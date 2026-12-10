@@ -5,7 +5,7 @@
   "description": "Extração de sites/SPAs via Obscura, leitura de conteúdo via Agent Reach e consulta de documentação de bibliotecas via Context7.",
   "skills": ["web-extractor"],
   "entry_points": {
-    "cli": "scripts/reach_and_analyze.py"
+    "cli": "skills/web-extractor/scripts/reach_and_analyze.py"
   },
   "compat": {
     "agent-toolkit": ">=1.0.0",

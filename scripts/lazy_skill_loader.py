@@ -88,13 +88,11 @@ def build_skill_entries(triggered_skills, skill_index):
     for plugin_name, skills in skill_index.get('plugins', {}).items():
         for skill in skills:
             if skill in triggered_skills:
-                skill_path = TOOLKIT_DIR / "plugins" / plugin_name
-                if plugin_name in ['dev-suite', 'video-studio', 'windows-optimizer']:
-                    skill_path = skill_path / "skills" / skill
-                elif skill_path.exists() and (skill_path / "SKILL.md").exists():
-                    pass  # skill at plugin root
-                else:
-                    skill_path = TOOLKIT_DIR / "plugins" / plugin_name / "skills" / skill
+                skill_path = TOOLKIT_DIR / "plugins" / plugin_name / "skills" / skill
+                if not skill_path.exists():
+                    alt_path = TOOLKIT_DIR / "plugins" / plugin_name
+                    if (alt_path / "SKILL.md").exists():
+                        skill_path = alt_path
                 
                 if skill_path.exists():
                     name, desc = extract_skill_metadata(skill_path)

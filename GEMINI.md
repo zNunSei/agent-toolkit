@@ -41,7 +41,7 @@ O agente trabalha permanentemente com foco no menor código funcional viável:
 - Antes e depois de refatorações, execute `python C:\Agentes\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py <caminho>` para checar o acoplamento.
 
 ## Roteamento automático de ferramentas especializadas
-- Documentos e office (`office-suite`): manipulação de apresentações, planilhas, textos e PDFs pelos motores ArtCraft via `python C:\Agentes\agent-toolkit\plugins\office-suite\scripts\artcraft_bridge.py <word|grid|deck|pdf> <comando>`.
+- Documentos e office (`office-suite`): manipulação de apresentações, planilhas, textos e PDFs pelos motores ArtCraft via `python C:\Agentes\agent-toolkit\plugins\office-suite\skills\office-suite\scripts\artcraft_bridge.py <word|grid|deck|pdf> <comando>`.
 - Engenharia civil e infraestrutura (`civil-suite`): controle de AutoCAD, Civil 3D, Revit, QGIS, EPANET e SWMM via OmniBridge.
 - Engenharia em Rust (`rust-engineer`): verificação de compilação, borrow checker, testes de propriedades e testes de interface no Windows.
 - Ponte com softwares desktop (`cli-generator`): abertura em linha e coluna no Sublime Text e visualização de páginas no Zen Browser pelo utilitário `desktop_bridge.py`.

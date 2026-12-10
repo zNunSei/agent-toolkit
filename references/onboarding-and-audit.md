@@ -27,9 +27,9 @@
 ## 2. Novo plugin (container de skills)
 
 1. Criar pasta em `C:\Agentes\agent-toolkit\plugins\<plugin-name>\`.
-2. Incluir `plugin.json` na raiz (`name`, `version`, `description`, `skills`, `entry_points`, `compat`) e `README.md`.
-3. Colocar skills em `skills/<skill-name>/` (ou `SKILL.md` na raiz do plugin para plugin single-skill).
-4. Auditar, rodar `.\setup.ps1`, commitar e dar push.
+2. Incluir `plugin.json` na raiz (`name`, `displayName` e `description` concisos em português para exibição nos cards da UI, `version`, `skills`, `entry_points`, `compat`) e `README.md`.
+3. Colocar **todas** as skills do plugin em `skills/<skill-name>/SKILL.md` (padrão exigido pelo Antigravity para carregar/descarregar o plugin via toggle na UI).
+4. Auditar, rodar `.\setup.ps1` (que registra apenas as core skills em `skills.json` e mantém os plugins em `plugins.json`), habilitar/desabilitar na UI do Antigravity, commitar e dar push.
 
 ## 3. Nova Ferramenta / Runtime (`C:\Agentes\tools\`)
 
