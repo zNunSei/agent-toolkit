@@ -1,12 +1,11 @@
 {
   "name": "office-suite",
-  "displayName": "ArtCraft Office & Media Suite",
+  "displayName": "ArtCraft Office & Documentos",
   "version": "1.0.0",
-  "description": "Unified Office, Document & Visual Media Suite powered by ArtCraft native engines and MCP tools. Handles document generation (.docx via WordCraft), financial & spreadsheet analysis (.xlsx via GridCraft), presentation decks (.pptx via DeckCraft), PDF manipulation & OCR (.pdf via PDFCraft), visual image processing (PhotoCraft), and dense document extraction (RTK + Headroom).",
+  "description": "Geração e leitura de Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF/OCR, relatórios ABNT e processamento de imagens via ArtCraft.",
   "skills": ["office-suite"],
   "entry_points": {
-    "cli": "scripts/artcraft_bridge.py",
-    "mcp": "mcp/server.py"
+    "cli": "scripts/artcraft_bridge.py"
   },
   "compat": {
     "agent-toolkit": ">=1.0.0",

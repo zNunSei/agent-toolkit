@@ -1,12 +1,11 @@
 {
   "name": "web-extractor",
-  "displayName": "Web Extraction & Documentation Suite",
+  "displayName": "Extração Web & Documentação",
   "version": "1.0.0",
-  "description": "Read-only access to platform content via the Agent Reach CLI, JS/SPA web extraction and parallel scraping via the Obscura CLI, and versioned library/SDK documentation lookup via the Context7 CLI (`ecosystem docs`).",
+  "description": "Extração de sites/SPAs via Obscura, leitura de conteúdo via Agent Reach e consulta de documentação de bibliotecas via Context7.",
   "skills": ["web-extractor"],
   "entry_points": {
-    "cli": "scripts/reach_and_analyze.py",
-    "mcp": "mcp/server.py"
+    "cli": "scripts/reach_and_analyze.py"
   },
   "compat": {
     "agent-toolkit": ">=1.0.0",
