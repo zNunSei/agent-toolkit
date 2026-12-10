@@ -466,6 +466,13 @@ def main() -> int:
 
         content = body.get("choices", [{}])[0].get("message", {}).get("content", "")
         usage = body.get("usage", {})
+        try:  # token tracker (SQLite); never break the router over telemetry
+            sys.path.insert(0, str(toolkit_root / "scripts"))
+            from token_logger import log_usage
+            log_usage(",".join(args.skill) or "llm-router", target_model,
+                      usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+        except Exception:
+            pass
         if args.as_json:
             out = {
                 "routed_via": routed_via,

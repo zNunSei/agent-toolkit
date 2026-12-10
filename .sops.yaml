@@ -1,0 +1,5 @@
+creation_rules:
+  - path_regex: \.env$
+    age: age1p5cz0tcq352gjya8xvyts57ejqrxy02gyd8stku82y6km2f4wsrqnxh9km
+  - path_regex: \.session_email$
+    age: age1p5cz0tcq352gjya8xvyts57ejqrxy02gyd8stku82y6km2f4wsrqnxh9km

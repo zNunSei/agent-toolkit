@@ -1,0 +1,32 @@
+# mise.toml - Unified development environment for agent-toolkit
+# Run: mise install
+
+[tools]
+python = "3.12"
+node = "22"
+rust = "1.82"
+
+[env]
+# Environment variables per project
+FREELLMAPI_API_KEY = { source = "env", default = "" }
+HEADROOM_OFFLINE = "1"
+RTK_GAIN_THRESHOLD = "1000"
+SOPS_AGE_KEY_FILE = { source = "env", default = "" }
+
+[tasks]
+# Task runner integrado (substitui npm scripts, Makefile, justfile)
+dev = "python C:/Agentes/tools/cli-generator/scripts/ecosystem.py server start"
+check = "python -m py_compile scripts/audit_ecosystem.py scripts/token_logger.py scripts/lazy_skill_loader.py"
+test = "python -m pytest"
+lint = "ruff check ."
+fmt = "ruff format ."
+sync = "powershell -ExecutionPolicy Bypass -File setup.ps1"
+audit = "python scripts/audit_ecosystem.py --full"
+"audit:quick" = "python scripts/audit_ecosystem.py --quick"
+"token:stats" = "python C:/Agentes/tools/cli-generator/scripts/ecosystem.py stats --tokens --days 7"
+"token:track" = "python scripts/token_logger.py --stats"
+"skill:load" = "python scripts/lazy_skill_loader.py"
+"skill:audit" = "python skill-governor/scripts/audit_with_freellmapi.py"
+"memory:list" = "powershell -ExecutionPolicy Bypass -File memory-engine/scripts/memory-bank.ps1 list"
+"freellmapi:status" = "python llm-router/scripts/call_freellmapi.py --status"
+"freellmapi:test" = "python llm-router/scripts/call_freellmapi.py --model fast --compress stacked --prompt 'teste'"

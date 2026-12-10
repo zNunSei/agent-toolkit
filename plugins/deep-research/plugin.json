@@ -1,0 +1,16 @@
+{
+  "name": "deep-research",
+  "displayName": "Deep Research Suite",
+  "version": "1.0.0",
+  "description": "Multi-agent deep research with parallel subagents, academic literature search (OpenAlex, arXiv, Crossref), citation verification, and evidence-based synthesis.",
+  "skills": ["deep-research"],
+  "entry_points": {
+    "cli": "scripts/scholar_cli.py",
+    "mcp": "mcp/server.py"
+  },
+  "compat": {
+    "agent-toolkit": ">=1.0.0",
+    "python": ">=3.11",
+    "node": ">=20"
+  }
+}

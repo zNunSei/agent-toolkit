@@ -12,7 +12,7 @@ Extracts and condenses large technical manuals, municipal codes, and engineering
 ## Execution
 
 ```powershell
-python C:\Agentes\agent-toolkit\office-suite\scripts\extract_doc.py <caminho_do_arquivo>
+python C:\Agentes\agent-toolkit\plugins\office-suite\scripts\extract_doc.py <caminho_do_arquivo>
 ```
 
 ## Fallback para PDFs gerados no iOS (Safari / Atalhos)
