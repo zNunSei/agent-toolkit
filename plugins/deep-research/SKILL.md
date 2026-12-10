@@ -37,3 +37,5 @@ ecosystem scholar cite "10.1016/j.trd.2022.103395" --format abnt
 - **Economia de cota**: delegar sínteses de grande volume para `llm-router` (`--compress stacked`).
 - **Redação e entrega**: aplicar `human-writer` no relatório final; quando o usuário precisar de arquivo formal, converter via `office-suite` e salvar no `gdrive`.
 - **Memória técnica**: destilar descobertas arquiteturais recorrentes com `memory-engine` (`distill_trajectory.py`).
+
+✂️

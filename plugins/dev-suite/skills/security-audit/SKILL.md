@@ -12,6 +12,13 @@ allowed-tools:
 
 Find vulnerabilities that violate a real trust boundary, then give owners the source evidence, safe reproduction, priority, and smallest effective fix. This is a defensive, source-first workflow. A candidate without a concrete affected principal, resource, or security outcome is not a confirmed finding.
 
+
+---
+
+✂️ **Compact Form Marker** (Everything above this line is kept in session cache after first load)
+
+---
+
 ## Operating modes
 
 This skill is guidance by default. Loading it does not authorize the complete audit workflow or file creation.

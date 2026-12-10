@@ -1,0 +1,332 @@
+{
+  "civil suite": [
+    "civil-suite"
+  ],
+  "civil": [
+    "civil-suite"
+  ],
+  "suite": [
+    "civil-suite",
+    "design-suite",
+    "office-suite"
+  ],
+  "code": [
+    "code-graph"
+  ],
+  "graph": [
+    "code-graph"
+  ],
+  "dev suite": [
+    "code-graph",
+    "design-suite",
+    "reverse-engineer-anything",
+    "rust-engineer",
+    "security-audit"
+  ],
+  "design": [
+    "design-suite"
+  ],
+  "engineer": [
+    "reverse-engineer-anything",
+    "rust-engineer"
+  ],
+  "reverse": [
+    "reverse-engineer-anything"
+  ],
+  "anything": [
+    "reverse-engineer-anything"
+  ],
+  "rust": [
+    "rust-engineer"
+  ],
+  "audit": [
+    "security-audit",
+    "win-audit-diagnostics"
+  ],
+  "security": [
+    "security-audit"
+  ],
+  "video": [
+    "short-video-studio",
+    "video-director",
+    "social-distribution"
+  ],
+  "video studio": [
+    "short-video-studio",
+    "social-distribution",
+    "video-director"
+  ],
+  "short": [
+    "short-video-studio"
+  ],
+  "studio": [
+    "short-video-studio"
+  ],
+  "distribution": [
+    "social-distribution"
+  ],
+  "social": [
+    "social-distribution"
+  ],
+  "director": [
+    "video-director"
+  ],
+  "windows optimizer": [
+    "limpar",
+    "win-audit-diagnostics",
+    "win-memory-storage-cleanup",
+    "win-network-dns",
+    "win-performance-gaming",
+    "win-privacy-policy",
+    "win-safe-debloat",
+    "win-system-repair-rescue"
+  ],
+  "limpar": [
+    "limpar"
+  ],
+  "win": [
+    "win-audit-diagnostics",
+    "win-memory-storage-cleanup",
+    "win-network-dns",
+    "win-performance-gaming",
+    "win-privacy-policy",
+    "win-safe-debloat",
+    "win-system-repair-rescue"
+  ],
+  "diagnostics": [
+    "win-audit-diagnostics"
+  ],
+  "storage": [
+    "win-memory-storage-cleanup"
+  ],
+  "cleanup": [
+    "win-memory-storage-cleanup"
+  ],
+  "memory": [
+    "win-memory-storage-cleanup"
+  ],
+  "network": [
+    "win-network-dns"
+  ],
+  "dns": [
+    "win-network-dns"
+  ],
+  "gaming": [
+    "win-performance-gaming"
+  ],
+  "performance": [
+    "win-performance-gaming"
+  ],
+  "privacy": [
+    "win-privacy-policy"
+  ],
+  "policy": [
+    "win-privacy-policy"
+  ],
+  "debloat": [
+    "win-safe-debloat"
+  ],
+  "safe": [
+    "win-safe-debloat"
+  ],
+  "system": [
+    "win-system-repair-rescue"
+  ],
+  "repair": [
+    "win-system-repair-rescue"
+  ],
+  "rescue": [
+    "win-system-repair-rescue"
+  ],
+  "deep research": [
+    "deep-research"
+  ],
+  "deep": [
+    "deep-research"
+  ],
+  "research": [
+    "deep-research"
+  ],
+  "web": [
+    "web-extractor"
+  ],
+  "web extractor": [
+    "web-extractor"
+  ],
+  "extractor": [
+    "web-extractor"
+  ],
+  "office": [
+    "office-suite"
+  ],
+  "office suite": [
+    "office-suite"
+  ],
+  "pesquisa": [
+    "deep-research"
+  ],
+  "pesquisar": [
+    "deep-research"
+  ],
+  "investigar": [
+    "deep-research"
+  ],
+  "extrair": [
+    "web-extractor"
+  ],
+  "scraping": [
+    "web-extractor"
+  ],
+  "github": [
+    "web-extractor"
+  ],
+  "youtube": [
+    "web-extractor"
+  ],
+  "documento": [
+    "office-suite"
+  ],
+  "docx": [
+    "office-suite"
+  ],
+  "pdf": [
+    "office-suite"
+  ],
+  "planilha": [
+    "office-suite"
+  ],
+  "xlsx": [
+    "office-suite"
+  ],
+  "apresentação": [
+    "office-suite"
+  ],
+  "pptx": [
+    "office-suite"
+  ],
+  "vídeo": [
+    "video-director",
+    "short-video-studio",
+    "social-distribution"
+  ],
+  "reels": [
+    "short-video-studio",
+    "social-distribution"
+  ],
+  "tiktok": [
+    "short-video-studio",
+    "social-distribution"
+  ],
+  "shorts": [
+    "short-video-studio",
+    "social-distribution"
+  ],
+  "legenda": [
+    "social-distribution"
+  ],
+  "publicar": [
+    "social-distribution"
+  ],
+  "eng": [
+    "civil-suite"
+  ],
+  "engenharia": [
+    "civil-suite"
+  ],
+  "loteamento": [
+    "civil-suite"
+  ],
+  "drenagem": [
+    "civil-suite"
+  ],
+  "esgoto": [
+    "civil-suite"
+  ],
+  "água": [
+    "civil-suite"
+  ],
+  "pavimentação": [
+    "civil-suite"
+  ],
+  "rodovia": [
+    "civil-suite"
+  ],
+  "hidráulica": [
+    "civil-suite"
+  ],
+  "estrutura": [
+    "civil-suite"
+  ],
+  "orçamento": [
+    "civil-suite"
+  ],
+  "sinapi": [
+    "civil-suite"
+  ],
+  "código": [
+    "code-graph"
+  ],
+  "grafo": [
+    "code-graph"
+  ],
+  "dependência": [
+    "code-graph"
+  ],
+  "god node": [
+    "code-graph"
+  ],
+  "arquitetura": [
+    "code-graph",
+    "reverse-engineer-anything"
+  ],
+  "engenharia reversa": [
+    "reverse-engineer-anything"
+  ],
+  "cargo": [
+    "rust-engineer"
+  ],
+  "clippy": [
+    "rust-engineer"
+  ],
+  "segurança": [
+    "security-audit"
+  ],
+  "auditoria": [
+    "security-audit",
+    "code-graph"
+  ],
+  "vulnerabilidade": [
+    "security-audit"
+  ],
+  "windows": [
+    "limpar",
+    "win-audit-diagnostics",
+    "win-memory-storage-cleanup",
+    "win-network-dns",
+    "win-performance-gaming",
+    "win-privacy-policy",
+    "win-safe-debloat",
+    "win-system-repair-rescue"
+  ],
+  "privacidade": [
+    "win-privacy-policy"
+  ],
+  "desempenho": [
+    "win-performance-gaming"
+  ],
+  "memória": [
+    "win-memory-storage-cleanup"
+  ],
+  "reparo": [
+    "win-system-repair-rescue"
+  ],
+  "ui": [
+    "design-suite"
+  ],
+  "frontend": [
+    "design-suite"
+  ],
+  "taste": [
+    "design-suite"
+  ]
+}

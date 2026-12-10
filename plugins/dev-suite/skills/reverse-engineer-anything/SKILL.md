@@ -14,6 +14,13 @@ behavior not established by available source. For ordinary analysis of a
 complete source repository, use normal repository tools and do not run REA
 readiness or provider commands.
 
+
+---
+
+✂️ **Compact Form Marker** (Everything above this line is kept in session cache after first load)
+
+---
+
 ## Connect only when needed
 
 Installing this skill supplies instructions; it does not register the REA MCP
