@@ -12,9 +12,6 @@
     "find-skills"
   ],
   "plugins": {
-    "civil-suite": [
-      "civil-suite"
-    ],
     "civil-infra": [
       "civil-infra"
     ],

@@ -1,12 +1,21 @@
 {
   "civil suite": [
-    "civil-suite"
+    "civil-infra",
+    "civil-cad-bim",
+    "civil-estruturas",
+    "civil-orcamento",
+    "civil-normas-pr",
+    "civil-inspector"
   ],
   "civil": [
-    "civil-suite"
+    "civil-infra",
+    "civil-cad-bim",
+    "civil-estruturas",
+    "civil-orcamento",
+    "civil-normas-pr",
+    "civil-inspector"
   ],
   "suite": [
-    "civil-suite",
     "design-suite",
     "office-suite"
   ],
@@ -304,6 +313,94 @@
   ],
   "cbmpr": [
     "civil-normas-pr"
+  ],
+  "nbr": [
+    "civil-normas-pr"
+  ],
+  "abnt": [
+    "civil-normas-pr"
+  ],
+  "norma": [
+    "civil-normas-pr"
+  ],
+  "normas": [
+    "civil-normas-pr"
+  ],
+  "nbr 6118": [
+    "civil-normas-pr",
+    "civil-estruturas"
+  ],
+  "nbr 9050": [
+    "civil-normas-pr"
+  ],
+  "nbr 15575": [
+    "civil-normas-pr"
+  ],
+  "nbr 16868": [
+    "civil-normas-pr",
+    "civil-estruturas"
+  ],
+  "nbr 17170": [
+    "civil-normas-pr"
+  ],
+  "nbr 16280": [
+    "civil-normas-pr"
+  ],
+  "nbr 10844": [
+    "civil-normas-pr"
+  ],
+  "nbr 5419": [
+    "civil-normas-pr"
+  ],
+  "nbr 11682": [
+    "civil-normas-pr"
+  ],
+  "nbr 8036": [
+    "civil-normas-pr"
+  ],
+  "nbr 12721": [
+    "civil-normas-pr",
+    "civil-orcamento"
+  ],
+  "nbr 14653": [
+    "civil-normas-pr"
+  ],
+  "iso 19650": [
+    "civil-normas-pr",
+    "civil-cad-bim"
+  ],
+  "spda": [
+    "civil-normas-pr"
+  ],
+  "impermeabilização": [
+    "civil-normas-pr"
+  ],
+  "acessibilidade": [
+    "civil-normas-pr"
+  ],
+  "inspeção predial": [
+    "civil-normas-pr"
+  ],
+  "alvenaria estrutural": [
+    "civil-normas-pr",
+    "civil-estruturas"
+  ],
+  "nr-18": [
+    "civil-normas-pr"
+  ],
+  "nr-35": [
+    "civil-normas-pr"
+  ],
+  "conama": [
+    "civil-normas-pr"
+  ],
+  "lei 6.766": [
+    "civil-normas-pr",
+    "civil-infra"
+  ],
+  "lei 14.133": [
+    "civil-normas-pr",
+    "civil-orcamento"
   ],
   "código": [
     "code-graph"
