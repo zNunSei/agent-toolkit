@@ -202,8 +202,8 @@ def main() -> int:
             cmd = ["git", "-C", args.repo, "diff", "--cached"]
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
             diff_content = proc.stdout
-        except Exception:
-            pass
+        except (subprocess.SubprocessError, OSError) as exc:
+            print(f"Aviso git diff: {exc}", file=sys.stderr)
 
     if not args.prompt and not diff_content:
         parser.error("Forneça pelo menos um 'prompt' ou '--diff-file'.")

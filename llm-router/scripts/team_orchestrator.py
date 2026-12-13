@@ -172,11 +172,11 @@ def parse_review_verdict(review_out: str) -> tuple[bool, str]:
     if cleaned.startswith("{"):
         try:
             data = json.loads(cleaned)
-            verdict = str(data.get("verdict", "")).upper()
-            if verdict in ("PASS", "FLAG"):
-                return verdict == "PASS", cleaned
         except json.JSONDecodeError:
-            pass
+            data = {}
+        verdict = str(data.get("verdict", "")).upper()
+        if verdict in ("PASS", "FLAG"):
+            return verdict == "PASS", cleaned
     return ("[FLAG]" not in cleaned and "[PASS]" in cleaned), cleaned
 
 

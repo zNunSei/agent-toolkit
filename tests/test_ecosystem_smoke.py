@@ -2,6 +2,7 @@
 """Smoke tests for critical agent-toolkit CLI tools and SDK integration."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -95,9 +96,10 @@ class EcosystemSmokeTests(unittest.TestCase):
         from google.antigravity.hooks import policy  # noqa: F401
 
     def test_review_goldfish_and_distill_correction_cli_flags(self):
+        env = {**os.environ, "PYTHONUTF8": "1"}
         rev = subprocess.run(
             [sys.executable, str(TOOLS_ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "review", "--help"],
-            capture_output=True, text=True, encoding="utf-8", check=False,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False,
         )
         self.assertEqual(rev.returncode, 0, rev.stderr)
         self.assertIn("--goldfish", rev.stdout)
@@ -105,7 +107,7 @@ class EcosystemSmokeTests(unittest.TestCase):
 
         dis = subprocess.run(
             [sys.executable, str(TOOLS_ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "distill", "--help"],
-            capture_output=True, text=True, encoding="utf-8", check=False,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, check=False,
         )
         self.assertEqual(dis.returncode, 0, dis.stderr)
         self.assertIn("--correction", dis.stdout)

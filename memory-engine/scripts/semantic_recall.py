@@ -170,8 +170,8 @@ def _ollama_rerank(query: str, items: list[dict[str, Any]], model: str = "nomic-
                 d_emb /= d_norm
             it["score"] = round(0.6 * it["score"] + 0.4 * float(np.dot(q_emb, d_emb)), 4)
         items.sort(key=lambda x: x["score"], reverse=True)
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"Aviso rerank Ollama: {exc}", file=sys.stderr)
     return items
 
 
