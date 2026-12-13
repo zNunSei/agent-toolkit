@@ -12,6 +12,8 @@ scripts/
 !scripts/
 scripts/*
 !scripts/install.sh
+!scripts/compress_payload.py
+!scripts/proxy_manager.py
 !scripts/install-rustup.sh
 !scripts/install-opencode.sh
 !scripts/install.ps1

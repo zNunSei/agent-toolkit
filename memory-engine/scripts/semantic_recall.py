@@ -3,7 +3,7 @@
 semantic_recall.py - Local Vector RAG over bank-memory and DDC Markdown (zero paid APIs).
 
 Builds dense 384-dim hashed word + char-ngram embeddings stored in SQLite (with NumPy
-cosine search and optional FAISS acceleration when run inside tools/txtai/.venv).
+cosine search and optional Ollama nomic-embed-text reranking).
 """
 
 from __future__ import annotations
