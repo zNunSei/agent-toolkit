@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "paid_apis_allowed": false,
+  "blocked_env_keys": [
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY"
+  ],
+  "db_path": "C:/Agentes/monitoring/orchestrator/team_state.db",
+  "notifications_log": "C:/Agentes/monitoring/orchestrator/notifications.log",
+  "routing": {
+    "max_rounds": 3,
+    "max_tokens_per_task": 120000,
+    "daily_free_token_cap": 2000000,
+    "prefer_cross_model_review": true
+  },
+  "connectors": {
+    "ollama": {
+      "enabled": true,
+      "base_url": "http://127.0.0.1:11434/v1",
+      "model": "qwen2.5-coder:7b",
+      "allow_ram_spill": true,
+      "cost_tier": "free",
+      "privacy_tier": "local_private",
+      "capabilities": ["code", "draft", "extract", "confidential", "review"],
+      "max_context_chars": 16000,
+      "timeout_sec": 120
+    },
+    "freellmapi": {
+      "enabled": true,
+      "base_url": "http://127.0.0.1:3001/v1",
+      "model": "smart",
+      "fast_model": "fast",
+      "cost_tier": "free",
+      "privacy_tier": "public_only",
+      "capabilities": ["code", "review", "research", "draft", "architecture"],
+      "max_context_chars": 24000,
+      "timeout_sec": 90
+    },
+    "antigravity": {
+      "enabled": true,
+      "mode": "plan_quota",
+      "cost_tier": "plan_quota",
+      "privacy_tier": "plan_session",
+      "capabilities": ["orchestration", "code", "review", "architecture"],
+      "max_context_chars": 40000
+    },
+    "claude": {
+      "enabled": false,
+      "cost_tier": "paid_blocked",
+      "privacy_tier": "paid_api",
+      "capabilities": ["code", "review"]
+    },
+    "gpt": {
+      "enabled": false,
+      "cost_tier": "paid_blocked",
+      "privacy_tier": "paid_api",
+      "capabilities": ["code", "review"]
+    }
+  }
+}

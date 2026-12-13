@@ -97,6 +97,8 @@
     "win-audit-diagnostics"
   ],
   "storage": [
+    "llm-router",
+    "token-compressor",
     "win-memory-storage-cleanup"
   ],
   "cleanup": [
@@ -228,40 +230,80 @@
     "social-distribution"
   ],
   "eng": [
-    "civil-suite"
+    "civil-infra"
   ],
   "engenharia": [
-    "civil-suite"
+    "civil-infra",
+    "civil-estruturas"
   ],
   "loteamento": [
-    "civil-suite"
+    "civil-infra"
   ],
   "drenagem": [
-    "civil-suite"
+    "civil-infra"
   ],
   "esgoto": [
-    "civil-suite"
+    "civil-infra"
   ],
   "água": [
-    "civil-suite"
+    "civil-infra"
   ],
   "pavimentação": [
-    "civil-suite"
+    "civil-infra"
   ],
   "rodovia": [
-    "civil-suite"
+    "civil-infra"
   ],
   "hidráulica": [
-    "civil-suite"
+    "civil-infra"
+  ],
+  "autocad": [
+    "civil-cad-bim"
+  ],
+  "dxf": [
+    "civil-cad-bim"
+  ],
+  "dwg": [
+    "civil-cad-bim"
+  ],
+  "revit": [
+    "civil-cad-bim"
+  ],
+  "ifc": [
+    "civil-cad-bim"
+  ],
+  "omnibridge": [
+    "civil-cad-bim"
   ],
   "estrutura": [
-    "civil-suite"
+    "civil-estruturas"
+  ],
+  "ponte": [
+    "civil-estruturas"
+  ],
+  "oae": [
+    "civil-estruturas"
   ],
   "orçamento": [
-    "civil-suite"
+    "civil-orcamento"
   ],
   "sinapi": [
-    "civil-suite"
+    "civil-orcamento"
+  ],
+  "ddc": [
+    "civil-orcamento"
+  ],
+  "rdo": [
+    "civil-orcamento"
+  ],
+  "pato branco": [
+    "civil-normas-pr"
+  ],
+  "iat": [
+    "civil-normas-pr"
+  ],
+  "cbmpr": [
+    "civil-normas-pr"
   ],
   "código": [
     "code-graph"
@@ -328,5 +370,39 @@
   ],
   "taste": [
     "design-suite"
+  ],
+  "council": [
+    "code-minimalist"
+  ],
+  "cast": [
+    "code-minimalist"
+  ],
+  "context": [
+    "llm-router",
+    "token-compressor"
+  ],
+  "proxy": [
+    "llm-router",
+    "token-compressor"
+  ],
+  "orquestrador": [
+    "llm-router",
+    "time-ia"
+  ],
+  "time ia": [
+    "llm-router",
+    "time-ia"
+  ],
+  "painel": [
+    "time-ia",
+    "memory-explorer",
+    "quota-watch",
+    "civil-inspector"
+  ],
+  "cotas": [
+    "quota-watch"
+  ],
+  "vram": [
+    "quota-watch"
   ]
 }

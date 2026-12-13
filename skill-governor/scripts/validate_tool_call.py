@@ -180,6 +180,7 @@ def main() -> int:
         json.dump(
             {
                 "decision": "deny",
+                "rule": result["rule"],
                 "reason": f"BLOCKED ({result['rule']}): {result['reason']}",
             },
             sys.stdout,

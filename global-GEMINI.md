@@ -2,7 +2,7 @@
 
 1. Economia máxima de cota (FreeLLMAPI prioritário):
    - Use o mínimo possível da cota dos modelos do Antigravity. Reserve o modelo principal apenas para orquestração de ferramentas (`edit_file`, `write_file`, `run_command`) e respostas curtas.
-   - Delegue análises extensas, leitura em lote, resumos, revisões de código, geração de textos longos e raciocínio denso para `python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."` ou para agentes autônomos com acesso a arquivos via `python C:\Agentes\agent-toolkit\cli-generator\scripts\ecosystem.py agent --prompt "..."`.
+   - Delegue análises extensas, leitura em lote, resumos, revisões de código, geração de textos longos e raciocínio denso para `python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."` ou para agentes autônomos com acesso a arquivos via `python C:\Agentes\tools\cli-generator\scripts\ecosystem.py agent --prompt "..."`.
    - Os scripts já ligam o servidor `FreeLLMAPI` (porta `3001`) automaticamente em segundo plano via `ensure_freellmapi.py` sempre que necessário; não peça para o usuário iniciar manualmente.
 2. Checagem e encadeamento obrigatório de skills: antes de iniciar qualquer tarefa, verifique a lista `<skills>` disponível, leia a `SKILL.md` correspondente e siga sua seção `Integração automática (Handoffs)` para redirecionar automaticamente para a próxima skill do fluxo (ex.: `deep-research` -> `human-writer` -> `office-suite` -> `gdrive`; `rust-engineer` -> `code-minimalist` -> `git-hygiene`).
 3. Governança obrigatória para novas skills: antes de adicionar ou instalar qualquer nova skill (externa via `find-skills`/GitHub ou criada localmente via `skill-governor`/`cli-generator`), execute este fluxo obrigatório:
@@ -21,7 +21,7 @@
 
 ## Funcionamento do ecossistema integrado e híbrido
 
-- Skills e regras (`zNunSei/agent-toolkit` -> `C:\Agentes\agent-toolkit`, público, com submódulos `zNunSei/civil-suite` e `zNunSei/windows-optimizer`): fonte única de skills (registradas em `~/.gemini/config/skills.json`, nunca em `~/.gemini/skills`), regras globais (`global-GEMINI.md` -> `~/.gemini/GEMINI.md`), `AGENTS.md` e hub `ecosystem` (`cli-generator/scripts/ecosystem.py`).
+- Skills e regras (`zNunSei/agent-toolkit` -> `C:\Agentes\agent-toolkit`, público, com submódulos `zNunSei/civil-suite` e `zNunSei/windows-optimizer`): fonte única de skills (registradas em `~/.gemini/config/skills.json`, nunca em `~/.gemini/skills`), regras globais (`global-GEMINI.md` -> `~/.gemini/GEMINI.md`), `AGENTS.md` e hub `ecosystem` (`C:\Agentes\tools\cli-generator\scripts\ecosystem.py`).
 - Runtimes locais (`zNunSei/tools` -> `C:\Agentes\tools`, público): `freellmapi/` (porta `3001`), `omnibridge-mcp/` (AutoCAD/Civil 3D/Revit/QGIS ao vivo) e `bin/` (ArtCraft via Release `v1.0.0`). Se `tools\freellmapi\.env` faltar em um PC novo, avise o usuário imediatamente.
 - Memória (`zNunSei/bank-memory` -> `C:\Agentes\bank-memory`, privado): decisões estruturais em Markdown (camadas L0/L1/L2 via `ecosystem index-memory`) e trajetórias ReasoningBank (`ecosystem distill`), sincronizadas no GitHub privado (`ecosystem sync`).
 - Documentos e entregáveis (Google Drive `Projetos`): IDs privados das pastas (`civil-core`, `athletics-hub`, `antigravity-workspace`) ficam em `C:\Agentes\bank-memory\agent-toolkit\details\drive-map.md`.

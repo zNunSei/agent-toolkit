@@ -183,7 +183,7 @@ def is_port_open(host: str, port: int) -> bool:
             with socket.create_connection((target, port), timeout=0.8):
                 return True
         except OSError:
-            pass
+            continue
     return False
 
 
@@ -192,43 +192,31 @@ def get_pids_on_port(port: int) -> set[int]:
     pids: set[int] = set()
     try:
         out = subprocess.check_output("netstat -ano -p tcp", shell=True).decode(errors="ignore")
-        for line in out.splitlines():
-            if f":{port}" in line and "LISTENING" in line:
-                parts = line.strip().split()
-                if len(parts) >= 5:
-                    try:
-                        pids.add(int(parts[-1]))
-                    except ValueError:
-                        pass
-    except Exception:
-        pass
+    except OSError:
+        return pids
+    for line in out.splitlines():
+        if f":{port}" in line and "LISTENING" in line:
+            parts = line.strip().split()
+            if len(parts) >= 5 and parts[-1].isdigit():
+                pids.add(int(parts[-1]))
     return pids
 
 
 def stop_server(port: int = DEFAULT_PORT) -> bool:
     """Stops the FreeLLMAPI server cleanly by PID file and listening port."""
     stopped = False
-    if PID_FILE.exists():
+    for pid in (([PID_FILE.read_text(encoding="utf-8").strip()] if PID_FILE.exists() else []) + [str(p) for p in get_pids_on_port(port)]):
+        if not pid:
+            continue
         try:
-            pid_str = PID_FILE.read_text(encoding="utf-8").strip()
-            if pid_str:
-                subprocess.run(["taskkill", "/F", "/T", "/PID", pid_str], capture_output=True)
-                stopped = True
-        except Exception:
-            pass
-        finally:
-            try:
-                PID_FILE.unlink(missing_ok=True)
-            except Exception:
-                pass
-    for pid in get_pids_on_port(port):
-        try:
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+            subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True)
             stopped = True
-        except Exception:
-            pass
+        except OSError as exc:
+            print(f"Aviso ao encerrar PID {pid}: {exc}", file=sys.stderr)
+    PID_FILE.unlink(missing_ok=True)
     time.sleep(0.5)
     return stopped
+
 
 def ensure_server_running(port: int) -> None:
     if is_port_open("127.0.0.1", port):
@@ -242,8 +230,8 @@ def ensure_server_running(port: int) -> None:
     )
     try:
         PID_FILE.write_text(str(proc.pid), encoding="utf-8")
-    except Exception:
-        pass
+    except OSError as exc:
+        print(f"Aviso ao salvar PID: {exc}", file=sys.stderr)
     for _ in range(20):
         time.sleep(0.5)
         if is_port_open("127.0.0.1", port):
@@ -299,13 +287,17 @@ def call_chat(
     system_prompt: str | None,
     compress_header: str,
     timeout: int,
+    temperature: float | None = None,
 ) -> tuple[dict, str | None, str | None]:
     messages = []
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
     messages.append({"role": "user", "content": prompt})
 
-    payload = json.dumps({"model": model, "messages": messages}).encode("utf-8")
+    payload_dict = {"model": model, "messages": messages}
+    if temperature is not None:
+        payload_dict["temperature"] = temperature
+    payload = json.dumps(payload_dict).encode("utf-8")
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {api_key}",
@@ -337,6 +329,7 @@ def main() -> int:
     parser.add_argument("--no-anti-slop", action="store_true", help="Disable automatic human-writer anti-slop guidelines")
     parser.add_argument("--terse", action="store_true", help="Enforce ultra-concise Caveman/ASD-STE100 output for internal triage/extraction calls")
     parser.add_argument("--base-url", default=None, help="Override FreeLLMAPI base URL (or set FREELLMAPI_BASE_URL)")
+    parser.add_argument("--temperature", type=float, default=None, help="Override temperature for self-consistency sampling (0.0-1.0, default: 0.6 for SC, 0.0 for deterministic)")
     args = parser.parse_args()
 
     # Determine target port and optional remote tailnet URL
@@ -358,10 +351,7 @@ def main() -> int:
             return 1
         was_running = is_port_open("127.0.0.1", port)
         stop_server(port)
-        if was_running:
-            print(f"FreeLLMAPI server on port {port} stopped successfully.")
-        else:
-            print(f"FreeLLMAPI server was not running (port {port} is free).")
+        print(f"FreeLLMAPI server on port {port} {'stopped successfully' if was_running else 'was not running'}.")
         return 0
 
     if args.status:
@@ -378,10 +368,8 @@ def main() -> int:
             return 0 if running else 1
         running = is_port_open("127.0.0.1", port)
         pids = get_pids_on_port(port)
-        if running:
-            print(f"FreeLLMAPI server is RUNNING on http://127.0.0.1:{port} (PID: {list(pids) if pids else 'unknown'})")
-        else:
-            print(f"FreeLLMAPI server is STOPPED (port {port} is free)")
+        msg = f"RUNNING on http://127.0.0.1:{port} (PID: {list(pids) if pids else 'unknown'})" if running else f"STOPPED (port {port} is free)"
+        print(f"FreeLLMAPI server is {msg}")
         return 0
 
     if not args.prompt:
@@ -455,7 +443,9 @@ def main() -> int:
         try:
             body, routed_via, server_compress = call_chat(
                 target_base_url, api_key, target_model, compressed_prompt, final_system,
-                compress_header="standard" if args.compress != "off" else "off", timeout=args.timeout,
+                compress_header="standard" if args.compress != "off" else "off",
+                timeout=args.timeout,
+                temperature=args.temperature,
             )
         except urllib.error.HTTPError as exc:
             print(f"HTTP {exc.code}: {exc.read().decode('utf-8', errors='replace')}", file=sys.stderr)
@@ -466,13 +456,13 @@ def main() -> int:
 
         content = body.get("choices", [{}])[0].get("message", {}).get("content", "")
         usage = body.get("usage", {})
-        try:  # token tracker (SQLite); never break the router over telemetry
+        try:
             sys.path.insert(0, str(toolkit_root / "scripts"))
             from token_logger import log_usage
             log_usage(",".join(args.skill) or "llm-router", target_model,
                       usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"Aviso telemetry: {exc}", file=sys.stderr)
         if args.as_json:
             out = {
                 "routed_via": routed_via,

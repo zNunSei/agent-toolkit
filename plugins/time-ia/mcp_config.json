@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "board": {
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/time_ia_mcp.py"
+      ]
+    }
+  }
+}

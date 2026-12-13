@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "explorer": {
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/memory_explorer_mcp.py"
+      ]
+    }
+  }
+}

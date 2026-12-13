@@ -123,8 +123,8 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
+        except OSError as exc:
+            print(f"Aviso stdout: {exc}", file=sys.stderr)
     print(f"[OK] Gate Aprovado: {len(staged_entries)} arquivo(s) verificado(s) com sucesso.")
     return 0
 

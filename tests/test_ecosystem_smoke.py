@@ -9,18 +9,19 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TOOLS_ROOT = ROOT.parent / "tools"
 
 
 class EcosystemSmokeTests(unittest.TestCase):
-    def _run_help(self, rel_path: str, extra_args: list[str] | None = None):
-        script = ROOT / rel_path
+    def _run_help(self, rel_path: str, extra_args: list[str] | None = None, base: Path | None = None):
+        script = (base or ROOT) / rel_path
         self.assertTrue(script.exists(), f"Missing script: {script}")
         cmd = [sys.executable, str(script), *(extra_args or ["--help"])]
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         self.assertEqual(proc.returncode, 0, f"{rel_path} failed: {proc.stderr}")
 
     def test_ecosystem_hub_help(self):
-        self._run_help("cli-generator/scripts/ecosystem.py")
+        self._run_help("cli-generator/scripts/ecosystem.py", base=TOOLS_ROOT)
 
     def test_sdk_agent_help(self):
         self._run_help("llm-router/scripts/sdk_agent.py")
@@ -38,16 +39,16 @@ class EcosystemSmokeTests(unittest.TestCase):
         self._run_help("human-writer/scripts/check_ai_slop.py")
 
     def test_context7_cli_help(self):
-        self._run_help("web-extractor/scripts/context7_cli.py")
+        self._run_help("plugins/web-extractor/skills/web-extractor/scripts/context7_cli.py")
 
     def test_scholar_cli_help(self):
-        self._run_help("deep-research/scripts/scholar_cli.py")
+        self._run_help("plugins/deep-research/skills/deep-research/scripts/scholar_cli.py")
 
     def test_council_dry_run(self):
         self._run_help("code-minimalist/scripts/council_deliberate.py", ["--mode", "duo", "--dry-run", "Teste"])
 
     def test_x_thread_help(self):
-        self._run_help("web-extractor/scripts/x_thread.py")
+        self._run_help("plugins/web-extractor/skills/web-extractor/scripts/x_thread.py")
 
     def test_opencad_cli_status(self):
         self._run_help("plugins/civil-suite/skills/civil-suite/scripts/opencad_cli.py", ["status", "--json"])
@@ -95,7 +96,7 @@ class EcosystemSmokeTests(unittest.TestCase):
 
     def test_review_goldfish_and_distill_correction_cli_flags(self):
         rev = subprocess.run(
-            [sys.executable, str(ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "review", "--help"],
+            [sys.executable, str(TOOLS_ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "review", "--help"],
             capture_output=True, text=True, encoding="utf-8", check=False,
         )
         self.assertEqual(rev.returncode, 0, rev.stderr)
@@ -103,7 +104,7 @@ class EcosystemSmokeTests(unittest.TestCase):
         self.assertIn("--goal", rev.stdout)
 
         dis = subprocess.run(
-            [sys.executable, str(ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "distill", "--help"],
+            [sys.executable, str(TOOLS_ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "distill", "--help"],
             capture_output=True, text=True, encoding="utf-8", check=False,
         )
         self.assertEqual(dis.returncode, 0, dis.stderr)

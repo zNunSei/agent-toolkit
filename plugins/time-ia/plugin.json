@@ -1,0 +1,10 @@
+{
+  "name": "time-ia",
+  "displayName": "Time IA — Orquestrador",
+  "version": "1.0.0",
+  "description": "Painel interativo do Time IA na barra lateral (conectores custo zero, tarefas, revisão Goldfish e métricas em tempo real).",
+  "suggestedPrompts": [
+    "Abrir o painel do Time IA na barra lateral",
+    "Verificar conectores ativos e histórico de tarefas custo zero"
+  ]
+}

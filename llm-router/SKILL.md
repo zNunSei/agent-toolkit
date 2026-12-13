@@ -18,6 +18,7 @@ Delegates heavy reasoning, code generation, and analysis to the local FreeLLMAPI
 
 - **Model taxonomy and stacked compression**: [models-and-routing.md](references/models-and-routing.md)
 - **Server lifecycle and multi-chat safety**: [server-lifecycle.md](references/server-lifecycle.md)
+- **Orquestrador Time IA (custo zero)**: [team-ia-orchestrator.md](references/team-ia-orchestrator.md)
 
 ## Fast-Path CLI Tools
 
@@ -33,6 +34,16 @@ python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --base-url
 
 # Explicit server stop (only when user asks)
 python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
+
+# Index tool output in SQLite FTS5 (persistent search)
+python C:\Agentes\agent-toolkit\llm-router\scripts\ctx_index.py --text "output aqui" --session "sessao-123"
+python C:\Agentes\agent-toolkit\llm-router\scripts\ctx_index.py --path file.md
+
+# Search indexed outputs via FTS5
+python C:\Agentes\agent-toolkit\llm-router\scripts\ctx_search.py "query" --scope session --limit 5
+
+# Stats: show context saving metrics
+python C:\Agentes\agent-toolkit\llm-router\scripts\ctx_stats.py
 ```
 
 ## Integração automática (Handoffs)

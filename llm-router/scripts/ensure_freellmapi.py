@@ -58,8 +58,8 @@ def start_server() -> bool:
 
     try:
         PID_FILE.write_text(str(proc.pid), encoding="utf-8")
-    except Exception:
-        pass
+    except OSError as exc:
+        print(f"Aviso: falha ao gravar PID: {exc}", file=sys.stderr)
 
     # Wait up to 12 seconds for port to open
     for _ in range(24):
@@ -90,8 +90,8 @@ def main():
                 pid = int(PID_FILE.read_text(encoding="utf-8").strip())
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
                 PID_FILE.unlink(missing_ok=True)
-            except Exception:
-                pass
+            except (OSError, ValueError) as exc:
+                print(f"Aviso ao parar PID: {exc}", file=sys.stderr)
         print("FreeLLMAPI parado.")
         return 0
 

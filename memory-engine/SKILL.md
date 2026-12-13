@@ -30,7 +30,7 @@ Consulte apenas o guia necessário para a operação:
 
 ---
 
-## 2. Utilitários executáveis (`scripts/`)
+## 3. Utilitários executáveis (`scripts/`)
 
 ### A. Busca ranqueada e indexação progressiva (L0 / L1 / L2)
 ```powershell
@@ -46,11 +46,27 @@ ecosystem recall "<termo>" --scope trajectories
 ecosystem recall "<termo>" --type decision --tag memory-engine --limit 5
 ecosystem recall --due-reviews
 
+# Busca vetorial semântica local (bank-memory + DDC_2ndEdition_Portuguese.md)
+ecosystem recall "<consulta semantica>" --semantic
+python C:\Agentes\agent-toolkit\memory-engine\scripts\semantic_recall.py --index
+
 # Busca somente leitura (não altera .memory-usage.json)
 ecosystem index-memory --search "<termo>" --scope trajectories
 ```
 
-### B. Destilação de aprendizado contínuo e Outcome Ledger (ReasoningBank via FreeLLMAPI)
+### B. Context Proxy Functions (SQLite FTS5 para tool outputs)
+```powershell
+# Indexar saída de ferramenta
+python C:\Agentes\agent-toolkit\llm-router\scripts\ctx_index.py --text "output aqui" --session "sessao-123"
+
+# Buscar no índice
+python C:\Agentes\agent-toolkit\llm-router\scripts\ctx_search.py "query" --scope session --limit 5
+
+# Ver estatísticas
+python C:\Agentes\agent-toolkit\llm-router\scripts\ctx_stats.py
+```
+
+### C. Destilação de aprendizado contínuo e Outcome Ledger (ReasoningBank via FreeLLMAPI)
 Consolida soluções e decisões em arquivos `.md` tipados (`decision`, `error`, `pattern`, `learning`) dentro de `C:\Agentes\bank-memory\trajectories\`, com deduplicação por hash SHA-256 e rastreio opcional de proveniência (`--derived-from`, `--supersedes`) e revisão (`--prediction`, `--review-after`, `--kill-criteria`, `--outcome`):
 ```powershell
 ecosystem distill --task "<problema>" --solution "<solucao>" --title "<slug>" --type decision --review-after 2027-01-06 --prediction "<previsao>" --kill-criteria "<criterio>" --tags "rust,borrow"

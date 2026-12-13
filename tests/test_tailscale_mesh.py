@@ -8,7 +8,8 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "cli-generator" / "scripts"))
+TOOLS_ROOT = ROOT.parent / "tools"
+sys.path.insert(0, str(TOOLS_ROOT / "cli-generator" / "scripts"))
 sys.path.insert(0, str(ROOT / "llm-router" / "scripts"))
 
 import call_freellmapi  # noqa: E402
@@ -79,7 +80,7 @@ class TailscaleMeshTests(unittest.TestCase):
 
     def test_ecosystem_net_help(self):
         proc = subprocess.run(
-            [sys.executable, str(ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "net", "--help"],
+            [sys.executable, str(TOOLS_ROOT / "cli-generator" / "scripts" / "ecosystem.py"), "net", "--help"],
             capture_output=True,
             text=True,
             check=False,

@@ -55,16 +55,28 @@ if (Test-Path (Join-Path $ToolkitDir ".gitmodules")) {
     git -C $ToolkitDir submodule update --init --recursive
 }
 $ToolkitPluginsDir = Join-Path $ToolkitDir "plugins"
+$CivilThemesDir = Join-Path $ToolkitPluginsDir "civil-suite\themes"
 $PluginsJsonPath = Join-Path $ConfigDir "plugins.json"
 $LocalPluginCount = 0
+$PluginEntries = @()
 if (Test-Path $ToolkitPluginsDir) {
     $LocalPlugins = @(Get-ChildItem -Path $ToolkitPluginsDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "plugin.json") })
-    $LocalPluginCount = $LocalPlugins.Count
-    if ($LocalPluginCount -gt 0) {
-        $PluginsConfig = @{ entries = @(@{ path = ($ToolkitPluginsDir -replace "\\", "/") }) } | ConvertTo-Json -Depth 3
-        [System.IO.File]::WriteAllText($PluginsJsonPath, $PluginsConfig, $Utf8NoBom)
-        Write-Host "  [REGISTRADO] $LocalPluginCount plugin(s) locais em $PluginsJsonPath" -ForegroundColor Green
+    $LocalPluginCount += $LocalPlugins.Count
+    if ($LocalPlugins.Count -gt 0) {
+        $PluginEntries += @{ path = ($ToolkitPluginsDir -replace "\\", "/") }
     }
+}
+if (Test-Path $CivilThemesDir) {
+    $ThemePlugins = @(Get-ChildItem -Path $CivilThemesDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "plugin.json") })
+    $LocalPluginCount += $ThemePlugins.Count
+    if ($ThemePlugins.Count -gt 0) {
+        $PluginEntries += @{ path = ($CivilThemesDir -replace "\\", "/") }
+    }
+}
+if ($PluginEntries.Count -gt 0) {
+    $PluginsConfig = @{ entries = $PluginEntries } | ConvertTo-Json -Depth 3
+    [System.IO.File]::WriteAllText($PluginsJsonPath, $PluginsConfig, $Utf8NoBom)
+    Write-Host "  [REGISTRADO] $LocalPluginCount plugin(s) locais em $PluginsJsonPath" -ForegroundColor Green
 }
 
 # 3. Copiar AGENTS.md para o diretório pai (C:\Agentes\AGENTS.md) e espelhar em C:\Projetos\AGENTS.md
@@ -122,16 +134,17 @@ if ($MissingPlugins.Count -gt 0) {
 $CoreCount = (Get-ChildItem -Path $ToolkitDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
 $PluginCount = 0
 $PluginsDir = Join-Path $ToolkitDir "plugins"
-if (Test-Path $PluginsDir) {
-    # Count skills in skills/ subdirs
-    $PluginCount += (Get-ChildItem -Path $PluginsDir -Directory | ForEach-Object {
-        $PluginSkillDir = Join-Path $_.FullName "skills"
-        if (Test-Path $PluginSkillDir) {
-            (Get-ChildItem -Path $PluginSkillDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
-        } else { 0 }
-    } | Measure-Object -Sum).Sum
-    # Count skills with SKILL.md at plugin root
-    $PluginCount += (Get-ChildItem -Path $PluginsDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
+$PluginDirsToScan = @($PluginsDir, (Join-Path $PluginsDir "civil-suite\themes"))
+foreach ($ScanDir in $PluginDirsToScan) {
+    if (Test-Path $ScanDir) {
+        $PluginCount += (Get-ChildItem -Path $ScanDir -Directory | ForEach-Object {
+            $PluginSkillDir = Join-Path $_.FullName "skills"
+            if (Test-Path $PluginSkillDir) {
+                (Get-ChildItem -Path $PluginSkillDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
+            } else { 0 }
+        } | Measure-Object -Sum).Sum
+        $PluginCount += (Get-ChildItem -Path $ScanDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
+    }
 }
 $TotalCount = $CoreCount + $PluginCount
 Write-Host "`nSetup concluído com sucesso: $TotalCount skills ativas (core: $CoreCount, plugins: $PluginCount) direto de $ToolkitDir." -ForegroundColor Cyan

@@ -95,7 +95,7 @@ def main():
                 discovered += sum(1 for d in p.iterdir() if d.is_dir() and (d / 'plugin.json').exists())
         expected = 7
         status = "[OK]" if discovered >= expected else "[PARTIAL]"
-        print(f"  {status} Total: {discovered}/{expected} plugins registrados")
+        print(f"  {status} Total: {discovered} plugins descobertos (base >= {expected})")
     except Exception as e:
         print(f"  [ERROR] Erro lendo plugins.json: {e}")
         all_passed = False

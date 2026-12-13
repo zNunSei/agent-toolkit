@@ -15,6 +15,24 @@
     "civil-suite": [
       "civil-suite"
     ],
+    "civil-infra": [
+      "civil-infra"
+    ],
+    "civil-cad-bim": [
+      "civil-cad-bim"
+    ],
+    "civil-estruturas": [
+      "civil-estruturas"
+    ],
+    "civil-orcamento": [
+      "civil-orcamento"
+    ],
+    "civil-normas-pr": [
+      "civil-normas-pr"
+    ],
+    "civil-inspector": [
+      "civil-inspector"
+    ],
     "dev-suite": [
       "code-graph",
       "design-suite",
@@ -45,6 +63,15 @@
     ],
     "office-suite": [
       "office-suite"
+    ],
+    "time-ia": [
+      "time-ia"
+    ],
+    "memory-explorer": [
+      "memory-explorer"
+    ],
+    "quota-watch": [
+      "quota-watch"
     ]
   },
   "tools": {

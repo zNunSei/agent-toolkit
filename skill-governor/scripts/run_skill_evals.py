@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 run_skill_evals.py - Declarative Skill Eval Validator & Runner (NotFair-inspired).
 Discovers **/evals/evals.json under C:\Agentes\agent-toolkit and validates schema,
 parent SKILL.md presence, and unique IDs. Optional --run mode checks adherence via FreeLLMAPI.

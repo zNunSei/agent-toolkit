@@ -11,7 +11,7 @@ from pathlib import Path
 TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
 INDEX_SCRIPT = TOOLKIT / "memory-engine" / "scripts" / "index_memory_tiers.py"
 DISTILL_SCRIPT = TOOLKIT / "memory-engine" / "scripts" / "distill_trajectory.py"
-ECOSYSTEM_SCRIPT = TOOLKIT / "cli-generator" / "scripts" / "ecosystem.py"
+ECOSYSTEM_SCRIPT = TOOLKIT.parent / "tools" / "cli-generator" / "scripts" / "ecosystem.py"
 RATCHET_SCRIPT = TOOLKIT / "code-minimalist" / "scripts" / "quality_ratchet.py"
 
 

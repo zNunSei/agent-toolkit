@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "watch": {
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/quota_watch_mcp.py"
+      ]
+    }
+  }
+}

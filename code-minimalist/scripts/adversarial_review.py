@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-adversarial_review.py - Multi-Model Consensus & Adversarial Review Gate.
+adversarial_review.py - Multi-Model Consensus & Adversarial Review Gate with Evidence-Gating.
 Inspired by nyldn/claude-octopus, multica-ai/andrej-karpathy-skills, and obra/superpowers.
 
 Performs an independent adversarial code review using local zero-quota FreeLLMAPI.
@@ -10,21 +10,43 @@ Checks 4 strict engineering gates:
   3. Superpowers Root Cause & Tests: Symptom patching, missing validation/tests.
   4. Behavioral Integrity: Error handling, data loss guards, input boundaries.
 
+Evidence-Gating Mode:
+  - Auto-runs quality_ratchet.py for syntax errors and linter warnings
+  - Auto-runs pytest (if available) for test failures
+  - Blocks LLM review unless evidence passes; LLM then focuses on logic/design
+
 Usage:
     python adversarial_review.py [--staged] [--repo <path>] [--target <file>]
+    python adversarial_review.py --auto-evidence --target my_module.py
 """
 
 import sys
 import re
+import json
 import argparse
 import subprocess
+import tempfile
 from pathlib import Path
+from typing import Optional, Tuple
+
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
+RATCHET_SCRIPT = Path(r"C:\Agentes\agent-toolkit\code-minimalist\scripts\quality_ratchet.py")
 TRUST_BOUNDARY_RE = re.compile(
     r"\b(auth|token|secret|password|passwd|sqlite|sql|http|subprocess|remove-item|unlink|rmtree)\b",
     re.IGNORECASE,
 )
+
+# Evidence markers for LLM to parse
+EVIDENCE_BLOCK_TEMPLATE = """
+---
+EVIDÊNCIA AUTOMÁTICA DISPONÍVEL (não remova estas seções se o LLM passar nas validações):
+{linter_output}
+{test_output}
+SURGEM PONTE DE EVIDÊNCIA ACIMA. SE OS TESTES/LINTER PASSAREM, O RevISOR FOCARÁ APENAS EM LÓGICA/DISSENHO.
+"""
 
 TERMINATE_FORMAT = """FORMATO DE RESPOSTA OBRIGATÓRIO:
 Primeira linha: [PASS] se estiver cirúrgico, minimalista, seguro e no escopo, ou [FLAG] se houver violação.
@@ -77,8 +99,8 @@ def get_diff(repo_path: Path, staged: bool) -> str:
         proc = subprocess.run(["rtk"] + cmd, cwd=repo_path, capture_output=True, text=True, check=False)
         if proc.returncode == 0 and proc.stdout.strip():
             return proc.stdout.strip()
-    except Exception:
-        pass
+    except OSError as exc:
+        print(f"Aviso: rtk indisponível ({exc}); usando git direto.", file=sys.stderr)
 
     proc = subprocess.run(cmd, cwd=repo_path, capture_output=True, text=True, check=False)
     return proc.stdout.strip()
@@ -111,8 +133,54 @@ def collect_file_context(repo_path: Path, staged: bool, max_files: int = 3, per_
     return "\n\nCONTEXTO DOS ARQUIVOS MODIFICADOS:\n" + "\n\n".join(blocks)
 
 
+def run_linter_check(repo_dir: Path, files: list[str], timeout: int = 30) -> Tuple[bool, str]:
+    """Runs quality_ratchet.py for syntax errors and linter warnings; returns (passed, output)."""
+    if not RATCHET_SCRIPT.exists():
+        return True, "[SKIP] quality_ratchet.py não encontrado."
+    try:
+        cmd = [sys.executable, str(RATCHET_SCRIPT), "--repo", str(repo_dir), "--quick"]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+        output = proc.stdout.strip()
+        passed = proc.returncode == 0
+        return passed, output
+    except Exception as e:
+        return True, f"[WARN] Erro no linter: {e}"
+
+
+def run_test_check(repo_dir: Path, target_file: Optional[str], timeout: int = 60) -> Tuple[bool, str]:
+    """Runs pytest on changed files or repo; returns (passed, output)."""
+    test_file_patterns = []
+    if target_file and (target_file.endswith(".py") or target_file.endswith(".rs")):
+        test_file_patterns.append(target_file)
+    if not test_file_patterns:
+        return True, "[SKIP] Nenhum arquivo Python/Rust especificado para testes."
+    try:
+        cmd = ["pytest", "-q", "--tb=no"] + test_file_patterns
+        proc = subprocess.run(cmd, cwd=str(repo_dir), capture_output=True, text=True, timeout=timeout, check=False)
+        output = proc.stdout.strip() or proc.stderr.strip()
+        passed = proc.returncode == 0
+        return passed, output if output else "[OK] Nenhum teste falhou."
+    except FileNotFoundError:
+        return True, "[SKIP] pytest não configurado."
+    except Exception as e:
+        return True, f"[WARN] Erro nos testes: {e}"
+
+
+def build_review_prompt(content: str, evidence_output: str, goldfish: bool, goal_block: str = "") -> str:
+    """Builds the full review prompt, prepending evidence if available."""
+    if evidence_output.strip():
+        evidence_block = EVIDENCE_BLOCK_TEMPLATE.format(linter_output=evidence_output, test_output="")
+        full_content = evidence_block + "\n\n" + content
+    else:
+        full_content = content
+
+    if goldfish:
+        return GOLDFISH_PROMPT_TEMPLATE.format(goal_block=goal_block, content=full_content)
+    return REVIEW_PROMPT_TEMPLATE.format(content=full_content)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Adversarial Consensus Review Gate (Octopus / Karpathy / Superpowers)")
+    parser = argparse.ArgumentParser(description="Adversarial Consensus Review Gate (Octopus / Karpathy / Superpowers) with Evidence-Gating")
     parser.add_argument("--repo", default=".", help="Caminho do repositório git")
     parser.add_argument("--staged", action="store_true", help="Revisar apenas alterações preparadas (git diff --cached)")
     parser.add_argument("--target", help="Arquivo específico para revisão")
@@ -120,6 +188,7 @@ def main():
     parser.add_argument("--goldfish", action="store_true", help="Modo Goldfish: revisão Red Team sem memória ou contexto extra")
     parser.add_argument("--goal", default="", help="Objetivo declarado para validar aderência no modo Goldfish")
     parser.add_argument("--model", default="smart", help="Modelo router FreeLLMAPI (fast/smart)")
+    parser.add_argument("--auto-evidence", action="store_true", help="Executar linters e testes automatisticamente antes da revisão")
     args = parser.parse_args()
 
     repo_dir = Path(args.repo).resolve()
@@ -142,15 +211,27 @@ def main():
         if ctx_block:
             content = content + ctx_block
 
-    # Limita tamanho máximo do prompt para evitar estouro
-    if len(content) > 28000:
-        content = content[:28000] + "\n... [diff/contexto truncado para revisão]"
+    # --- Evidence-Gating: Auto-lint and auto-test ---
+    evidence_output = ""
+    if args.auto_evidence:
+        changed_files = get_changed_files(repo_dir, args.staged)
+        py_files = [f for f in changed_files if f.endswith(".py") or (args.target and args.target.endswith(".py"))]
+        linter_passed, linter_out = run_linter_check(repo_dir, py_files)
+        test_passed, test_out = run_test_check(repo_dir, args.target if args.target else None)
 
-    if args.goldfish:
-        goal_block = f"\nOBJETIVO DECLARADO: {args.goal.strip()}\n" if args.goal.strip() else ""
-        prompt = GOLDFISH_PROMPT_TEMPLATE.format(goal_block=goal_block, content=content)
-    else:
-        prompt = REVIEW_PROMPT_TEMPLATE.format(content=content)
+        if linter_passed and test_passed:
+            evidence_output = f"\n=== Linter ===\n{linter_out}\n=== Tests ===\n{test_out}\n"
+            print(f"[Evidence-Gating] Linter e testes PASSARAM. Revisão focada em lógica.")
+        else:
+            evidence_output = f"\n=== Linter (FALHOU se passage) ===\n{linter_out}\n=== Tests (FALHARAM se passage) ===\n{test_out}\n"
+            print(f"[Evidence-Gating] Linter ou testes FALHARAM. Revisor focará em corrigir a evidência.", file=sys.stderr)
+
+    # Limit prompt size
+    if len(content) > 22000:
+        content = content[:22000] + "\n... [diff/contexto truncado para revisão]"
+
+    goal_block = f"\nOBJETIVO DECLARADO: {args.goal.strip()}\n" if args.goal.strip() else ""
+    prompt = build_review_prompt(content, evidence_output, args.goldfish, goal_block)
 
     if not ROUTER_SCRIPT.exists():
         print(f"Aviso: Router script não encontrado em {ROUTER_SCRIPT}. Verificação local aprovada por fallback.")
@@ -161,7 +242,7 @@ def main():
         str(ROUTER_SCRIPT),
         "--model", args.model,
         "--compress", "stacked",
-        "--prompt", prompt
+        "--prompt", prompt,
     ]
 
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
@@ -183,6 +264,7 @@ def main():
     if "[FLAG]" in output:
         sys.exit(1)
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

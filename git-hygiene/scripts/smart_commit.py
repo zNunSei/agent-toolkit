@@ -47,8 +47,8 @@ def main():
                 if aff_proc.returncode == 0 and aff_proc.stdout.strip():
                     first_lines = aff_proc.stdout.strip().splitlines()[:3]
                     affected_nodes.append(f"{sf}: " + "; ".join(first_lines))
-            except Exception:
-                pass
+            except OSError as exc:
+                print(f"Aviso graphify ({sf}): {exc}", file=sys.stderr)
         if affected_nodes:
             graph_context = "\n\nGraphify Architectural Impact:\n" + "\n".join(affected_nodes)
             print(f"[graphify] Detected impact across {len(affected_nodes)} components.")

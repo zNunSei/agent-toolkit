@@ -12,9 +12,10 @@ from pathlib import Path
 from unittest import mock
 
 TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
-CONTEXT7_PATH = TOOLKIT / "web-extractor" / "scripts" / "context7_cli.py"
-SCHOLAR_PATH = TOOLKIT / "deep-research" / "scripts" / "scholar_cli.py"
-ECOSYSTEM_PATH = TOOLKIT / "cli-generator" / "scripts" / "ecosystem.py"
+TOOLS_DIR = Path(r"C:\Agentes\tools")
+CONTEXT7_PATH = TOOLKIT / "plugins" / "web-extractor" / "skills" / "web-extractor" / "scripts" / "context7_cli.py"
+SCHOLAR_PATH = TOOLKIT / "plugins" / "deep-research" / "skills" / "deep-research" / "scripts" / "scholar_cli.py"
+ECOSYSTEM_PATH = TOOLS_DIR / "cli-generator" / "scripts" / "ecosystem.py"
 
 
 def _load(name: str, path: Path):

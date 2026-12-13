@@ -1,0 +1,10 @@
+{
+  "name": "quota-watch",
+  "displayName": "Monitor de Cotas & VRAM",
+  "version": "1.0.0",
+  "description": "Painel em tempo real de tokens do FreeLLMAPI (freeapi.db), tokens.db e modelos/VRAM do Ollama local.",
+  "suggestedPrompts": [
+    "Abrir o monitor de cotas e tokens na barra lateral",
+    "Ver consumo do FreeLLMAPI e modelos carregados no Ollama"
+  ]
+}
