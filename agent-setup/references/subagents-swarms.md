@@ -11,22 +11,26 @@ Antigravity natively provides flexible agent orchestration through `invoke_subag
 | **`swarm`** | Coordinates a team of workers on a shared message board with assigned tasks | Multi-file refactors, parallel code review, large-scale migrations |
 | **`run_workflow`** | Python workflow script orchestrating agents via code (`parallel`, `pipeline`, `phase`) | Structured multi-stage pipelines with programmatic aggregation |
 
+## Topology and contract guardrails
+
+Keep sequential agent chains to at most 5 steps and parallel fan-out width to at most 7 workers before a synthesis step so context loss and merge quality stay controlled. Define for every delegated agent what it receives, what it produces, and what it is not responsible for. Never silently truncate required fields to fit a context window (fail explicitly or escalate instead), and default to hierarchical orchestration unless a peer mesh explicitly defines a moderator and termination condition.
+
 ---
 
-## Recommended Subagents by Codebase Signal
+## Subagentes recomendados por sinal do código
 
-### 1. Security & Compliance Auditor (`security-auditor`)
-- **Signal**: Auth modules, cryptographic functions, payment processing (Stripe), sensitive data endpoints.
-- **Role**: Scans diffs and files for OWASP Top 10 vulnerabilities, hardcoded secrets, injection vectors, and broken access controls.
+### 1. Auditor de segurança e conformidade (`security-auditor`)
+- Sinal: módulos de autenticação, funções criptográficas, processamento de pagamentos (Stripe), endpoints com dados sensíveis.
+- Papel: analisa diffs e arquivos para vulnerabilidades OWASP Top 10, segredos no código, vetores de injeção e falhas de controle de acesso.
 
-### 2. Performance & Query Optimizer (`db-perf-reviewer`)
-- **Signal**: Heavy ORM usage, complex SQL joins, high-traffic backend endpoints.
-- **Role**: Analyzes N+1 query problems, missing indexes, unindexed foreign keys, and memory bloat.
+### 2. Otimizador de desempenho e consultas (`db-perf-reviewer`)
+- Sinal: uso intenso de ORM, joins SQL complexos, endpoints backend de alto tráfego.
+- Papel: analisa problemas de consulta N+1, índices ausentes, chaves estrangeiras sem índice e inchaço de memória.
 
-### 3. UI Accessibility & Visual Checker (`a11y-browser-tester`)
-- **Signal**: Client-side UI frameworks, design system libraries.
-- **Role**: Uses the `browser` subagent to navigate local dev servers, verify WCAG compliance, check keyboard navigation, and capture screenshots.
+### 3. Verificador visual e de acessibilidade (`a11y-browser-tester`)
+- Sinal: frameworks de interface no cliente, bibliotecas de design system.
+- Papel: usa o subagente `browser` para navegar em servidores locais, verificar conformidade WCAG, checar navegação por teclado e capturar telas.
 
-### 4. Parallel Test Suite Fixer (`swarm` team)
-- **Signal**: Large monorepo or test suite (>200 unit tests) with multiple failing suites.
-- **Role**: Uses `swarm` to assign each failed test suite/file to a separate worker to isolate and fix failures in parallel.
+### 4. Corretor paralelo de suíte de testes (`swarm`)
+- Sinal: monorepo grande ou suíte (>200 testes unitários) com múltiplos arquivos falhando.
+- Papel: usa `swarm` para atribuir cada suíte ou arquivo com falha a um worker separado e corrigir falhas em paralelo.

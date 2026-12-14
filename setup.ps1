@@ -55,22 +55,23 @@ if (Test-Path (Join-Path $ToolkitDir ".gitmodules")) {
     git -C $ToolkitDir submodule update --init --recursive
 }
 $ToolkitPluginsDir = Join-Path $ToolkitDir "plugins"
-$CivilThemesDir = Join-Path $ToolkitPluginsDir "civil-suite\themes"
 $PluginsJsonPath = Join-Path $ConfigDir "plugins.json"
 $LocalPluginCount = 0
 $PluginEntries = @()
+$ThemeDirs = @()
 if (Test-Path $ToolkitPluginsDir) {
     $LocalPlugins = @(Get-ChildItem -Path $ToolkitPluginsDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "plugin.json") })
     $LocalPluginCount += $LocalPlugins.Count
     if ($LocalPlugins.Count -gt 0) {
         $PluginEntries += @{ path = ($ToolkitPluginsDir -replace "\\", "/") }
     }
-}
-if (Test-Path $CivilThemesDir) {
-    $ThemePlugins = @(Get-ChildItem -Path $CivilThemesDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "plugin.json") })
-    $LocalPluginCount += $ThemePlugins.Count
-    if ($ThemePlugins.Count -gt 0) {
-        $PluginEntries += @{ path = ($CivilThemesDir -replace "\\", "/") }
+    $ThemeDirs = @(Get-ChildItem -Path $ToolkitPluginsDir -Directory | ForEach-Object { Join-Path $_.FullName "themes" } | Where-Object { Test-Path $_ })
+    foreach ($ThemeDir in $ThemeDirs) {
+        $ThemePlugins = @(Get-ChildItem -Path $ThemeDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "plugin.json") })
+        $LocalPluginCount += $ThemePlugins.Count
+        if ($ThemePlugins.Count -gt 0) {
+            $PluginEntries += @{ path = ($ThemeDir -replace "\\", "/") }
+        }
     }
 }
 if ($PluginEntries.Count -gt 0) {
@@ -134,7 +135,7 @@ if ($MissingPlugins.Count -gt 0) {
 $CoreCount = (Get-ChildItem -Path $ToolkitDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count
 $PluginCount = 0
 $PluginsDir = Join-Path $ToolkitDir "plugins"
-$PluginDirsToScan = @($PluginsDir, (Join-Path $PluginsDir "civil-suite\themes"))
+$PluginDirsToScan = @($PluginsDir) + @($ThemeDirs)
 foreach ($ScanDir in $PluginDirsToScan) {
     if (Test-Path $ScanDir) {
         $PluginCount += (Get-ChildItem -Path $ScanDir -Directory | ForEach-Object {

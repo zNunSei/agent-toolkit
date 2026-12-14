@@ -22,16 +22,16 @@ Both tools share the same lossless recovery philosophy:
 
 ---
 
-## 2. RTK + FreeLLMAPI Router
+## 2. RTK + LLM Router (`llm-router`)
 
 ### Overview:
-`freellmapi-router` offloads generation and reasoning to the local FreeLLMAPI router (`http://localhost:3001/v1`) using stacked compression (`Headroom + Caveman`).
+`llm-router` offloads generation and reasoning to the local FreeLLMAPI router (`http://localhost:3001/v1`) using stacked compression (`Headroom + Caveman`).
 
 ### Integration Points:
 1. **Pre-filtered Context Ingestion**:
    When preparing prompts containing log files or build output for FreeLLMAPI analysis, pipe them through RTK first:
    ```powershell
-   Get-Content build.log | rtk pipe cargo | python C:\Agentes\agent-toolkit\freellmapi-router\scripts\call_freellmapi.py --model smart --prompt "Analyze these compilation errors:"
+   Get-Content build.log | rtk pipe cargo | python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --prompt "Analyze these compilation errors:"
    ```
 2. **JSON Compact Mode**:
    For large API JSON responses:

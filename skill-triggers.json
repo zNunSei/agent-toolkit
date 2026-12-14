@@ -27,10 +27,46 @@
   ],
   "dev suite": [
     "code-graph",
-    "design-suite",
-    "reverse-engineer-anything",
     "rust-engineer",
-    "security-audit"
+    "db-sre-engineering",
+    "design-suite",
+    "security-audit",
+    "reverse-engineer-anything",
+    "software-data-protection"
+  ],
+  "lgpd": [
+    "software-data-protection"
+  ],
+  "criptografia": [
+    "software-data-protection"
+  ],
+  "pii": [
+    "software-data-protection"
+  ],
+  "proteção de dados": [
+    "software-data-protection"
+  ],
+  "sql": [
+    "db-sre-engineering"
+  ],
+  "migração": [
+    "db-sre-engineering"
+  ],
+  "sre": [
+    "db-sre-engineering"
+  ],
+  "slo": [
+    "db-sre-engineering"
+  ],
+  "gis": [
+    "civil-cad-bim"
+  ],
+  "drone": [
+    "civil-cad-bim",
+    "civil-infra"
+  ],
+  "cartografia": [
+    "civil-cad-bim"
   ],
   "design": [
     "design-suite"
@@ -61,9 +97,29 @@
     "social-distribution"
   ],
   "video studio": [
+    "media-artes",
     "short-video-studio",
     "social-distribution",
     "video-director"
+  ],
+  "media studio": [
+    "media-artes",
+    "short-video-studio",
+    "social-distribution",
+    "video-director"
+  ],
+  "arte": [
+    "media-artes"
+  ],
+  "imagem": [
+    "media-artes"
+  ],
+  "carrossel": [
+    "media-artes"
+  ],
+  "thumbnail": [
+    "media-artes",
+    "social-distribution"
   ],
   "short": [
     "short-video-studio"
@@ -413,6 +469,24 @@
   ],
   "god node": [
     "code-graph"
+  ],
+  "onboarding": [
+    "code-graph"
+  ],
+  "drift": [
+    "code-graph"
+  ],
+  "arqueologia": [
+    "code-graph"
+  ],
+  "workflow": [
+    "code-graph"
+  ],
+  "cro": [
+    "design-suite"
+  ],
+  "walkthrough": [
+    "design-suite"
   ],
   "arquitetura": [
     "code-graph",

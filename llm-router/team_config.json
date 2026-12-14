@@ -12,6 +12,7 @@
   "routing": {
     "max_rounds": 3,
     "max_tokens_per_task": 120000,
+    "max_seconds_per_task": 600,
     "daily_free_token_cap": 2000000,
     "prefer_cross_model_review": true
   },

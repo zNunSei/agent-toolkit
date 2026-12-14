@@ -22,6 +22,7 @@ Applies radical minimalism: the smallest complete change that solves the problem
 6. Mandatory reply convention: state what was skipped/deferred and any operational limit.
 7. Authoritative derived state: prefer state derived from database, backend, or protocol over inventing parallel transient UI state.
 8. Coherent scope expansion: widen scope only when a local patch would create fragile coupling or duplicated state.
+9. Reuse-before-create gate: verify via `code-graph` or workspace search (`batch_search`) that no existing module, helper, or script can be extended before creating a new file.
 
 ## Modular References
 

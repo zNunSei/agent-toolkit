@@ -27,6 +27,9 @@ ecosystem audit --verbose
 # Test PreToolUse destructive-command safety hook
 echo '{"tool_args":{"CommandLine":"rm -rf /"}}' | python C:\Agentes\agent-toolkit\skill-governor\scripts\validate_tool_call.py --strict-exit
 
+# Check candidate skill lexical overlap (8-shingles) against catalog
+python C:\Agentes\agent-toolkit\scripts\audit_ecosystem.py --check-dupes <skill_folder_or_skill.md>
+
 # Forge a new secure skill scaffold adhering to hub standards
 python C:\Agentes\agent-toolkit\skill-governor\scripts\forge_skill.py <nome-da-skill>
 ```

@@ -15,6 +15,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Callable
 import uuid
@@ -32,6 +33,7 @@ sys.path.insert(0, str(TOOLKIT_DIR / "code-minimalist" / "scripts"))
 import adversarial_review  # noqa: E402
 import decision_router  # noqa: E402
 import lazy_skill_loader  # noqa: E402
+import nexus_contracts  # noqa: E402
 from team_connectors import (  # noqa: E402
     CONFIG_PATH,
     HEAVY_OLLAMA_RE,
@@ -214,12 +216,14 @@ def execute_task(
     prompt: str,
     confidential: bool = False,
     max_rounds: int | None = None,
+    max_seconds: int | None = None,
     executor_override: str | None = None,
     reviewer_override: str | None = None,
     verify_cmd: str | None = None,
     task_id: str | None = None,
     structured_output: bool = False,
     use_rag: bool = True,
+    mode: str = "sprint",
     invoke_fn: Callable[..., tuple[str, int, int, str]] = invoke_connector,
     probe_fn: Callable[[dict[str, Any], str], tuple[bool, str]] = check_connector_availability,
 ) -> dict[str, Any]:
@@ -244,15 +248,21 @@ def execute_task(
         con.commit()
         emit_event(con, tid, "task_started", {"executor": executor, "reviewer": reviewer, "skills": skills})
 
-    rounds_limit = max_rounds or int(cfg.get("routing", {}).get("max_rounds", 3))
+    rounds_limit = nexus_contracts.resolve_mode_rounds(mode, max_rounds, int(cfg.get("routing", {}).get("max_rounds", 3)))
+    seconds_cap = nexus_contracts.resolve_mode_seconds(mode, max_seconds, int(cfg.get("routing", {}).get("max_seconds_per_task", 600)))
+    started_mono = time.monotonic()
     token_cap = int(cfg.get("routing", {}).get("max_tokens_per_task", 120000))
     total_tokens = int(con.execute("SELECT total_tokens FROM tasks WHERE id = ?", (tid,)).fetchone()["total_tokens"])
     rag_block = fetch_rag_context(prompt) if use_rag else ""
     schema_hint = '\nResponda EXCLUSIVAMENTE em JSON válido: {"summary":"...","result":"...","artifacts":[]}.' if structured_output else ""
     exec_sys = f"Siga code-minimalist e human-writer. Responda em português direto e factual.{schema_hint}\nSkills ativas sugeridas: {', '.join(skills) or 'nenhuma'}."
     current_output, feedback, prev_flag_sig, stagnant_count, final_status = "", "", "", 0, "escalated"
+    failure_history: list[dict[str, Any]] = []
+    rounds_used = 0
+    escalation_reason = "Limite de rodadas atingido sem aprovacao"
 
     for rnd in range(1, rounds_limit + 1):
+        rounds_used = rnd
         exec_key = f"{tid}:r{rnd}:exec"
         done_exec = con.execute("SELECT output_text FROM steps WHERE idempotency_key = ? AND status = 'completed'", (exec_key,)).fetchone()
         if done_exec:
@@ -260,14 +270,27 @@ def execute_task(
         else:
             if total_tokens >= token_cap:
                 final_status = "paused"
+                escalation_reason = "Limite de tokens por tarefa atingido"
+                break
+            if (time.monotonic() - started_mono) >= seconds_cap:
+                final_status = "paused"
+                escalation_reason = f"Limite de tempo ({seconds_cap}s) atingido"
+                emit_event(con, tid, "task_paused_budget", {"reason": "wall_clock", "seconds_cap": seconds_cap, "round": rnd})
                 break
             exec_prompt = f"{prompt}{rag_block}" if not feedback else f"Tarefa original:\n{prompt}{rag_block}\n\nApontamentos do revisor a corrigir:\n{feedback}\n\nSua entrega anterior:\n{current_output}"
-            emit_event(con, tid, "step_started", {"round": rnd, "role": "executor", "connector": executor})
+            emit_event(con, tid, "step_started", {"round": rnd, "role": "executor", "connector": executor, "mode": mode})
             current_output, ti, to, used_model, executor = invoke_with_fallback(cfg, executor, exec_sys, exec_prompt, confidential, route_level, invoke_fn)
             total_tokens += ti + to
             con.execute(
                 "INSERT OR REPLACE INTO steps (task_id, round_num, role, connector, model, status, idempotency_key, input_summary, output_text, tokens_in, tokens_out, created_at) VALUES (?, ?, 'executor', ?, ?, 'completed', ?, ?, ?, ?, ?, ?)",
                 (tid, rnd, executor, used_model, exec_key, exec_prompt[:240], current_output, ti, to, now_iso()),
+            )
+            handoff_exec = nexus_contracts.build_handoff_payload(
+                tid, mode, rnd, executor, reviewer, prompt, current_output[:300], f"verify_cmd={verify_cmd or 'none'}"
+            )
+            con.execute(
+                "INSERT INTO messages (task_id, sender, recipient, kind, body, created_at) VALUES (?, ?, ?, 'handoff', ?, ?)",
+                (tid, executor, reviewer, json.dumps(handoff_exec, ensure_ascii=False), now_iso()),
             )
             con.execute("UPDATE tasks SET rounds_used = ?, total_tokens = ?, updated_at = ? WHERE id = ?", (rnd, total_tokens, now_iso(), tid))
             con.commit()
@@ -283,10 +306,21 @@ def execute_task(
         done_rev = con.execute("SELECT output_text FROM steps WHERE idempotency_key = ? AND status = 'completed'", (rev_key,)).fetchone()
         if done_rev:
             review_out = done_rev["output_text"] or ""
+        elif (time.monotonic() - started_mono) >= seconds_cap:
+            final_status = "paused"
+            escalation_reason = f"Limite de tempo ({seconds_cap}s) atingido"
+            emit_event(con, tid, "task_paused_budget", {"reason": "wall_clock", "seconds_cap": seconds_cap, "round": rnd})
+            break
         else:
             rev_prompt = adversarial_review.build_review_prompt(content=current_output[:16000], evidence_output=f"Deterministic check: {det_note}", goldfish=True, goal_block=f"\nOBJETIVO DECLARADO: {prompt}\n")
             review_out, rti, rto, r_model, reviewer = invoke_with_fallback(
-                cfg, reviewer, 'Você é o Revisor Adversarial Goldfish. Seja implacável e conciso. Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...]} ou iniciando com [PASS]/[FLAG].', rev_prompt, confidential, route_level, invoke_fn
+                cfg,
+                reviewer,
+                'Você é o Revisor Adversarial Goldfish (postura padrão: NEEDS WORK até haver prova concreta; diferencie estado visual de comportamento verificado; marque escopo não checado como NOT TESTED). Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...],"not_tested":[...]} ou iniciando com [PASS]/[FLAG].',
+                rev_prompt,
+                confidential,
+                route_level,
+                invoke_fn,
             )
             total_tokens += rti + rto
             con.execute(
@@ -302,17 +336,33 @@ def execute_task(
         if det_ok and rev_passed:
             final_status = "completed"
             break
+        failure_history.append({"round": rnd, "det_ok": det_ok, "det_note": det_note[:200], "review": review_out[:300]})
         sig = hashlib.sha256(review_out.encode("utf-8", errors="ignore")).hexdigest()[:12]
         stagnant_count = stagnant_count + 1 if sig == prev_flag_sig else 0
         prev_flag_sig, feedback = sig, f"{det_note}\n{review_out}".strip()
         if stagnant_count >= 1:
             final_status = "escalated"
+            escalation_reason = "Estagnacao: revisor repetiu o mesmo apontamento"
             break
+
+    escalation_report: dict[str, Any] | None = None
+    if final_status == "escalated":
+        escalation_report = nexus_contracts.build_escalation_report(
+            tid, mode, rounds_used, rounds_limit, escalation_reason, failure_history
+        )
+        con.execute(
+            "INSERT INTO messages (task_id, sender, recipient, kind, body, created_at) VALUES (?, ?, 'coordinator', 'escalation', ?, ?)",
+            (tid, reviewer, json.dumps(escalation_report, ensure_ascii=False), now_iso()),
+        )
+        emit_event(con, tid, "task_escalated", {"reason": escalation_reason, "attempts": rounds_used, "mode": mode})
 
     con.execute("UPDATE tasks SET status = ?, final_output = ?, updated_at = ? WHERE id = ?", (final_status, current_output, now_iso(), tid))
     con.commit()
-    dispatch_notification(cfg, con, tid, final_status, f"Tarefa {tid} ({final_status}) | executor={executor} revisor={reviewer} | custo=$0.00 | tokens={total_tokens}")
-    return {"task_id": tid, "status": final_status, "executor": executor, "reviewer": reviewer, "route_level": route_level, "skills": skills, "total_tokens": total_tokens, "cost_usd": 0.0, "output": current_output}
+    dispatch_notification(cfg, con, tid, final_status, f"Tarefa {tid} ({final_status}) | mode={mode} | executor={executor} revisor={reviewer} | custo=$0.00 | tokens={total_tokens}")
+    result_payload: dict[str, Any] = {"task_id": tid, "status": final_status, "mode": mode, "executor": executor, "reviewer": reviewer, "route_level": route_level, "skills": skills, "total_tokens": total_tokens, "elapsed_seconds": round(time.monotonic() - started_mono, 3), "cost_usd": 0.0, "output": current_output}
+    if escalation_report is not None:
+        result_payload["escalation_report"] = escalation_report
+    return result_payload
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -323,15 +373,18 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("prompt")
     p_run.add_argument("--confidential", action="store_true")
     p_run.add_argument("--max-rounds", type=int, default=None)
+    p_run.add_argument("--max-seconds", type=int, default=None)
     p_run.add_argument("--executor", default=None)
     p_run.add_argument("--reviewer", default=None)
     p_run.add_argument("--verify-cmd", default=None)
     p_run.add_argument("--structured", action="store_true")
     p_run.add_argument("--no-rag", action="store_true")
+    p_run.add_argument("--mode", choices=sorted(nexus_contracts.NEXUS_MODES.keys()), default="sprint")
     p_run.add_argument("--json", action="store_true")
 
     p_res = sub.add_parser("resume", help="Retomar tarefa interrompida do último checkpoint")
     p_res.add_argument("task_id")
+    p_res.add_argument("--max-seconds", type=int, default=None)
     p_res.add_argument("--json", action="store_true")
 
     p_st = sub.add_parser("status", help="Exibir tarefas e estado dos conectores")
@@ -386,12 +439,14 @@ def main(argv: list[str] | None = None) -> int:
                 cfg, con, "" if args.cmd == "resume" else args.prompt,
                 confidential=getattr(args, "confidential", False),
                 max_rounds=getattr(args, "max_rounds", None),
+                max_seconds=getattr(args, "max_seconds", None),
                 executor_override=getattr(args, "executor", None),
                 reviewer_override=getattr(args, "reviewer", None),
                 verify_cmd=getattr(args, "verify_cmd", None),
                 task_id=args.task_id if args.cmd == "resume" else None,
                 structured_output=getattr(args, "structured", False),
                 use_rag=not getattr(args, "no_rag", False),
+                mode=getattr(args, "mode", "sprint"),
             )
         finally:
             con.close()

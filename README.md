@@ -7,19 +7,19 @@ Monorepo de automação, engenharia, otimização de contexto e governança para
 ```text
 agent-toolkit/
 ├── plugins/
-│   ├── civil-suite/       # Submódulo (zNunSei/civil-suite): 6 módulos temáticos em themes/ + scripts compartilhados
+│   ├── civil-suite/       # Submódulo (zNunSei/civil-suite): 6 módulos temáticos em themes/ (inclui QA GIS/drone/BIM-GIS)
 │   ├── windows-optimizer/ # Submódulo (zNunSei/windows-optimizer): diagnóstico, limpeza (/limpar) e rollback
-│   ├── dev-suite/         # rust-engineer, code-graph, design-suite, security-audit e reverse-engineer-anything
-│   ├── video-studio/      # video-director, short-video-studio e social-distribution
+│   ├── dev-suite/         # Submódulo (zNunSei/dev-suite): 3 nichos em themes/ (dev-arquitetura, dev-frontend, dev-seguranca-dados)
+│   ├── media-studio/      # Submódulo (zNunSei/media-studio): 3 nichos em themes/ (media-artes-imagem, media-video, media-distribuicao)
 │   ├── deep-research/     # Pesquisa paralela e literatura científica (scholar_cli.py)
 │   ├── web-extractor/     # Agent Reach, Obscura e Context7 CLI
 │   ├── office-suite/      # WordCraft, GridCraft, DeckCraft, PDFCraft e PhotoCraft
 │   ├── time-ia/           # Painel UI (MCP App) do orquestrador Time IA
 │   ├── memory-explorer/   # Painel UI (MCP App) de busca vetorial e L0/L1/L2
 │   └── quota-watch/       # Painel UI (MCP App) de cotas, tokens e VRAM
-├── llm-router/            # Orquestrador Time IA (custo zero), FreeLLMAPI client, FTS5 ctx_* e decision_router
-├── memory-engine/         # Memória L0/L1/L2 (bank-memory), RAG vetorial local (semantic_recall.py) e ReasoningBank
-├── code-minimalist/       # Filosofia Ponytail, quality_ratchet.py, adversarial_review.py e council_deliberate.py
+├── llm-router/            # Orquestrador Time IA (custo zero, modos NEXUS e teto temporal), FreeLLMAPI, FTS5 ctx_* e decision_router
+├── memory-engine/         # Memória L0/L1/L2 (bank-memory), recuperação pós-compactação, RAG vetorial e ReasoningBank
+├── code-minimalist/       # Filosofia Ponytail (reuse-before-create), quality_ratchet.py, adversarial_review.py e council_deliberate.py
 ├── git-hygiene/           # Conventional commits locais e pre_commit_gate.py
 ├── human-writer/          # Diretriz editorial anti-slop e check_ai_slop.py
 ├── skill-governor/        # Auditoria de segurança (SkillSpector + FreeLLMAPI) e run_skill_evals.py

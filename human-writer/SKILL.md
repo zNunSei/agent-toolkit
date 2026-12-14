@@ -20,7 +20,7 @@ Garante redação técnica natural, substantiva e livre de vícios de linguagem 
 
 - **Catálogo de vícios e léxico banido**: [wikipedia-slop-catalog.md](references/wikipedia-slop-catalog.md)
 - **Sinais visuais de IA em PDF e DOCX**: [visual-anti-slop.md](references/visual-anti-slop.md)
-- **Normas ABNT (trabalhos, relatórios e citações)**: [abnt-document-standards.md](../office-suite/references/abnt-document-standards.md)
+- **Normas ABNT (trabalhos, relatórios e citações)**: [abnt-document-standards.md](../plugins/office-suite/skills/office-suite/references/abnt-document-standards.md)
 - **Comunicação executiva de alto sinal (ADHD / BLUF)**: [executive-communication.md](references/executive-communication.md)
 - **Integração transversal com ferramentas**: [integration-guide.md](references/integration-guide.md)
 

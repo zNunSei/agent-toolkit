@@ -30,17 +30,28 @@
     "civil-inspector": [
       "civil-inspector"
     ],
-    "dev-suite": [
+    "dev-arquitetura": [
       "code-graph",
-      "design-suite",
-      "reverse-engineer-anything",
       "rust-engineer",
-      "security-audit"
+      "db-sre-engineering"
     ],
-    "video-studio": [
+    "dev-frontend": [
+      "design-suite"
+    ],
+    "dev-seguranca-dados": [
+      "security-audit",
+      "reverse-engineer-anything",
+      "software-data-protection"
+    ],
+    "media-artes-imagem": [
+      "media-artes"
+    ],
+    "media-video": [
       "short-video-studio",
-      "social-distribution",
       "video-director"
+    ],
+    "media-distribuicao": [
+      "social-distribution"
     ],
     "windows-optimizer": [
       "limpar",

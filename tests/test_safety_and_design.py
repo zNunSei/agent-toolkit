@@ -11,7 +11,7 @@ from pathlib import Path
 
 TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
 GUARD_SCRIPT = TOOLKIT / "skill-governor" / "scripts" / "validate_tool_call.py"
-DESIGN_SCRIPT = TOOLKIT / "plugins" / "dev-suite" / "skills" / "design-suite" / "scripts" / "extract_design_md.py"
+DESIGN_SCRIPT = TOOLKIT / "plugins" / "dev-suite" / "themes" / "dev-frontend" / "skills" / "design-suite" / "scripts" / "extract_design_md.py"
 FIND_SKILLS_SCRIPT = TOOLKIT / "find-skills" / "scripts" / "find_skills_cli.py"
 AUDIT_SCRIPT = TOOLKIT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
 

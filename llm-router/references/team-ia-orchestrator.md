@@ -19,8 +19,8 @@ O Time IA executa tarefas em segundo plano combinando modelos locais e gratuitos
 # Listar conectores
 python C:\Agentes\tools\cli-generator\scripts\ecosystem.py team connectors
 
-# Executar tarefa com revisão cruzada
-python C:\Agentes\tools\cli-generator\scripts\ecosystem.py team run "Revisar script X" --structured
+# Executar tarefa com revisão cruzada e modo NEXUS (micro|sprint|full)
+python C:\Agentes\tools\cli-generator\scripts\ecosystem.py team run "Revisar script X" --structured --mode sprint
 
 # Executar tarefa sigilosa apenas no Ollama local
 python C:\Agentes\tools\cli-generator\scripts\ecosystem.py team run "Analisar contrato" --confidential
@@ -31,3 +31,7 @@ python C:\Agentes\tools\cli-generator\scripts\ecosystem.py team resume <task_id>
 # Painel web com streaming SSE (porta 3002)
 python C:\Agentes\tools\cli-generator\scripts\ecosystem.py team dashboard --port 3002
 ```
+
+## Modos, handoffs e limites de topologia
+
+Os modos disponíveis via `--mode` são `micro` (até 2 rodadas para tarefa pontual), `sprint` (até 3 rodadas em ciclo Dev↔QA com evidência) e `full` (até 4 rodadas para integração rigorosa). Cada passagem do executor para o revisor grava um contrato `kind='handoff'` na tabela `messages` com critérios e evidência exigida; ao esgotar tentativas ou estagnar, o orquestrador grava `kind='escalation'` com o histórico de falhas e opções de resolução. Para evitar perda de contexto, mantenha cadeias sequenciais em até 5 etapas e fan-out paralelo em até 7 workers, e falhe ou escale explicitamente em vez de truncar campos obrigatórios quando o orçamento de contexto (`max_context_chars`) estourar.

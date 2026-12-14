@@ -57,6 +57,11 @@ def get_staged_entries(repo_path: Path) -> list[tuple[str, str]]:
         return []
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            print(f"Aviso stdout: {exc}", file=sys.stderr)
     parser = argparse.ArgumentParser(description="Universal git pre-commit safety gate.")
     parser.add_argument("--repo", default=".", help="Path to repository root.")
     args = parser.parse_args()
@@ -96,6 +101,8 @@ def main():
                     [sys.executable, str(SLOP_LINTER), str(target_path)],
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     check=False,
                 )
                 if proc.returncode != 0:
@@ -107,6 +114,8 @@ def main():
             ["cargo", "check", "--manifest-path", str(repo / "Cargo.toml")],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
         if check_proc.returncode != 0:
@@ -119,12 +128,6 @@ def main():
         print("\nCorrija os problemas acima antes de realizar o commit.\n")
         return 1
 
-    # Use safe ASCII or reconfigure stdout encoding
-    if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        except OSError as exc:
-            print(f"Aviso stdout: {exc}", file=sys.stderr)
     print(f"[OK] Gate Aprovado: {len(staged_entries)} arquivo(s) verificado(s) com sucesso.")
     return 0
 

@@ -4,3 +4,9 @@
 [submodule "plugins/windows-optimizer"]
 	path = plugins/windows-optimizer
 	url = https://github.com/zNunSei/windows-optimizer.git
+[submodule "plugins/dev-suite"]
+	path = plugins/dev-suite
+	url = https://github.com/zNunSei/dev-suite.git
+[submodule "plugins/media-studio"]
+	path = plugins/media-studio
+	url = https://github.com/zNunSei/media-studio.git

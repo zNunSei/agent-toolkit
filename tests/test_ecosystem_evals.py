@@ -74,17 +74,23 @@ class TestEcosystemEvals(unittest.TestCase):
             self.assertIn("Integração automática (Handoffs)", content, f"{d.name}/SKILL.md missing Handoffs")
 
     def test_eval_plugins_manifest_and_safe_defaults(self):
-        """Every plugin under plugins/ must have valid plugin.json; desktop/heavy plugins stay disabled by default."""
+        """Every plugin under plugins/ (and */themes/) must have valid plugin.json; heavy plugins stay disabled by default."""
         plugins_dir = TOOLKIT / "plugins"
-        for p in plugins_dir.iterdir():
+        candidates = list(plugins_dir.iterdir())
+        for p in list(candidates):
+            themes_dir = p / "themes"
+            if themes_dir.is_dir():
+                candidates.extend(themes_dir.iterdir())
+        for p in candidates:
             manifest = p / "plugin.json"
             if not p.is_dir() or not manifest.is_file():
                 continue
             data = json.loads(manifest.read_text(encoding="utf-8"))
             self.assertIn("name", data, f"{p.name}/plugin.json missing name")
+            self.assertIn("displayName", data, f"{p.name}/plugin.json missing displayName")
             self.assertIn("version", data, f"{p.name}/plugin.json missing version")
-            if p.name == "cua-desktop":
-                self.assertTrue(data.get("disabled", False), "cua-desktop must be disabled by default")
+            if p.name == "cua-desktop" or p.name.startswith(("dev-", "media-")):
+                self.assertTrue(data.get("disabled", False), f"{p.name} must be disabled by default")
 
 
 if __name__ == "__main__":

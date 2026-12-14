@@ -34,7 +34,7 @@ class EcosystemSmokeTests(unittest.TestCase):
         self._run_help("plugins/civil-suite/skills/civil-suite/scripts/infra_calc.py")
 
     def test_check_short_video_help(self):
-        self._run_help("plugins/video-studio/skills/social-distribution/scripts/check_short_video.py")
+        self._run_help("plugins/media-studio/themes/media-distribuicao/skills/social-distribution/scripts/check_short_video.py")
 
     def test_check_ai_slop_help(self):
         self._run_help("human-writer/scripts/check_ai_slop.py")

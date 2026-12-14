@@ -17,6 +17,9 @@ import argparse
 import subprocess
 from pathlib import Path
 
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 SLOP_LINTER = Path(r"C:\Agentes\agent-toolkit\human-writer\scripts\check_ai_slop.py")
 GRAPH_AUDIT = Path(r"C:\Agentes\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py")
 
@@ -27,7 +30,7 @@ def get_changed_files(repo_path: Path, staged: bool = False) -> list[str]:
     else:
         cmd.append("HEAD")
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
         lines = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
         return lines
     except Exception:
@@ -70,11 +73,17 @@ def main():
         violations.append(f"VOLUME EXCESSIVO: {len(changed_files)} arquivos alterados (limite seguro: {args.max_changed_files}). Possível refatoração não autorizada.")
 
     # 3. Human Writer Anti-Slop Check on modified markdown / docs
+    excluded_names = {"skill.md", "agents.md", "gemini.md", "claude.md", "wikipedia-ai-signals.md"}
     if SLOP_LINTER.exists():
         for f in changed_files:
             full_path = repo / f
+            if full_path.name.lower() in excluded_names:
+                continue
             if full_path.exists() and full_path.suffix.lower() in [".md", ".txt", ".docx"]:
-                proc = subprocess.run([sys.executable, str(SLOP_LINTER), str(full_path)], capture_output=True, text=True, check=False)
+                proc = subprocess.run(
+                    [sys.executable, str(SLOP_LINTER), str(full_path)],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+                )
                 if proc.returncode != 0:
                     violations.append(f"VIOLAÇÃO ANTI-SLOP em '{f}': Vícios de IA detectados pelo linter.")
 

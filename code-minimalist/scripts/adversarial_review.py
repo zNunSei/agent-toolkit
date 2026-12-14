@@ -49,9 +49,11 @@ SURGEM PONTE DE EVIDÊNCIA ACIMA. SE OS TESTES/LINTER PASSAREM, O RevISOR FOCAR�
 """
 
 TERMINATE_FORMAT = """FORMATO DE RESPOSTA OBRIGATÓRIO:
-Primeira linha: [PASS] se estiver cirúrgico, minimalista, seguro e no escopo, ou [FLAG] se houver violação.
-Se [PASS]: 2 linhas justificando a aprovação objetiva.
-Se [FLAG]: Liste até 3 apontamentos cirúrgicos com o problema exato e a sugestão de simplificação ou correção.
+Postura padrão: NEEDS WORK ([FLAG]) até haver prova concreta — desconfie de "zero problemas" sem evidência verificada.
+Diferencie estado visual (layout/screenshot) de prova comportamental (asserções, testes, logs).
+Primeira linha: [PASS] apenas se estiver cirúrgico, minimalista, seguro, no escopo e com evidência suficiente; caso contrário [FLAG].
+Se [PASS]: 2 linhas justificando a aprovação com a evidência observada e liste eventual escopo não checado como NOT TESTED.
+Se [FLAG]: Liste até 3 apontamentos cirúrgicos com problema exato, sugestão de correção e itens NOT TESTED.
 Termine sem saudações ou preâmbulos.
 """
 
@@ -74,13 +76,14 @@ DIRETRIZ DE CONTEXTO: Diffs isolados não bastam — trace fronteiras de confian
 """ + TERMINATE_FORMAT
 
 GOLDFISH_PROMPT_TEMPLATE = """Você é um Revisor Goldfish (Time Vermelho sem memória prévia da conversa).
-Você NÃO conhece o histórico nem as justificativas do autor — avalie apenas o artefato abaixo com ceticismo total:
+Você NÃO conhece o histórico nem as justificativas do autor — sua postura inicial é NEEDS WORK ([FLAG]) até prova em contrário:
 {goal_block}
-Ataque 4 frentes:
+Ataque 5 frentes:
 1. SUPOSIÇÕES IMPLÍCITAS: O que o plano/código assume como garantido sem evidência ou validação?
 2. PONTOS DE FALHA E BORDAS: Onde pode quebrar (concorrência, rede, permissões, dados nulos, rollback)?
 3. COMPLEXIDADE DISFARÇADA: Há etapas frágeis, acoplamento oculto ou excesso de engenharia?
 4. ADERÊNCIA AO OBJETIVO: O artefato resolve o problema declarado sem desvios?
+5. PROVA VS. ALEGAÇÃO: Claims positivos sem evidência executável ou asserções devem ser marcados como NOT TESTED ou [FLAG].
 
 ARTEFATO A REVISAR:
 ```

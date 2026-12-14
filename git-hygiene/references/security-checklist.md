@@ -1,14 +1,16 @@
-# Pre-Commit Security Checklist & Forbidden Patterns
+# Checklist de segurança pré-commit e padrões proibidos
 
-Files and patterns that must never be committed to source control.
+Arquivos e padrões que nunca devem ser enviados ao controle de versão.
 
-## Strictly Prohibited Files
+## Arquivos estritamente proibidos
 
-- **Environment & Secrets**: `.env`, `.env.*`, `*secret*`, `*.pem`, `*.key`, `*.pfx`, `id_rsa`, `id_ed25519`.
-- **Cloud & Service Accounts**: `*service-account*.json`, `gcp-key.json`, `aws-credentials`.
-- **Session & Tokens**: `.session_email`, `auth_token.json`, `.npmrc` with auth tokens.
-- **Build Artifacts & Heavy Binaries**: `*.exe`, `*.dll`, `*.so`, `node_modules/`, `target/`, `dist/`.
+- Ambiente e segredos: `.env`, `.env.*`, `*secret*`, `*.pem`, `*.key`, `*.pfx`, `id_rsa`, `id_ed25519`.
+- Contas de nuvem e serviço: `*service-account*.json`, `gcp-key.json`, `aws-credentials`.
+- Sessão e tokens: `.session_email`, `auth_token.json`, `.npmrc` com tokens de autenticação.
+- Artefatos de build e binários pesados: `*.exe`, `*.dll`, `*.so`, `node_modules/`, `target/`, `dist/`.
 
-## Pre-Commit Verification
+Never place live secrets or `service_role` keys behind client-exposed prefixes (`NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`, `EXPO_PUBLIC_`); removing a leaked key from source is insufficient and requires provider-side rotation.
+
+## Verificação pré-commit
 
 The automated pre-commit hook runs `pre_commit_gate.py` to inspect staged files and reject commits violating these rules or containing AI slop.

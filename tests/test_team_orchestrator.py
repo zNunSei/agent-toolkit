@@ -231,6 +231,88 @@ class TeamOrchestratorTests(unittest.TestCase):
         finally:
             con.close()
 
+    def test_nexus_handoff_escalation_and_modes(self):
+        con = orch.init_db(Path(self.cfg["db_path"]))
+        try:
+            probe = lambda cfg, name: (name in ("ollama", "freellmapi"), "online")
+            round_n = {"n": 0}
+
+            def always_flag_invoke(cfg, connector, sys_p, user_p, confidential, level):
+                if "Revisor" in sys_p:
+                    round_n["n"] += 1
+                    return (f"[FLAG]\nFalha distinta na rodada {round_n['n']}.", 10, 5, "smart")
+                return (f"Entrega parcial {round_n['n']}", 10, 5, "qwen2.5-coder:7b")
+
+            res = orch.execute_task(
+                self.cfg,
+                con,
+                "Validar contrato NEXUS com falha persistente",
+                mode="micro",
+                executor_override="ollama",
+                reviewer_override="freellmapi",
+                use_rag=False,
+                invoke_fn=always_flag_invoke,
+                probe_fn=probe,
+            )
+            self.assertEqual(res["status"], "escalated")
+            self.assertEqual(res["mode"], "micro")
+            self.assertEqual(round_n["n"], 2)  # micro mode caps at 2 rounds
+            self.assertIn("escalation_report", res)
+            self.assertEqual(res["escalation_report"]["schema"], "nexus-escalation/v1")
+            self.assertEqual(res["escalation_report"]["attempts_exhausted"], "2/2")
+
+            handoffs = con.execute("SELECT body FROM messages WHERE task_id = ? AND kind = 'handoff'", (res["task_id"],)).fetchall()
+            escalations = con.execute("SELECT body FROM messages WHERE task_id = ? AND kind = 'escalation'", (res["task_id"],)).fetchall()
+            self.assertEqual(len(handoffs), 2)
+            self.assertEqual(len(escalations), 1)
+            self.assertEqual(json.loads(handoffs[0]["body"])["schema"], "nexus-handoff/v1")
+        finally:
+            con.close()
+
+    def test_wall_clock_budget_pauses_and_resumes(self):
+        from unittest.mock import patch
+
+        con = orch.init_db(Path(self.cfg["db_path"]))
+        try:
+            probe = lambda cfg, name: (name in ("ollama", "freellmapi"), "online")
+
+            def ok_invoke(cfg, connector, sys_p, user_p, confidential, level):
+                if "Revisor" in sys_p:
+                    return ("[PASS] Verificado", 8, 4, "smart")
+                return ("Codigo implementado", 12, 6, "qwen2.5-coder:7b")
+
+            with patch("team_orchestrator.time.monotonic", side_effect=[0.0, 0.0, 200.0, 200.0]):
+                paused = orch.execute_task(
+                    self.cfg,
+                    con,
+                    "Testar orcamento temporal wall-clock",
+                    mode="micro",
+                    max_seconds=120,
+                    executor_override="ollama",
+                    reviewer_override="freellmapi",
+                    use_rag=False,
+                    invoke_fn=ok_invoke,
+                    probe_fn=probe,
+                )
+            self.assertEqual(paused["status"], "paused")
+            self.assertEqual(paused["elapsed_seconds"], 200.0)
+            ev = con.execute("SELECT payload FROM events WHERE task_id = ? AND kind = 'task_paused_budget'", (paused["task_id"],)).fetchone()
+            self.assertIsNotNone(ev)
+            self.assertIn("wall_clock", ev["payload"])
+
+            resumed = orch.execute_task(
+                self.cfg,
+                con,
+                "",
+                task_id=paused["task_id"],
+                use_rag=False,
+                invoke_fn=ok_invoke,
+                probe_fn=probe,
+            )
+            self.assertEqual(resumed["status"], "completed")
+        finally:
+            con.close()
+
 
 if __name__ == "__main__":
     unittest.main()

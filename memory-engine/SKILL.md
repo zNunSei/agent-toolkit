@@ -26,6 +26,7 @@ Consulte apenas o guia necessário para a operação:
 | Escrita e atualização | [`references/memory-bank/writer.md`](references/memory-bank/writer.md) | Registro incremental de decisões e progresso |
 | Templates base | [`references/memory-bank/templates.md`](references/memory-bank/templates.md) | Modelos de documentos por projeto |
 | Regras avançadas | [`references/memory-bank/advanced-rules.md`](references/memory-bank/advanced-rules.md) | Higiene, particionamento e limites de tamanho |
+| Recuperação pós-compactação | [`references/memory-bank/compaction-recovery.md`](references/memory-bank/compaction-recovery.md) | Checkpoints em `progress.md` e Fast Track pós-`/compact` |
 | Prompt de leitura | [`references/memory-bank/memory-reader-prompt.md`](references/memory-bank/memory-reader-prompt.md) | Recuperação direcionada de fatos do projeto |
 
 ---

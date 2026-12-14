@@ -15,6 +15,7 @@ Scans project markers to configure tailored Antigravity automations, hooks, rule
 - **Skill design standards**: [skills-reference.md](references/skills-reference.md)
 - **Subagents and swarms**: [subagents-swarms.md](references/subagents-swarms.md)
 - **Marketplace plugins**: [plugins-marketplace.md](references/plugins-marketplace.md)
+- **Automation governance**: [automation-governance.md](references/automation-governance.md)
 
 ## Fast-Path CLI Tools
 

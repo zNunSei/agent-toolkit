@@ -23,6 +23,9 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 def is_port_open(host: str, port: int, timeout: float = 0.8) -> bool:
     try:
         with socket.create_connection((host, port), timeout=timeout):
@@ -164,7 +167,7 @@ def audit_skills_integrity() -> dict:
         "code-graph",
         "design-suite",
         "office-suite",
-        "civil-suite",
+        "civil-infra",
         "human-writer",
         "memory-engine",
         "token-compressor",
