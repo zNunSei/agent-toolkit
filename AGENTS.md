@@ -15,7 +15,7 @@
 ## 2. Padrões Invioláveis
 - **Ponytail (`code-minimalist`)**: Menor diff completo; sem single-use ou abstrações especulativas. Loop: lint → testes → smoke → ratchet → diff/cred scan.
 - **Human Writer (`human-writer`)**: Enciclopédico, sem buzzwords IA, verbos copulativos, sem paralelismos negativos, sentence case PT-BR.
-- **LLM Router (`llm-router`)**: Pesado → FreeLLMAPI (3001) + stacked (`Headroom`+`RTK`+`Caveman`) ou Ollama 7B local (sigilo), logado em `tokens.db`/`freeapi.db`:
+- **LLM Router (`llm-router`)**: Antigravity segue como **cérebro** (decisão, arquitetura, edição, verificação final); delegue ao `FreeLLMAPI` (`:3001`, que sobe `agx` `:18080` e faz fallback → nuvem → Ollama) com `--compress stacked` toda tarefa de **volume/apoio**: leitura/síntese `>200` linhas, logs, revisão/2ª opinião, rascunhos longos, testes/boilerplate e traduções (`--model smart`; `--model fast` p/ triagem; Ollama local se sigilo):
   `python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."`
   FreeLLMAPI **nunca** parado auto (daemon compartilhado). Zero APIs pagas no orquestrador (`team`).
 - **CLI-First**: CLI > MCP. MCP só bidirecional persistente (`omnibridge`).

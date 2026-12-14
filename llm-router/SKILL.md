@@ -9,8 +9,8 @@ Delegates heavy reasoning, code generation, and analysis to the local FreeLLMAPI
 
 ## Quota-Saving Rules
 
-- **Complexity-Aware Routing**: Use `--model fast` for short triage/extraction (`< 10k chars`) and `--model smart` for deep reasoning, code review, or large contexts (`>= 10k chars`), always with `--compress stacked`. Use `--terse` for ultra-concise Caveman/ASD-STE100 output in internal triage/extraction calls.
-- **Default Delegation**: Delegate heavy reasoning, drafting, code generation, and long file analysis to FreeLLMAPI.
+- **Complexity-Aware Routing**: Use `--model fast` for short triage/extraction (`< 10k chars`) and `--model smart` for deep reasoning, code review, architecture planning, multi-file diff analysis, or large contexts (`>= 10k chars`), always with `--compress stacked`. Use `--terse` for ultra-concise Caveman/ASD-STE100 output in internal triage/extraction calls.
+- **Default Delegation**: Delegate heavy reasoning, code review, drafting, refactoring plans, and long file analysis (`> 200` lines) to `call_freellmapi.py` (which auto-starts `FreeLLMAPI` `:3001` and `agx` `:18080` when logged in, falling back cleanly to cloud providers and local `Ollama`).
 - **Model Reporting**: Always report which model/provider executed the task via `routed_via`.
 - **Multi-Chat Safety**: Never kill or stop the shared server process automatically.
 

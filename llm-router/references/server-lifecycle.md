@@ -11,5 +11,5 @@ Operating rules for the shared FreeLLMAPI background server process.
 ## 2. Preventing "1 task remaining" Hangs
 
 - "1 task remaining" occurs when an agent runs `run_command` with `IsDaemon: true` or exceeds `WaitMsBeforeAsync`, leaving an unmonitored task in Antigravity.
-- `call_freellmapi.py` automatically spawns the server as an independent Windows detached process (`DETACHED_PROCESS`).
+- `call_freellmapi.py` automatically spawns the server as an independent Windows detached process (`DETACHED_PROCESS`), and also starts the local `agx` gateway (`127.0.0.1:18080`) in the background when `~/.config/agx/cookie.txt` is present.
 - It never attaches to Antigravity's task monitor and finishes well within synchronous wait limits (`WaitMsBeforeAsync: 10000`).

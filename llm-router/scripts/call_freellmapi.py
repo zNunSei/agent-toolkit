@@ -41,6 +41,9 @@ NODE_EXE = FREELLMAPI_DIR / ".tools" / "node" / "node.exe"
 SERVER_ENTRY = FREELLMAPI_DIR / "server" / "dist" / "index.js"
 PID_FILE = FREELLMAPI_DIR / ".freellmapi.pid"
 DEFAULT_PORT = 3001
+AGX_PORT = 18080
+AGX_ENTRY = Path(r"C:\Agentes\tools\agx\bin\agx")
+AGX_HOME = Path.home() / ".config" / "agx"
 HEADROOM_PROXY_PORT = 8787
 
 # --- Headroom Context Compression Engine ---
@@ -239,6 +242,38 @@ def ensure_server_running(port: int) -> None:
     raise RuntimeError(f"FreeLLMAPI server did not start on port {port} within 10s.")
 
 
+def ensure_agx_gateway(port: int = AGX_PORT) -> bool:
+    """Best-effort auto-start for the local agx gateway when logged in."""
+    if is_port_open("127.0.0.1", port):
+        return True
+    if not AGX_ENTRY.exists() or not (AGX_HOME / "cookie.txt").exists():
+        return False
+    flags = (
+        getattr(subprocess, "DETACHED_PROCESS", 0)
+        | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    )
+    log_path = AGX_HOME / "gateway.log"
+    try:
+        AGX_HOME.mkdir(parents=True, exist_ok=True)
+        with log_path.open("ab") as log_fh:
+            proc = subprocess.Popen(
+                [sys.executable, str(AGX_ENTRY), "gateway", "start", "--host", "127.0.0.1", "--port", str(port)],
+                stdin=subprocess.DEVNULL,
+                stdout=log_fh,
+                stderr=log_fh,
+                creationflags=flags,
+            )
+        (AGX_HOME / "gateway.pid").write_text(f"{proc.pid}\n", encoding="utf-8")
+    except OSError:
+        return False
+    for _ in range(16):
+        time.sleep(0.25)
+        if is_port_open("127.0.0.1", port):
+            return True
+    return is_port_open("127.0.0.1", port)
+
+
 # --- Model Combo Normalization ---
 
 MODEL_ALIASES = {
@@ -377,6 +412,7 @@ def main() -> int:
 
     if is_local_target:
         ensure_server_running(port)
+        ensure_agx_gateway()
 
     api_key = load_env_value("FREELLMAPI_API_KEY")
     if not api_key:

@@ -313,6 +313,17 @@ class TeamOrchestratorTests(unittest.TestCase):
         finally:
             con.close()
 
+    def test_ensure_agx_gateway_guard_and_open_port(self):
+        from unittest.mock import patch
+        import call_freellmapi as cf
+
+        with patch.object(cf, "is_port_open", return_value=True):
+            self.assertTrue(cf.ensure_agx_gateway(18080))
+        with patch.object(cf, "is_port_open", return_value=False), patch.object(
+            cf, "AGX_HOME", self.tmp_path / "missing_agx"
+        ):
+            self.assertFalse(cf.ensure_agx_gateway(18080))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -62,7 +62,7 @@ python C:\Agentes\tools\cli-generator\scripts\ecosystem.py audit
 
 ## 4. Orquestrador Time IA e painéis UI
 
-O orquestrador `llm-router/scripts/team_orchestrator.py` roteia tarefas entre o FreeLLMAPI (`localhost:3001`), o Ollama local (`localhost:11434`, incluindo `--confidential`) e a cota do plano Antigravity. Ele aplica revisão cruzada Goldfish, checagens determinísticas, RAG vetorial e política estrita `"paid_apis_allowed": false`.
+O orquestrador `llm-router/scripts/team_orchestrator.py` roteia tarefas entre o FreeLLMAPI (`localhost:3001`, com auto-start opcional do gateway `agx` na porta `18080`), o Ollama local (`localhost:11434`, incluindo `--confidential`) e a cota do plano Antigravity. Ele aplica revisão cruzada Goldfish, checagens determinísticas, RAG vetorial e política estrita `"paid_apis_allowed": false`.
 
 Os painéis UI nativos (MCP Apps) `time-ia`, `memory-explorer`, `quota-watch` e `civil-inspector` abrem na barra lateral do Antigravity sem consumo externo de API.
 
