@@ -323,6 +323,12 @@ class TeamOrchestratorTests(unittest.TestCase):
             cf, "AGX_HOME", self.tmp_path / "missing_agx"
         ):
             self.assertFalse(cf.ensure_agx_gateway(18080))
+        with patch.object(cf, "is_port_open", return_value=True):
+            self.assertTrue(cf.ensure_gemini_app2api(18989))
+        with patch.object(cf, "is_port_open", return_value=False), patch.object(
+            cf, "GEMINI_APP_HOME", self.tmp_path / "missing_gapp"
+        ):
+            self.assertFalse(cf.ensure_gemini_app2api(18989))
 
 
 if __name__ == "__main__":
