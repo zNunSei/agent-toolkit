@@ -10,7 +10,7 @@ Busca, avalia e instala pacotes de skills abertas do ecossistema comunitário (`
 ## Diretrizes de Operação
 
 - **Consulta Transparente**: Apresente volume de downloads, organização de origem e objetivo prático.
-- **Segurança Obrigatória**: Nenhuma skill externa é instalada diretamente; toda inclusão passa pelo `skill-governor`.
+- **Segurança Obrigatória**: Nenhuma skill externa é instalada diretamente; toda inclusão passa pelo `skill-security`.
 - **Arquitetura Hub**: Skills baixadas são reorganizadas no padrão enxuto (Hub & Modular References).
 
 ## Referências Modulares
@@ -28,6 +28,6 @@ python C:\Agentes\agent-toolkit\find-skills\scripts\find_skills_cli.py install <
 ```
 
 ## Integração automática (Handoffs)
-- **Auditoria obrigatória de confiabilidade**: toda skill candidata deve ser validada contra `references/evaluation-criteria.md` (reputação, origem, downloads) e auditada por `skill-governor` (`audit_with_freellmapi.py`). Rejeitar imediatamente qualquer veredito `BLOCKED`.
+- **Auditoria obrigatória de confiabilidade**: toda skill candidata deve ser validada contra `references/evaluation-criteria.md` (reputação, origem, downloads) e auditada por `skill-security` (`audit_with_freellmapi.py`). Rejeitar imediatamente qualquer veredito `BLOCKED`.
 - **Padronização pós-aprovação**: adaptar ao padrão Hub (`human-writer` + `code-minimalist`) e adicionar a seção `## Integração automática (Handoffs)` conectando-a às demais skills.
 - **Registro**: salvar apenas em `C:\Agentes\agent-toolkit`, rodar `setup.ps1` e versionar via `git-hygiene`.

@@ -21,13 +21,13 @@ Tolerância zero a inchaço de prompt. Arquivos de manifesto devem permanecer en
 - `scripts/`: comandos utilitários executáveis em Python.
 - As skills residem em `C:\Agentes\agent-toolkit\<nome>` e são registradas em `~/.gemini/config/skills.json`.
 
-## Governança e descoberta de skills (`skill-governor` e `find-skills`)
+## Governança e descoberta de skills (`skill-security` e `find-skills`)
 Para consultar pacotes no catálogo aberto comunitário:
 `python C:\Agentes\agent-toolkit\find-skills\scripts\find_skills_cli.py find <termo>`
 A instalação ocorre com auditoria de segurança prévia:
 `python C:\Agentes\agent-toolkit\find-skills\scripts\find_skills_cli.py install <owner/repo@skill>`
 Antes de ativar qualquer skill externa, execute a auditoria semântica:
-`python C:\Agentes\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py <caminho_da_skill>`
+`python C:\Agentes\agent-toolkit\skill-security\scripts\audit_with_freellmapi.py <caminho_da_skill>`
 O código de novas skills permanece bloqueado até o parecer `APPROVE`.
 
 ## Minimalismo e filosofia Ponytail (`code-minimalist`)

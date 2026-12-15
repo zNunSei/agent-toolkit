@@ -1,9 +1,9 @@
 ---
-name: skill-governor
+name: skill-security
 description: Review AI agent skills before installation using NVIDIA SkillSpector and source-aware semantic review. Use when asked whether a skill or downloaded skill folder is safe, trustworthy, installable, over-permissioned, or malicious, or when scanning skills with skillspector or skill-inspector.
 ---
 
-# Skill Governor
+# Skill Security
 
 Audits third-party AI agent skills and plugins before installation to prevent malicious execution, data exfiltration, and excessive permissions.
 
@@ -19,19 +19,19 @@ Audits third-party AI agent skills and plugins before installation to prevent ma
 
 ```bash
 # Semantic audit via local FreeLLMAPI (zero external quota)
-python C:\Agentes\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py <skill_folder_or_skill.md>
+python C:\Agentes\agent-toolkit\skill-security\scripts\audit_with_freellmapi.py <skill_folder_or_skill.md>
 
 # Check environment readiness, hooks JSON, and MCP placeholders
 ecosystem audit --verbose
 
 # Test PreToolUse destructive-command safety hook
-echo '{"tool_args":{"CommandLine":"rm -rf /"}}' | python C:\Agentes\agent-toolkit\skill-governor\scripts\validate_tool_call.py --strict-exit
+echo '{"tool_args":{"CommandLine":"rm -rf /"}}' | python C:\Agentes\agent-toolkit\skill-security\scripts\validate_tool_call.py --strict-exit
 
 # Check candidate skill lexical overlap (8-shingles) against catalog
 python C:\Agentes\agent-toolkit\scripts\audit_ecosystem.py --check-dupes <skill_folder_or_skill.md>
 
 # Forge a new secure skill scaffold adhering to hub standards
-python C:\Agentes\agent-toolkit\skill-governor\scripts\forge_skill.py <nome-da-skill>
+python C:\Agentes\agent-toolkit\skill-security\scripts\forge_skill.py <nome-da-skill>
 ```
 
 ## Audit Protocol

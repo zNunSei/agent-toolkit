@@ -7,7 +7,7 @@
     "llm-router",
     "memory-engine",
     "rtk",
-    "skill-governor",
+    "skill-security",
     "token-compressor",
     "find-skills"
   ],

@@ -22,7 +22,7 @@ agent-toolkit/
 ├── code-minimalist/       # Filosofia Ponytail (reuse-before-create), quality_ratchet.py, adversarial_review.py e council_deliberate.py
 ├── git-hygiene/           # Conventional commits locais e pre_commit_gate.py
 ├── human-writer/          # Diretriz editorial anti-slop e check_ai_slop.py
-├── skill-governor/        # Auditoria de segurança (SkillSpector + FreeLLMAPI) e run_skill_evals.py
+├── skill-security/        # Auditoria de segurança (SkillSpector + FreeLLMAPI) e run_skill_evals.py
 ├── token-compressor/      # Headroom SmartCrusher e compressão empilhada
 ├── rtk/                   # Rust Token Killer (compactação de stdout/stderr)
 ├── find-skills/           # Busca e auditoria prévia de skills externas

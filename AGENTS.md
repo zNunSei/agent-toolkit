@@ -19,7 +19,7 @@
   `python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."`
   FreeLLMAPI **nunca** parado auto (daemon compartilhado). Zero APIs pagas no orquestrador (`team`).
 - **CLI-First**: CLI > MCP. MCP só bidirecional persistente (`omnibridge`).
-- **Skill Onboarding**: Ver `agent-toolkit/references/onboarding-and-audit.md`: `skill-governor` (`audit_with_freellmapi.py`/`skillspector`) → `SKILL.md` (`✂️` se >2KB)+`references/`+handoffs → `skill-triggers.json`+`skill-index.json` → `setup.ps1`, commit, push.
+- **Skill Onboarding**: Ver `agent-toolkit/references/onboarding-and-audit.md`: `skill-security` (`audit_with_freellmapi.py`/`skillspector`) → `SKILL.md` (`✂️` se >2KB)+`references/`+handoffs → `skill-triggers.json`+`skill-index.json` → `setup.ps1`, commit, push.
 - **Memória L0/L1/L2 (`memory-engine`)**: Leia `.abstract.md` (L0) e `.overview.md` (L1) antes de L2. `ecosystem index-memory` atualiza; `ecosystem ratchet` valida.
 - **Postura**: Opine, desafie; direto primeiro; discrição pessoal; **zero edição silenciosa de `AGENTS.md`**.
 

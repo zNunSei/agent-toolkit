@@ -1,8 +1,8 @@
-# Critérios de Avaliação e Reputação de Skills
+# Critérios de avaliação e reputação de skills
 
 Diretrizes para seleção e triagem de pacotes abertos no catálogo comunitário.
 
-## Critérios de Seleção
+## Critérios de seleção
 
 1. **Volume de Instalações**:
    - Mais de 1.000 instalações: pacote considerado maduro e estável.
@@ -15,4 +15,4 @@ Diretrizes para seleção e triagem de pacotes abertos no catálogo comunitário
 
 3. **Arquitetura e Segurança**:
    - Não instalar skills que requeiram execução com privilégios de administrador sem justificativa expressa.
-   - Toda instalação passa obrigatoriamente pela auditoria do `skill-governor` antes de ser incorporada ao `agent-toolkit`.
+   - Toda instalação passa obrigatoriamente pela auditoria do `skill-security` antes de ser incorporada ao `agent-toolkit`.

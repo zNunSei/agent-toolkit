@@ -55,7 +55,7 @@ class EcosystemSmokeTests(unittest.TestCase):
         self._run_help("plugins/civil-suite/skills/civil-suite/scripts/opencad_cli.py", ["status", "--json"])
 
     def test_skill_evals_validate(self):
-        self._run_help("skill-governor/scripts/run_skill_evals.py", ["--validate-only", "--json"])
+        self._run_help("skill-security/scripts/run_skill_evals.py", ["--validate-only", "--json"])
 
     def test_outcome_ledger_due_reviews(self):
         distill = ROOT / "memory-engine" / "scripts" / "distill_trajectory.py"

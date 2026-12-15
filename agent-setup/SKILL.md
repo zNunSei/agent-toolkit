@@ -29,12 +29,12 @@ python C:\Agentes\agent-toolkit\agent-setup\scripts\detect_stack.py [caminho_do_
 1. Execute `detect_stack.py` to identify languages, linters, testing frameworks, and ORMs.
 2. Formulate 1-2 highest-impact automations per relevant category.
 3. Apply Ponytail minimalism: recommend the smallest set of automations that eliminates daily friction.
-4. If proposing third-party skills, audit them with `skill-governor` before configuration.
+4. If proposing third-party skills, audit them with `skill-security` before configuration.
 5. Keep `.agents/` out of project `.gitignore` when Antigravity must index local rules/hooks; use `.git/info/exclude` to keep it untracked without disabling discovery.
 6. Before modifying `mcp_config.json`, create a timestamped backup and never overwrite existing servers without explicit confirmation.
 7. Present the plan using the standardized report structure in [skills-reference.md](references/skills-reference.md).
 
 ## Integração automática (Handoffs)
 - **Mapeamento estrutural**: acionar `code-graph` quando o repositório precisar de análise de dependências ou detecção de god nodes.
-- **Busca e auditoria de skills**: redirecionar descoberta para `find-skills` e validação obrigatória de segurança/confiabilidade para `skill-governor`.
+- **Busca e auditoria de skills**: redirecionar descoberta para `find-skills` e validação obrigatória de segurança/confiabilidade para `skill-security`.
 - **Redação e enxugamento**: formatar regras e planos com `human-writer` e `code-minimalist`, e versionar via `git-hygiene`.

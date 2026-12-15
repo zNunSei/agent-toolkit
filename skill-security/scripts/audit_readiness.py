@@ -162,7 +162,7 @@ def audit_skills_integrity() -> dict:
 
     essential_skills = [
         "llm-router",
-        "skill-governor",
+        "skill-security",
         "code-minimalist",
         "code-graph",
         "design-suite",
@@ -258,7 +258,7 @@ def audit_linters_and_quality() -> dict:
         details["quality_ratchet"] = {"status": "WARN", "info": "quality_ratchet.py missing"}
 
     # 3. PreToolUse safety hook + Antigravity hooks JSON validation (ag-kit doctor pattern)
-    safety_hook = Path(r"C:\Agentes\agent-toolkit\skill-governor\scripts\validate_tool_call.py")
+    safety_hook = Path(r"C:\Agentes\agent-toolkit\skill-security\scripts\validate_tool_call.py")
     hooks_files = [
         Path.home() / ".gemini" / "config" / "hooks.json",
         Path(r"C:\Agentes\agent-toolkit\.agents\hooks.json"),

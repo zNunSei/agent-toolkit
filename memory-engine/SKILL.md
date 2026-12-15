@@ -1,7 +1,7 @@
 ---
 name: memory-engine
 description: >-
-  Motor de memória declarativa e destilação de heurísticas entre sessões para agentes de código (100% local e gratuito).
+  Motor de memória declarativa e destilação de heurísticas entre sessões para agentes de código (100% local e gratuito, com ranking BM25 + recência + uso, deduplicação por hash SHA-256 e frontmatter tipado em Markdown como fonte única de verdade).
   Use para resgatar histórico de decisões ("já corrigimos isso?", "como foi configurado X?"), consultar camadas L0/L1/L2
   em C:\Agentes\bank-memory, inicializar bancos de memória de projetos ou destilar trajetórias de raciocínio via FreeLLMAPI.
 allowed-tools:
@@ -90,8 +90,9 @@ powershell -ExecutionPolicy Bypass -File C:\Agentes\agent-toolkit\memory-engine\
 
 ---
 
-## 3. Diretriz de consulta progressiva
+## 3. Diretriz de consulta progressiva e anti-padrões
 Leia primeiro `.abstract.md` (**L0**) e `.overview.md` (**L1**) antes de abrir arquivos Markdown completos (**L2**) em `C:\Agentes\bank-memory`. Após registrar decisões ou trajetórias, atualize os índices com `ecosystem index-memory` e sincronize no GitHub privado com `ecosystem sync`.
+- **Anti-padrão (bancos vetoriais/gateways externos)**: evite instalar bancos vetoriais pesados ou gateways redundantes (ex.: `AmoyLab/Unla`); mantenha a busca BM25/semântica em Python stdlib + `semantic_recall.py`.
 
 ## 4. Integração automática (Handoffs)
 - **Redação limpa**: aplicar `human-writer` ao registrar ADRs, resumos e trajetórias em `bank-memory`.

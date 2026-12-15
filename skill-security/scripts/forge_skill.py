@@ -86,7 +86,7 @@ def main():
     print(f"Skill '{args.name}' scaffolded at: {skill_dir} seguindo o padrao Hub & Modular References.")
 
     # Run audit
-    audit_script = Path(r"C:\Agentes\agent-toolkit\skill-governor\scripts\audit_with_freellmapi.py")
+    audit_script = Path(r"C:\Agentes\agent-toolkit\skill-security\scripts\audit_with_freellmapi.py")
     if audit_script.exists():
         print("Running security audit via SkillSpector + FreeLLMAPI...")
         subprocess.run([sys.executable, str(audit_script), str(skill_dir)], check=False)

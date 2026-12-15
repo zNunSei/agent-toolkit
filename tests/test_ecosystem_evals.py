@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 TOOLKIT = Path(r"C:\Agentes\agent-toolkit")
-GUARD_SCRIPT = TOOLKIT / "skill-governor" / "scripts" / "validate_tool_call.py"
+GUARD_SCRIPT = TOOLKIT / "skill-security" / "scripts" / "validate_tool_call.py"
 AGENTS_MD = TOOLKIT / "AGENTS.md"
 
 

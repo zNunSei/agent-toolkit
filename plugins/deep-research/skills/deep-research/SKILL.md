@@ -20,9 +20,9 @@ Act as a lead researcher orchestrating parallel subagents to investigate a compl
 4. **Resolve gaps and avoid straggler stalls**: read findings as they arrive. If most subagents finish and one track stalls, cancel the stalled worker and move on. Run one targeted follow-up pass only if important gaps remain, and spawn a fresh verification subagent only for high-stakes or data-heavy reports.
 5. **Synthesize**: organize findings using the 4-block map and confidence-ceiling discipline in [evidence-synthesis.md](references/evidence-synthesis.md) (*Well-established*, *Contested*, *Single-study only*, *Evidence gap*), disclose search boundaries, and write the final report to the session Artifact Directory Path when available (or reply directly in headless runs) with inline clickable citations, a 2-sentence top-line summary, and an Unresolved section. For architectural or strategic comparisons, label key claims with `FACT`, `INFERENCE`, `ASSUMPTION`, or `UNKNOWN` and state explicit `kill criteria`. When writing an artifact, keep chat output to a short pointer and key decisions.
 
-## Pesquisa científica e verificação de citações
+## Pesquisa científica e verificação de citações (Scholar-First)
 
-Para levantamentos acadêmicos, preprints e checagem de referências (OpenAlex, arXiv e Crossref), use `ecosystem scholar` (detalhes em [scientific-literature.md](references/scientific-literature.md)):
+Para levantamentos acadêmicos, preprints e checagem de referências (OpenAlex, arXiv e Crossref), priorize `ecosystem scholar` (CLI-first via `scholar_cli.py`) em vez de servidores MCP acadêmicos pesados (detalhes em [scientific-literature.md](references/scientific-literature.md)):
 
 ```powershell
 ecosystem scholar openalex "asphalt pavement rutting" --limit 5

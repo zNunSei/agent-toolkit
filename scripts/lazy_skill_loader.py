@@ -23,7 +23,7 @@ SKILLS_JSON_PATH = Path.home() / ".gemini" / "config" / "skills.json"
 
 CORE_SKILLS = {
     "agent-setup", "code-minimalist", "git-hygiene", "human-writer",
-    "llm-router", "memory-engine", "rtk", "skill-governor",
+    "llm-router", "memory-engine", "rtk", "skill-security",
     "token-compressor", "find-skills",
 }
 

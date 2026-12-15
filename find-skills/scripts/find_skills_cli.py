@@ -2,7 +2,7 @@
 """
 Find Skills CLI Helper (`find_skills_cli.py`)
 Discovers, verifies, and installs open agent skills from skills.sh / GitHub
-into the C:\\Agentes\\agent-toolkit ecosystem with automated skill-governor audit.
+into the C:\\Agentes\\agent-toolkit ecosystem with automated skill-security audit.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 
 TOOLKIT_ROOT = Path(r"C:\Agentes\agent-toolkit")
 SETUP_SCRIPT = TOOLKIT_ROOT / "setup.ps1"
-AUDIT_SCRIPT = TOOLKIT_ROOT / "skill-governor" / "scripts" / "audit_with_freellmapi.py"
+AUDIT_SCRIPT = TOOLKIT_ROOT / "skill-security" / "scripts" / "audit_with_freellmapi.py"
 
 PACKAGE_DESCRIPTOR_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*(?:@[A-Za-z0-9][A-Za-z0-9._-]*)?$")
 SKILL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -106,7 +106,7 @@ def cmd_find(args: argparse.Namespace) -> int:
 
 
 def cmd_install(args: argparse.Namespace) -> int:
-    """Safely downloads, audits via skill-governor, and registers a skill into agent-toolkit."""
+    """Safely downloads, audits via skill-security, and registers a skill into agent-toolkit."""
     target_package = args.package
     if not is_valid_package_descriptor(target_package):
         print(f"[ERROR] Invalid package descriptor: '{target_package}'", file=sys.stderr)
@@ -142,9 +142,9 @@ def cmd_install(args: argparse.Namespace) -> int:
     fetched_skill_dir = candidates[0].parent
     print(f"[2/4] Skill source located at: {fetched_skill_dir}")
 
-    # Run security audit via skill-governor (fail-closed)
+    # Run security audit via skill-security (fail-closed)
     if not args.skip_audit:
-        print("[3/4] Running mandatory security audit via skill-governor...")
+        print("[3/4] Running mandatory security audit via skill-security...")
         audit_cmd = [sys.executable, str(AUDIT_SCRIPT), str(fetched_skill_dir)]
         audit_res = subprocess.run(audit_cmd, capture_output=True, text=True)
         if audit_res.stdout:
