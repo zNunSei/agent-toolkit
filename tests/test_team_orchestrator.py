@@ -330,6 +330,28 @@ class TeamOrchestratorTests(unittest.TestCase):
         ):
             self.assertFalse(cf.ensure_gemini_app2api(18989))
 
+    def test_outcome_based_connector_ranking(self):
+        con = orch.init_db(Path(self.cfg["db_path"]))
+        try:
+            now = orch.now_iso()
+            for i in range(4):
+                con.execute(
+                    "INSERT INTO tasks (id, prompt, status, executor, reviewer, created_at, updated_at) VALUES (?, ?, 'escalated', 'freellmapi', 'ollama', ?, ?)",
+                    (f"fail-{i}", "p", now, now),
+                )
+            for i in range(4):
+                con.execute(
+                    "INSERT INTO tasks (id, prompt, status, executor, reviewer, created_at, updated_at) VALUES (?, ?, 'completed', 'ollama', 'freellmapi', ?, ?)",
+                    (f"ok-{i}", "p", now, now),
+                )
+            con.commit()
+        finally:
+            con.close()
+        probe = lambda cfg, name: (name in ("freellmapi", "ollama", "antigravity"), "online")
+        executor, reviewer = orch.select_connectors(self.cfg, 2, False, probe_fn=probe)
+        self.assertEqual(executor, "ollama")
+        self.assertEqual(reviewer, "antigravity")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -202,6 +202,39 @@ def call_freellmapi_connector(
     return str(res.get("content", "")).strip(), int(res.get("prompt_tokens", 0)), int(res.get("completion_tokens", 0)), str(res.get("model", model_tier))
 
 
+def rank_connectors_by_outcome(
+    candidates: list[str],
+    db_path: Path | None,
+    min_samples: int = 3,
+    lookback: int = 30,
+) -> list[str]:
+    """Reorder connectors by recent task completion rate, keeping default order on ties or low sample size."""
+    if not db_path or not db_path.exists():
+        return list(candidates)
+    rates: dict[str, float] = {}
+    try:
+        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=2.0)
+        try:
+            rows = con.execute(
+                "SELECT executor, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), COUNT(*) "
+                "FROM (SELECT executor, status FROM tasks WHERE executor IS NOT NULL ORDER BY updated_at DESC LIMIT ?) "
+                "GROUP BY executor",
+                (lookback,),
+            ).fetchall()
+            for name, ok_cnt, total in rows:
+                if total >= min_samples:
+                    rates[str(name)] = float(ok_cnt) / float(total)
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return list(candidates)
+    if not rates:
+        return list(candidates)
+    indexed = list(enumerate(candidates))
+    indexed.sort(key=lambda pair: (-rates.get(pair[1], 1.0), pair[0]))
+    return [name for _, name in indexed]
+
+
 def select_connectors(
     cfg: dict[str, Any],
     route_level: int,
@@ -210,6 +243,7 @@ def select_connectors(
     reviewer_override: str | None = None,
     probe_fn: Callable[..., tuple[bool, str]] | None = None,
     auto_start: bool = True,
+    db_path: Path | None = None,
 ) -> tuple[str, str]:
     avail: dict[str, bool] = {}
     for name in ("freellmapi", "ollama", "antigravity"):
@@ -222,19 +256,17 @@ def select_connectors(
         except Exception:
             avail[name] = False
 
+    resolved_db = db_path or (Path(cfg["db_path"]) if cfg.get("db_path") else None)
+    ranked = rank_connectors_by_outcome(["freellmapi", "ollama", "antigravity"], resolved_db)
+
     if executor_override:
         enforce_zero_paid_api(cfg, executor_override)
         executor = executor_override
-    elif confidential:
-        executor = "ollama" if avail.get("ollama") else "antigravity"
-    elif avail.get("freellmapi"):
-        executor = "freellmapi"
-    elif avail.get("ollama"):
-        executor = "ollama"
-    elif avail.get("antigravity"):
-        executor = "antigravity"
     else:
-        raise RuntimeError("Nenhum conector gratuito disponível.")
+        eligible = [c for c in ranked if avail.get(c) and not (confidential and c == "freellmapi")]
+        if not eligible:
+            raise RuntimeError("Nenhum conector gratuito disponível.")
+        executor = eligible[0]
 
     if confidential and executor == "freellmapi":
         raise PermissionError("Política de sigilo impede selecionar FreeLLMAPI como executor.")
@@ -245,7 +277,7 @@ def select_connectors(
             raise PermissionError("Política de sigilo impede selecionar FreeLLMAPI como revisor.")
         return executor, reviewer_override
 
-    candidates = [c for c in ("freellmapi", "ollama", "antigravity") if not (confidential and c == "freellmapi")]
+    candidates = [c for c in ranked if not (confidential and c == "freellmapi")]
     for c in candidates:
         if c != executor and avail.get(c):
             return executor, c

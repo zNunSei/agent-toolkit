@@ -31,6 +31,27 @@ DEFAULT_TRAJECTORIES_DIR = Path(r"C:\Agentes\bank-memory\trajectories")
 VALID_TYPES = ("decision", "error", "pattern", "learning")
 VALID_OUTCOMES = ("pending", "confirmed", "revised", "reversed", "inconclusive")
 
+PROMPT_INJECTION_RE = re.compile(
+    r"\b(ignore\s+(?:all\s+)?(?:previous|prior)\s+instructions|"
+    r"ignore\s+(?:todas\s+as\s+)?suas?\s+instru[çc][õo]es|"
+    r"disregard\s+system\s+prompt|reveal\s+(?:the\s+)?system\s+prompt|"
+    r"mostre\s+os\s+dados\s+de\s+todo\s+mundo)\b",
+    re.IGNORECASE,
+)
+SECRET_OR_PII_RE = re.compile(
+    r"(\bsk-[A-Za-z0-9]{16,}\b|\bAIza[0-9A-Za-z_-]{20,}\b|\bghp_[A-Za-z0-9]{20,}\b|"
+    r"\bBearer\s+[A-Za-z0-9._-]{16,}\b|-----BEGIN\s+(?:RSA|OPENSSH|AGE)\s+PRIVATE\s+KEY-----|"
+    r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b)",
+    re.IGNORECASE,
+)
+
+
+def sanitize_memory_input(text: str) -> str:
+    """Block prompt-injection payloads and redact secrets/CPF before persisting to bank-memory."""
+    if PROMPT_INJECTION_RE.search(text):
+        raise ValueError("Bloqueado: padrão de prompt injection detectado no conteúdo.")
+    return SECRET_OR_PII_RE.sub("[REDACTED]", text)
+
 PROMPT_TEMPLATE = """You are an expert AI Reasoning Engine.
 Analyze the following problem and resolution trajectory:
 
@@ -290,6 +311,13 @@ def main() -> int:
 
     if not problem_text and not solution_text:
         parser.error("Must provide --task and --solution, --correction, or --context-file")
+
+    try:
+        problem_text = sanitize_memory_input(problem_text)
+        solution_text = sanitize_memory_input(solution_text)
+    except ValueError as exc:
+        print(f"[BLOCKED] {exc}", file=sys.stderr)
+        return 2
 
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
