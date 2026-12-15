@@ -260,6 +260,14 @@ def render_markdown(
             lines.append(f"- **Revisão em:** {review_after}")
         if kill_criteria:
             lines.append(f"- **Critério de descarte:** {kill_criteria}")
+    rel_items = list(dict.fromkeys([*(derived_from or []), *causes, *related]))
+    if rel_items:
+        lines.extend(["", "## Relacionados"])
+        for item in rel_items:
+            if "/" in item or item.endswith(".md"):
+                lines.append(f"- [{item}]({item})")
+            else:
+                lines.append(f"- [[{item}]]")
     lines.append("")
     return "\n".join(lines)
 

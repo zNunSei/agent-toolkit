@@ -269,6 +269,10 @@ class TestMemoryTiersAndRatchet(unittest.TestCase):
                     "Chave vazada sk-1234567890abcdef1234",
                     "--solution",
                     "CPF 123.456.789-00 removido",
+                    "--related",
+                    "agent-toolkit/MEMORY.md",
+                    "--causes",
+                    "memory-symbiosis",
                 ],
                 capture_output=True,
                 text=True,
@@ -280,6 +284,9 @@ class TestMemoryTiersAndRatchet(unittest.TestCase):
             self.assertNotIn("sk-1234567890abcdef1234", md_text)
             self.assertNotIn("123.456.789-00", md_text)
             self.assertIn("[REDACTED]", md_text)
+            self.assertIn("## Relacionados", md_text)
+            self.assertIn("[agent-toolkit/MEMORY.md](agent-toolkit/MEMORY.md)", md_text)
+            self.assertIn("[[memory-symbiosis]]", md_text)
 
 
 if __name__ == "__main__":
