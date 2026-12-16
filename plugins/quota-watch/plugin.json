@@ -1,9 +1,10 @@
 {
   "name": "quota-watch",
-  "displayName": "Monitor de Cotas & VRAM",
-  "version": "1.0.0",
-  "description": "Painel em tempo real de tokens do FreeLLMAPI (freeapi.db), tokens.db e modelos/VRAM do Ollama local.",
+  "displayName": "Monitor de Cotas, Contexto & VRAM",
+  "version": "1.1.0",
+  "description": "Painel em tempo real da janela de contexto (Orquestrador, Workflows, Subagentes <300k), tokens do FreeLLMAPI/tokens.db e Ollama local.",
   "suggestedPrompts": [
+    "Abrir o rastreador de janela de contexto (Orquestrador e Subagentes)",
     "Abrir o monitor de cotas e tokens na barra lateral",
     "Ver consumo do FreeLLMAPI e modelos carregados no Ollama"
   ]

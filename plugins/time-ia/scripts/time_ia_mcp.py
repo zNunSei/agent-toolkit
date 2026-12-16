@@ -16,6 +16,7 @@ sys.path.insert(0, str(LLM_SCRIPTS))
 
 import team_dashboard as dash  # noqa: E402
 import team_orchestrator as orch  # noqa: E402
+import agent_loop  # noqa: E402
 
 APP_URI = "ui://time-ia/board.html"
 
@@ -238,6 +239,37 @@ def open_time_ia_board() -> types.CallToolResult:
         content=[types.TextContent(type="text", text=summary)],
         structured_content=snap,
     )
+
+
+@mcp.tool(name="run_agent_loop")
+def run_agent_loop(
+    prompt: str,
+    max_cycles: int = 5,
+    max_agent_tokens: int = 250000,
+    verify_cmd: str = "",
+    confidential: bool = False,
+) -> types.CallToolResult:
+    """Delega tarefa ao loop implementador -> revisor -> critico fora da cota do Antigravity."""
+    cfg = orch.load_config()
+    con = orch.init_db(Path(cfg["db_path"]))
+    try:
+        res = agent_loop.run_three_stage_loop(
+            cfg,
+            con,
+            prompt,
+            confidential=confidential,
+            max_cycles=max_cycles,
+            max_agent_tokens=max_agent_tokens,
+            verify_cmd=verify_cmd or None,
+        )
+    finally:
+        con.close()
+    summary = (
+        f"[{res['status']}] {res['task_id']} | ciclos={res['cycles_used']} | "
+        f"tokens={res['total_tokens']} | imp={res['implementor']} rev={res['reviewer']} crit={res['critic']}\n\n"
+        f"{res['output']}"
+    )
+    return types.CallToolResult(content=[types.TextContent(type="text", text=summary)], structured_content=res)
 
 
 @mcp.tool(name="app_get_status", meta=APP_ONLY_META)

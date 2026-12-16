@@ -117,6 +117,10 @@ def check_connector_availability(cfg: dict[str, Any], name: str, auto_start: boo
         return False, "stopped (porta 11434)"
     if name == "antigravity":
         return True, "session_quota"
+    if name == "gemini_app":
+        if call_freellmapi.is_port_open("127.0.0.1", 18989) or (auto_start and call_freellmapi.ensure_gemini_app2api(18989)):
+            return True, f"online ({conn.get('model', 'gemini-pro')})"
+        return False, "stopped (porta 18989)"
     return False, "unsupported"
 
 
@@ -284,6 +288,29 @@ def select_connectors(
     return executor, executor
 
 
+def call_gemini_app(
+    cfg: dict[str, Any],
+    system_prompt: str,
+    user_prompt: str,
+    model_override: str | None = None,
+) -> tuple[str, int, int, str]:
+    conn = enforce_zero_paid_api(cfg, "gemini_app")
+    if not call_freellmapi.is_port_open("127.0.0.1", 18989) and not call_freellmapi.ensure_gemini_app2api(18989):
+        raise RuntimeError("gemini-app2api (porta 18989) indisponível.")
+    model = model_override or str(conn.get("model", "gemini-pro"))
+    base_url = str(conn.get("base_url", "http://127.0.0.1:18989/v1")).rstrip("/")
+    compressed, _, _ = call_freellmapi.apply_compression(user_prompt[: int(conn.get("max_context_chars", 32000))], mode="stacked", role="user")
+    req = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=json.dumps({"model": model, "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": compressed}], "temperature": 0.2}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=int(conn.get("timeout_sec", 120))) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    usage = data.get("usage", {})
+    return str(data["choices"][0]["message"]["content"]).strip(), int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0)), model
+
+
 def invoke_connector(
     cfg: dict[str, Any], connector: str, system_prompt: str, user_prompt: str, confidential: bool, route_level: int
 ) -> tuple[str, int, int, str]:
@@ -303,6 +330,13 @@ def invoke_connector(
             token_logger.log_usage("team-orchestrator:freellmapi", used, ti, to, cost=0.0)
         except Exception as exc:
             print(f"Aviso telemetry freellmapi: {exc}", file=sys.stderr)
+        return text, ti, to, used
+    if connector == "gemini_app":
+        text, ti, to, used = call_gemini_app(cfg, system_prompt, user_prompt)
+        try:
+            token_logger.log_usage("team-orchestrator:gemini_app", used, ti, to, cost=0.0)
+        except Exception as exc:
+            print(f"Aviso telemetry gemini_app: {exc}", file=sys.stderr)
         return text, ti, to, used
     if connector == "antigravity":
         return "[ANTIGRAVITY_SESSION_HANDOFF] Etapa reservada à sessão ativa do Antigravity (cota do plano, custo US$ 0,00).", 0, 0, "antigravity-plan"

@@ -47,6 +47,16 @@
       "capabilities": ["orchestration", "code", "review", "architecture"],
       "max_context_chars": 40000
     },
+    "gemini_app": {
+      "enabled": true,
+      "base_url": "http://127.0.0.1:18989/v1",
+      "model": "gemini-pro",
+      "cost_tier": "plan_quota",
+      "privacy_tier": "gemini_account",
+      "capabilities": ["critic", "review", "architecture", "code"],
+      "max_context_chars": 32000,
+      "timeout_sec": 120
+    },
     "claude": {
       "enabled": false,
       "cost_tier": "paid_blocked",

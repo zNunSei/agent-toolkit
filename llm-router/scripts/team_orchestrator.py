@@ -127,6 +127,31 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             payload TEXT NOT NULL,
             created_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS agent_contexts (
+            id TEXT PRIMARY KEY,
+            task_id TEXT NOT NULL,
+            parent_agent_id TEXT,
+            agent_role TEXT NOT NULL,
+            cycle_num INTEGER NOT NULL DEFAULT 0,
+            connector TEXT NOT NULL,
+            model TEXT NOT NULL,
+            tokens_in INTEGER NOT NULL DEFAULT 0,
+            tokens_out INTEGER NOT NULL DEFAULT 0,
+            context_tokens INTEGER NOT NULL DEFAULT 0,
+            context_limit INTEGER NOT NULL DEFAULT 250000,
+            genius_zone TEXT NOT NULL DEFAULT 'optimal',
+            status TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS diff_cache (
+            goal_hash TEXT NOT NULL,
+            out_hash TEXT NOT NULL,
+            approved INTEGER NOT NULL,
+            brief TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (goal_hash, out_hash)
+        );
         """
     )
     con.commit()
@@ -399,6 +424,19 @@ def main(argv: list[str] | None = None) -> int:
     p_dash = sub.add_parser("dashboard", help="Iniciar painel web local de acompanhamento")
     p_dash.add_argument("--port", type=int, default=3002)
 
+    p_loop = sub.add_parser("loop", help="Executar loop implementador -> revisor -> critico (<300k/agente)")
+    p_loop.add_argument("prompt")
+    p_loop.add_argument("--confidential", action="store_true")
+    p_loop.add_argument("--max-cycles", type=int, default=5)
+    p_loop.add_argument("--max-seconds", type=int, default=900)
+    p_loop.add_argument("--max-agent-tokens", type=int, default=250000)
+    p_loop.add_argument("--executor", default=None)
+    p_loop.add_argument("--reviewer", default=None)
+    p_loop.add_argument("--critic", default=None)
+    p_loop.add_argument("--verify-cmd", default=None)
+    p_loop.add_argument("--no-rag", action="store_true")
+    p_loop.add_argument("--json", action="store_true")
+
     args = parser.parse_args(argv)
     cfg = load_config()
 
@@ -451,6 +489,34 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             con.close()
         print(json.dumps(res, indent=2, ensure_ascii=False) if args.json else f"[{res['status']}] {res['task_id']} ({res['executor']} -> {res['reviewer']})\n\n{res['output']}")
+        return 0 if res["status"] == "completed" else 1
+
+    if args.cmd == "loop":
+        import agent_loop  # noqa: E402
+
+        con = init_db(Path(cfg["db_path"]))
+        try:
+            res = agent_loop.run_three_stage_loop(
+                cfg,
+                con,
+                args.prompt,
+                confidential=args.confidential,
+                max_cycles=args.max_cycles,
+                max_seconds=args.max_seconds,
+                max_agent_tokens=args.max_agent_tokens,
+                executor_override=args.executor,
+                reviewer_override=args.reviewer,
+                critic_override=args.critic,
+                verify_cmd=args.verify_cmd,
+                use_rag=not args.no_rag,
+            )
+        finally:
+            con.close()
+        print(
+            json.dumps(res, indent=2, ensure_ascii=False)
+            if args.json
+            else f"[{res['status']}] {res['task_id']} ({res['pipeline']} | ciclos={res['cycles_used']} | tokens={res['total_tokens']})\n\n{res['output']}"
+        )
         return 0 if res["status"] == "completed" else 1
 
     if args.cmd == "dashboard":
