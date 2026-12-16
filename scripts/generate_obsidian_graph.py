@@ -95,7 +95,7 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
         if sdata["plugin"]:
             lines.append(f"- Plugin: [[{sdata['plugin']}]]")
             edges += 1
-        lines.extend(["", "## Conexões com Skills e Plugins"])
+        lines.extend(["", "## Conexões com skills e plugins"])
         lines.extend([f"- [[{r}]]" for r in refs] if refs else ["- (sem referências cruzadas explícitas)"])
         (out_dir / "skills" / f"{sname}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
