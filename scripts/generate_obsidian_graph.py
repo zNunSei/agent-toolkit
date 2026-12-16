@@ -15,8 +15,9 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 TOOLKIT_DIR = Path(r"C:\Agentes\agent-toolkit")
+BANK_DIR = Path(r"C:\Agentes\bank-memory")
 GLOBAL_PLUGINS_DIR = Path.home() / ".gemini" / "config" / "plugins"
-OUT_DIR = Path(r"C:\Agentes\bank-memory\ecosystem-graph")
+OUT_DIR = BANK_DIR / "ecosystem-graph"
 
 CLUSTERS: dict[str, set[str]] = {
     "Cluster-Orquestracao-e-Economia": {"llm-router", "rtk", "token-compressor", "quota-watch", "time-ia", "agy-fast", "agy-powertools", "agy-gemini-app"},
@@ -95,6 +96,10 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
         if sdata["plugin"]:
             lines.append(f"- Plugin: [[{sdata['plugin']}]]")
             edges += 1
+        rel_skill = sdata["path"].relative_to(TOOLKIT_DIR).as_posix()
+        if (BANK_DIR / "_skills-toolkit" / rel_skill).exists():
+            lines.append(f"- Definição real: [[_skills-toolkit/{rel_skill}|{sname} (SKILL.md)]]")
+            edges += 1
         lines.extend(["", "## Conexões com skills e plugins"])
         lines.extend([f"- [[{r}]]" for r in refs] if refs else ["- (sem referências cruzadas explícitas)"])
         (out_dir / "skills" / f"{sname}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -116,6 +121,11 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
             "## Skills incluídas",
         ]
         lines.extend([f"- [[{s}]]" for s in owned_skills] if owned_skills else ["- (plugin MCP/regras sem SKILL.md interno)"])
+        if (BANK_DIR / "_plugins-instalados" / pname / "plugin.json").exists():
+            for md in sorted((BANK_DIR / "_plugins-instalados" / pname).rglob("SKILL.md"))[:5]:
+                rel_p = md.relative_to(BANK_DIR).as_posix()
+                lines.append(f"- Instalado: [[{rel_p}|{md.parent.name}]]")
+                edges += 1
         (out_dir / "plugins" / f"{pname}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     all_clusters = sorted(set(CLUSTERS) | {"Cluster-Ferramentas-e-Integracoes"})
