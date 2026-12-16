@@ -122,7 +122,7 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
         ]
         lines.extend([f"- [[{s}]]" for s in owned_skills] if owned_skills else ["- (plugin MCP/regras sem SKILL.md interno)"])
         if (BANK_DIR / "_plugins-instalados" / pname / "plugin.json").exists():
-            for md in sorted((BANK_DIR / "_plugins-instalados" / pname).rglob("SKILL.md"))[:5]:
+            for md in sorted((BANK_DIR / "_plugins-instalados" / pname).rglob("SKILL.md")):
                 rel_p = md.relative_to(BANK_DIR).as_posix()
                 lines.append(f"- Instalado: [[{rel_p}|{md.parent.name}]]")
                 edges += 1
@@ -135,12 +135,35 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
         clines.extend(f"- [[{m}]]" for m in members)
         (out_dir / f"{cname}.md").write_text("\n".join(clines) + "\n", encoding="utf-8")
 
+    proj_links: list[str] = []
+    for folder in ("agent-toolkit", "civil-core", "pato-software", "UTFPR"):
+        mem = BANK_DIR / folder / "MEMORY.md"
+        if mem.exists():
+            proj_links.append(f"- [[{folder}/MEMORY|{folder} (MEMORY)]]")
+    traj_links: list[str] = []
+    for sub in ("trajectories", "inbox"):
+        sub_dir = BANK_DIR / sub
+        if sub_dir.exists():
+            for md in sorted(sub_dir.glob("*.md")):
+                if md.name.startswith("."):
+                    continue
+                txt = md.read_text(encoding="utf-8", errors="replace")
+                matched = [n for n in all_names if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", txt)]
+                if matched:
+                    refs_str = " ".join(f"[[{m}]]" for m in matched[:6])
+                    traj_links.append(f"- [[{sub}/{md.stem}|{md.stem}]]: {refs_str}")
+                    edges += len(matched[:6])
+
     moc = [
         "# 00-Mapa-Ecossistema",
         "",
         "Grafo de conexões entre skills, plugins e clusters do ecossistema `C:\\Agentes`.",
         "",
-        "- Hub central: [[00-Segundo-Cerebro]] | [[mapa-skills]] | [[mapa-plugins]] | [[mapa-infra]]",
+        "- Hub central: [[00-Segundo-Cerebro]] | [[mapa-skills]] | [[mapa-plugins]] | [[mapa-projetos]] | [[mapa-infra]]",
+        "",
+        "## Projetos e trajetórias",
+        *proj_links,
+        *traj_links,
         "",
         "## Clusters",
         *[f"- [[{c}]]" for c in all_clusters],
