@@ -130,6 +130,8 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
         "",
         "Grafo de conexões entre skills, plugins e clusters do ecossistema `C:\\Agentes`.",
         "",
+        "- Hub central: [[00-Segundo-Cerebro]] | [[mapa-skills]] | [[mapa-plugins]] | [[mapa-infra]]",
+        "",
         "## Clusters",
         *[f"- [[{c}]]" for c in all_clusters],
         "",
