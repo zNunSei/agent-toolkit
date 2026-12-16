@@ -48,6 +48,9 @@ obscura scrape <url1> <url2> --concurrency 10 --format json --quiet
 ecosystem docs library egui "viewport icon"
 ecosystem docs docs /emilk/egui "NativeOptions viewport icon" --version 0.29
 ecosystem docs search "tokio mpsc channel" --language Rust
+
+# Empacotar repositório externo em arquivo único para síntese no FreeLLMAPI/Gemini
+npx --yes repomix <dir_ou_repo_url> --style markdown -o repomix-output.md
 ```
 
 ## Supported Platforms

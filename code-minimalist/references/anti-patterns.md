@@ -20,3 +20,11 @@ The goal of minimalist engineering is preventing premature complexity before it 
 ### 4. Premature Optimization
 - Implementing complex multi-tiered caching systems before identifying actual database bottlenecks.
 - Asynchronous queuing mechanisms when synchronous execution finishes in milliseconds.
+
+### 5. Harness Over-Scaffolding (Unhobbling)
+- Redundant verification rituals (e.g., forcing re-reads after every edit) or per-tool-call reviewer agents; prefer a single final completion gate.
+- Rigid step-by-step scripts or mandatory subagent delegation when a single capable agent with general tools (`shell`, `git`, `SQL`) solves it faster and cheaper.
+- Spamming `IMPORTANT`/`MUST`/`CRITICAL` boosters or hiding real time/token limits instead of exposing them.
+
+### 6. Code-First Without Spec (Spec-First)
+- Jumping into multi-file edits on ambiguous features without a short written contract (goal, non-goals, acceptance check) causes drift and rework.

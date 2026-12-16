@@ -36,7 +36,8 @@
       "db-sre-engineering"
     ],
     "dev-frontend": [
-      "design-suite"
+      "design-suite",
+      "nano-banana-parallax"
     ],
     "dev-seguranca-dados": [
       "security-audit",

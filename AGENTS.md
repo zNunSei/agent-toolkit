@@ -15,13 +15,13 @@
 ## 2. Padrões Invioláveis
 - **Ponytail (`code-minimalist`)**: Menor diff completo; sem single-use ou abstrações especulativas. Loop: lint → testes → smoke → ratchet → diff/cred scan.
 - **Human Writer (`human-writer`)**: Enciclopédico, sem buzzwords IA, verbos copulativos, sem paralelismos negativos, sentence case PT-BR.
-- **LLM Router (`llm-router`)**: Antigravity segue como **cérebro** (decisão, arquitetura, edição, verificação final); delegue ao `FreeLLMAPI` (`:3001`, que sobe `agx` `:18080` e faz fallback → nuvem → Ollama) com `--compress stacked` toda tarefa de **volume/apoio**: leitura/síntese `>200` linhas, logs, revisão/2ª opinião, rascunhos longos, testes/boilerplate e traduções (`--model smart`; `--model fast` p/ triagem; Ollama local se sigilo):
+- **LLM Router (`llm-router`)**: Antigravity segue como **cérebro** (decisão, arquitetura, edição, verificação final); delegue ao `FreeLLMAPI` (`:3001`, que sobe `agx` `:18080` e faz fallback → nuvem → Ollama) com `--compress stacked` tarefas de **volume/apoio** (`>200` linhas, logs, revisão/2ª opinião, rascunhos longos, testes/boilerplate, traduções; evite delegação obrigatória em tarefas curtas e prefira gate final único a revisões intermediárias):
   `python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model smart --compress stacked --prompt "..."`
   FreeLLMAPI **nunca** parado auto (daemon compartilhado). Zero APIs pagas no orquestrador (`team`).
 - **CLI-First**: CLI > MCP. MCP só bidirecional persistente (`omnibridge`).
 - **Skill Onboarding**: Ver `agent-toolkit/references/onboarding-and-audit.md`: `skill-security` (`audit_with_freellmapi.py`/`skillspector`) → `SKILL.md` (`✂️` se >2KB)+`references/`+handoffs → `skill-triggers.json`+`skill-index.json` → `setup.ps1`, commit, push.
 - **Memória L0/L1/L2 (`memory-engine`)**: Leia `.abstract.md` (L0) e `.overview.md` (L1) antes de L2. `ecosystem index-memory` atualiza; `ecosystem ratchet` valida.
-- **Postura**: Opine, desafie; direto primeiro; discrição pessoal; **zero edição silenciosa de `AGENTS.md`**.
+- **Postura**: Opine, desafie; direto primeiro; discrição pessoal; sem boosters artificiais (`IMPORTANT`/`MUST`); **zero edição silenciosa de `AGENTS.md`**.
 
 ## 3. Contexto Sob Demanda (3 Camadas)
 | Camada | Conteúdo | Tokens | Quando |
@@ -37,7 +37,7 @@
 ## 5. Segurança, Cache, Git
 - Secrets: SOPS + Age (`.sops.yaml` em `agent-toolkit`, `tools`, `bank-memory`). Chave privada nunca vai ao Git.
 - `.githooks/pre-commit` bloqueia `.env*`, `*secret*`, `*token*`, `service-account*.json`, `.session_email`, `*.key`.
-- `hooks.json`: `PreToolUse` bloqueia `rm -rf /`, formatação, shutdown FreeLLMAPI e PDF > 20 MB sem `extract_doc.py`; `SessionStart` checa porta 3001.
+- `hooks.json`: `PreToolUse` bloqueia `rm -rf /`, formatação, `--no-verify`, shutdown FreeLLMAPI e PDF > 20 MB sem `extract_doc.py`; `SessionStart` checa porta 3001.
 - Repos `zNunSei/*` sem IDs Drive, paths hardcoded antigos ou creds. `sccache` global Rust; `tailscale serve` só tailnet.
 
 ## 6. Arquitetura Híbrida

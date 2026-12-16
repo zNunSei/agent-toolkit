@@ -280,7 +280,7 @@ def execute_task(
     total_tokens = int(con.execute("SELECT total_tokens FROM tasks WHERE id = ?", (tid,)).fetchone()["total_tokens"])
     rag_block = fetch_rag_context(prompt) if use_rag else ""
     schema_hint = '\nResponda EXCLUSIVAMENTE em JSON válido: {"summary":"...","result":"...","artifacts":[]}.' if structured_output else ""
-    exec_sys = f"Siga code-minimalist e human-writer. Responda em português direto e factual.{schema_hint}\nSkills ativas sugeridas: {', '.join(skills) or 'nenhuma'}."
+    exec_sys = f"Siga code-minimalist e human-writer. Responda em português direto e factual.{schema_hint}\nSkills ativas sugeridas: {', '.join(skills) or 'nenhuma'}.\nOrçamento real da tarefa: máx {rounds_limit} rodadas, {seconds_cap}s, {token_cap} tokens."
     current_output, feedback, prev_flag_sig, stagnant_count, final_status = "", "", "", 0, "escalated"
     failure_history: list[dict[str, Any]] = []
     rounds_used = 0

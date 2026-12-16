@@ -575,5 +575,14 @@
   ],
   "vram": [
     "quota-watch"
+  ],
+  "parallax": [
+    "nano-banana-parallax"
+  ],
+  "2.5d": [
+    "nano-banana-parallax"
+  ],
+  "nano banana": [
+    "nano-banana-parallax"
   ]
 }

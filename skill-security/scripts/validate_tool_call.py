@@ -67,6 +67,11 @@ BLOCK_RULES: list[tuple[str, re.Pattern[str], str]] = [
         "git reset --hard bloqueado para evitar perda de alterações locais.",
     ),
     (
+        "git-no-verify",
+        re.compile(r"\bgit\b[^\n]*\s--no-verify\b", re.IGNORECASE),
+        "git --no-verify bloqueado para preservar os hooks de pre-commit e scan de segredos.",
+    ),
+    (
         "legacy-skills-dir",
         re.compile(r"(?:new-item|mkdir|md|mklink|ln\s+-s|ni)\b[^\n]*C:[\\/]Agentes[\\/]skills\b", re.IGNORECASE),
         "C:\\Agentes\\skills é obsoleto. Use apenas C:\\Agentes\\agent-toolkit.",
