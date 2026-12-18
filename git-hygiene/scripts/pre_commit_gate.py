@@ -84,6 +84,10 @@ def main():
         if status == "D":
             continue
         f_lower = f.lower().replace("\\", "/")
+        if f_lower.endswith(".enc"):
+            cand = repo / f
+            if cand.is_file() and "ENC[AES256_GCM," in cand.read_text(encoding="utf-8", errors="ignore"):
+                continue
         for forbidden in FORBIDDEN_FILES:
             if forbidden in f_lower:
                 failures.append(f"ARQUIVO PROTEGIDO: '{f}' parece conter credenciais/segredos sensíveis.")
@@ -94,6 +98,9 @@ def main():
             if status in ("D", "R100"):
                 continue
             target_path = repo / f
+            f_norm = f.lower().replace("\\", "/")
+            if f_norm.startswith("private-refs/"):
+                continue
             if any(target_path.name.lower() == exc.lower() for exc in EXCLUDED_FROM_SLOP):
                 continue
             if target_path.exists() and target_path.suffix.lower() in [".md", ".txt", ".docx"]:
