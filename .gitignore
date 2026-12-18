@@ -47,19 +47,3 @@ ErrorReports/
 target/
 dist/
 build/
-
-# Backward compatibility aliases (local NTFS junctions)
-/ui-ux-pro-max
-/artcraft-suite
-/FreeLLMAPI
-/git-flow-keeper
-/SkillSpector
-/agent-reach
-/cli-anything
-/headroom
-/rust-pilot
-/ponytail
-/lemo-opuscar
-/antigravity-setup
-/graphify
-/task-observer
