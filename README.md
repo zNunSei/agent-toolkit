@@ -31,7 +31,7 @@ agent-toolkit/
 
 ## 2. Padrão de contexto em 3 camadas
 
-1. **`AGENTS.md` / `SKILL.md` (< 120 linhas)**: manifesto enxuto com gatilhos e roteamento.
+1. **`AGENTS.md` / `SKILL.md` (guia ~120 linhas, flexível quando necessário)**: manifesto enxuto com gatilhos e roteamento.
 2. **`references/`**: guias normativos e técnicos lidos sob demanda.
 3. **`scripts/`**: executáveis determinísticos em Python/PowerShell (ferramenta para calcular, agente para julgar).
 
@@ -53,11 +53,9 @@ powershell -ExecutionPolicy Bypass -File .\setup-tools.ps1
 # 3. Clonar memória declarativa privada (opcional)
 git clone https://github.com/zNunSei/bank-memory.git C:\Agentes\bank-memory
 
-# 4. Indexar memórias, validar ambiente e iniciar FreeLLMAPI
-python C:\Agentes\tools\cli-generator\scripts\ecosystem.py index-memory
-python C:\Agentes\agent-toolkit\memory-engine\scripts\semantic_recall.py --index
+# 4. Executar manutenção inicial (auditoria, L0/L1, grafo Obsidian e semantic.db) e iniciar FreeLLMAPI
 python C:\Agentes\tools\cli-generator\scripts\ecosystem.py server start
-python C:\Agentes\tools\cli-generator\scripts\ecosystem.py audit
+python C:\Agentes\tools\cli-generator\scripts\ecosystem.py maintain
 ```
 
 ## 4. Orquestrador Time IA e painéis UI
@@ -72,7 +70,9 @@ Os painéis UI nativos (MCP Apps) `time-ia`, `memory-explorer`, `quota-watch` e 
 
 | Comando | Função |
 |---|---|
-| `audit` | Scorecard de prontidão do ambiente |
+| `audit` / `doctor` | Scorecard de prontidão e checagem de portas/SQLite/hooks |
+| `maintain [--curate]` | Rotina completa (audit, L0/L1, grafo Obsidian, links, `semantic.db` e curadoria) |
+| `graph-obsidian` | Gera grafo em 3 anéis (`bank-memory/ecosystem-graph/`) sem ambiguidade |
 | `team [run\|resume\|status\|connectors\|dashboard]` | Orquestrador Time IA custo zero e painel SSE |
 | `recall <termo> [--semantic]` | Busca BM25 ou vetorial em `bank-memory` e DDC |
 | `index-memory` / `distill` / `sync` | Índices L0/L1/L2, ReasoningBank e sync Git |
@@ -80,7 +80,7 @@ Os painéis UI nativos (MCP Apps) `time-ia`, `memory-explorer`, `quota-watch` e 
 | `ratchet` / `drift` / `evals` | Não-regressão de qualidade, anti-drift e evals |
 | `lint` / `commit` | Anti-slop (`human-writer`) e commit convencional local |
 | `docs` / `scholar` | Context7 CLI e pesquisa acadêmica (OpenAlex/arXiv/Crossref) |
-| `server` / `net` / `stats --tokens` | Ciclo FreeLLMAPI, Tailscale Serve e telemetria SQLite |
+| `server` / `net` / `stats --usage` | Ciclo FreeLLMAPI, Tailscale Serve e telemetria unificada (`tokens.db` + `freeapi.db` + transcripts) |
 
 ## 6. Licença
 
