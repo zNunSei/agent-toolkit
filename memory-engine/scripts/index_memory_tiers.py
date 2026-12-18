@@ -32,7 +32,7 @@ if sys.platform == "win32":
 DEFAULT_BANK_ROOT = Path(r"C:\Agentes\bank-memory")
 ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 GENERATED_NAMES = {".abstract.md", ".overview.md"}
-IGNORED_DIRS = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados", "__pycache__", "node_modules"}
+IGNORED_DIRS = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados", "__pycache__", "node_modules", "bootstrap", "configs", "secrets", "private-refs"}
 USAGE_FILENAME = ".memory-usage.json"
 
 

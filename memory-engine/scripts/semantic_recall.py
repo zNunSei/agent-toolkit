@@ -33,7 +33,7 @@ DDC_CANDIDATES = [
     Path(r"C:\Agentes\archive\ddc-books\DDC_2ndEdition_Portuguese.md"),
     Path(r"C:\Agentes\agent-toolkit\plugins\civil-suite\skills\civil-suite\references\ddc\DDC_2ndEdition_Portuguese.md"),
 ]
-IGNORED_DIRS = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados", "__pycache__", "node_modules", "upstream"}
+IGNORED_DIRS = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados", "__pycache__", "node_modules", "upstream", "bootstrap", "configs", "secrets", "private-refs"}
 
 
 def _is_link_or_junction(path: Path) -> bool:

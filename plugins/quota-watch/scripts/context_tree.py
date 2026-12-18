@@ -10,8 +10,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-BRAIN_DIR = Path(os.environ.get("ANTIGRAVITY_BRAIN_DIR", r"$HOME\.gemini\antigravity\brain"))
-SUMMARIES_DB = Path(os.environ.get("ANTIGRAVITY_SUMMARIES_DB", r"$HOME\.gemini\antigravity\conversation_summaries.db"))
+BRAIN_DIR = Path(os.environ.get("ANTIGRAVITY_BRAIN_DIR", str(Path.home() / ".gemini" / "antigravity" / "brain")))
+SUMMARIES_DB = Path(os.environ.get("ANTIGRAVITY_SUMMARIES_DB", str(Path.home() / ".gemini" / "antigravity" / "conversation_summaries.db")))
 TEAM_DB = Path(os.environ.get("TIME_IA_DB_PATH", r"C:\Agentes\monitoring\orchestrator\team_state.db"))
 HARD_CEILING = 300_000
 COMPACT_THRESHOLD = 150_000
