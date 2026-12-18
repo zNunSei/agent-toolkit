@@ -75,6 +75,27 @@ if (Test-Path $ToolkitPluginsDir) {
     }
 }
 if ($PluginEntries.Count -gt 0) {
+    # Preservar entradas externas válidas já presentes em plugins.json (exceto duplicatas de ~/.gemini/config/plugins)
+    $UserPluginsDir = Join-Path $ConfigDir "plugins"
+    $ToolkitPrefix = ($ToolkitPluginsDir -replace "\\", "/").TrimEnd("/")
+    if (Test-Path $PluginsJsonPath) {
+        try {
+            $Existing = Get-Content $PluginsJsonPath -Raw | ConvertFrom-Json
+            foreach ($E in @($Existing.entries)) {
+                $Ep = ($E.path -replace "\\", "/").TrimEnd("/")
+                if (-not $Ep -or $Ep.StartsWith($ToolkitPrefix, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+                if (-not (Test-Path $Ep)) { continue }
+                $ExtPj = Join-Path $Ep "plugin.json"
+                if (Test-Path $ExtPj) {
+                    $ExtName = (Get-Content $ExtPj -Raw | ConvertFrom-Json).name
+                    if ($ExtName -and (Test-Path (Join-Path $UserPluginsDir $ExtName))) { continue }
+                }
+                if (-not ($PluginEntries | Where-Object { $_.path -ieq $Ep })) {
+                    $PluginEntries += @{ path = $Ep }
+                }
+            }
+        } catch { }
+    }
     $PluginsConfig = @{ entries = $PluginEntries } | ConvertTo-Json -Depth 3
     [System.IO.File]::WriteAllText($PluginsJsonPath, $PluginsConfig, $Utf8NoBom)
     Write-Host "  [REGISTRADO] $LocalPluginCount plugin(s) locais em $PluginsJsonPath" -ForegroundColor Green
@@ -120,16 +141,14 @@ foreach ($ObsoleteGemini in @((Join-Path $GeminiHome "GEMINI.md"), (Join-Path $C
 git -C $ToolkitDir config core.hooksPath .githooks
 Write-Host "  [SEGURO] core.hooksPath configurado para .githooks" -ForegroundColor Green
 
-# 6. Verificar plugins essenciais do Google Workspace e SDK no Antigravity
+# 6. Verificar plugins do Google Workspace instalados no Antigravity (opcional)
 $PluginsDir = Join-Path $ConfigDir "plugins"
-$RequiredPlugins = @("gdrive", "gdocs", "gsheets", "gmail", "gcalendar", "gslides", "gemini-api", "google-antigravity-sdk")
-$MissingPlugins = $RequiredPlugins | Where-Object { -not (Test-Path (Join-Path $PluginsDir $_)) }
+$WorkspacePlugins = @("gdrive", "gdocs", "gsheets", "gmail", "gslides")
+$MissingPlugins = $WorkspacePlugins | Where-Object { -not (Test-Path (Join-Path $PluginsDir $_)) }
 if ($MissingPlugins.Count -gt 0) {
-    Write-Host "`n[AÇÃO NECESSÁRIA / AVISO AO ANTIGRAVITY]" -ForegroundColor Red
-    Write-Host "Plugins ausentes no Antigravity: $($MissingPlugins -join ', ')" -ForegroundColor Yellow
-    Write-Host "Peça ao usuário para instalar/ativar esses plugins no Marketplace do Antigravity e autenticar a conta Google para usar as integrações do Google Workspace." -ForegroundColor Yellow
+    Write-Host "  [INFO] Plugins Google Workspace opcionais ausentes: $($MissingPlugins -join ', ')" -ForegroundColor Yellow
 } else {
-    Write-Host "  [OK] Plugins Google Workspace e SDK presentes." -ForegroundColor Green
+    Write-Host "  [OK] Plugins Google Workspace presentes em $PluginsDir." -ForegroundColor Green
 }
 
 $CoreCount = (Get-ChildItem -Path $ToolkitDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }).Count

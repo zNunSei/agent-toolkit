@@ -1,6 +1,6 @@
 ---
 name: skill-security
-description: Review AI agent skills before installation using NVIDIA SkillSpector and source-aware semantic review. Use when asked whether a skill or downloaded skill folder is safe, trustworthy, installable, over-permissioned, or malicious, or when scanning skills with skillspector or skill-inspector.
+description: Auditoria de segurança de skills antes da instalação (NVIDIA SkillSpector + revisão semântica) para detectar permissões excessivas ou código malicioso.
 ---
 
 # Skill Security

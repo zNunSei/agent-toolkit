@@ -1,6 +1,6 @@
 ---
 name: human-writer
-description: Redação humana, autêntica e sem vícios de IA baseada no catálogo enciclopédico da Wikipédia de sinais de texto gerado por modelos de linguagem. Elimina slop de IA, vocabulário clichê ("crucial", "divisor de águas", "tapeçaria"), fuga de cópula ("serve como" no lugar de "é"), paralelismos negativos ("não apenas X, mas também Y"), tríades mecânicas, resumos moralistas de "desafios e futuro", excesso de negrito em bullets, disclaimers defensivos e vícios visuais em PDF/DOCX (títulos e cabeçalhos de tabela azuis chamativos).
+description: Redação humana direta e sem slop de IA (catálogo da Wikipédia): elimina clichês, paralelismos negativos, tríades mecânicas, excesso de negrito e vícios visuais em documentos.
 ---
 
 # Human Writer

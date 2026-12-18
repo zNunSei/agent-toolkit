@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import sqlite3
@@ -28,10 +29,30 @@ if sys.platform == "win32":
 
 DIM = 384
 DEFAULT_DB = Path(r"C:\Agentes\monitoring\memory-index\semantic.db")
-DEFAULT_SOURCES = [
-    Path(r"C:\Agentes\bank-memory"),
+DDC_CANDIDATES = [
+    Path(r"C:\Agentes\archive\ddc-books\DDC_2ndEdition_Portuguese.md"),
     Path(r"C:\Agentes\agent-toolkit\plugins\civil-suite\skills\civil-suite\references\ddc\DDC_2ndEdition_Portuguese.md"),
 ]
+IGNORED_DIRS = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados", "__pycache__", "node_modules", "upstream"}
+
+
+def _is_link_or_junction(path: Path) -> bool:
+    if path.is_symlink():
+        return True
+    isj = getattr(os.path, "isjunction", None)
+    return bool(isj and isj(path))
+
+
+def _default_sources() -> list[Path]:
+    sources = [Path(r"C:\Agentes\bank-memory")]
+    for cand in DDC_CANDIDATES:
+        if cand.is_file():
+            sources.append(cand)
+            break
+    return sources
+
+
+DEFAULT_SOURCES = _default_sources()
 
 # Light Portuguese/English synonym expansion for engineering & agent terms
 SYNONYMS: dict[str, tuple[str, ...]] = {
@@ -161,22 +182,41 @@ def _sync_fts_if_needed(con: sqlite3.Connection) -> None:
         con.commit()
 
 
-def build_index(sources: list[Path] | None = None, db_path: Path = DEFAULT_DB) -> dict[str, int]:
-    targets = sources or DEFAULT_SOURCES
+def _iter_source_markdown(src: Path) -> list[Path]:
+    if src.is_file() and src.suffix.lower() == ".md":
+        return [src]
+    if not src.is_dir():
+        return []
+    found: list[Path] = []
+    for cur_root, dirs, files in os.walk(src, followlinks=False):
+        cur_path = Path(cur_root)
+        dirs[:] = sorted(
+            d for d in dirs
+            if d not in IGNORED_DIRS and not _is_link_or_junction(cur_path / d)
+        )
+        for fn in sorted(files):
+            if not fn.lower().endswith(".md") or fn in (".abstract.md", ".overview.md"):
+                continue
+            fp = cur_path / fn
+            if not _is_link_or_junction(fp):
+                found.append(fp)
+    return found
+
+
+def build_index(sources: list[Path] | None = None, db_path: Path = DEFAULT_DB, rebuild: bool = False) -> dict[str, int]:
+    targets = sources or _default_sources()
     md_files: list[Path] = []
     for src in targets:
-        if src.is_file() and src.suffix.lower() == ".md":
-            md_files.append(src)
-        elif src.is_dir():
-            md_files.extend(
-                p for p in src.rglob("*.md")
-                if p.name not in (".abstract.md", ".overview.md") and ".git" not in p.parts
-            )
+        md_files.extend(_iter_source_markdown(src))
 
     con = init_db(db_path)
     inserted = 0
     skipped = 0
     try:
+        if rebuild:
+            con.execute("DELETE FROM chunks")
+            con.execute("DELETE FROM chunks_fts")
+            con.commit()
         _sync_fts_if_needed(con)
         existing_hashes = {r[0] for r in con.execute("SELECT content_hash FROM chunks").fetchall()}
         for fp in md_files:
@@ -200,6 +240,8 @@ def build_index(sources: list[Path] | None = None, db_path: Path = DEFAULT_DB) -
                 inserted += 1
         con.commit()
         total = con.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
+        if rebuild:
+            con.execute("VACUUM")
     finally:
         con.close()
     return {"files": len(md_files), "inserted": inserted, "skipped": skipped, "total_chunks": total}
@@ -333,6 +375,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Busca híbrida (BM25 FTS5 + Vetorial + RRF) em bank-memory e DDC Markdown")
     parser.add_argument("query", nargs="?", default="", help="Consulta semântica")
     parser.add_argument("--index", action="store_true", help="Construir/atualizar índice vetorial + FTS5 local")
+    parser.add_argument("--rebuild", action="store_true", help="Limpar e reconstruir índice vetorial + FTS5 do zero")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--mode", choices=["hybrid", "vector"], default="hybrid", help="Modo de busca (padrão: hybrid RRF)")
     parser.add_argument("--qmd", action="store_true", help="Delegar para CLI qmd se instalado no PATH")
@@ -342,8 +385,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    if args.index:
-        stats = build_index(db_path=args.db)
+    if args.index or args.rebuild:
+        stats = build_index(db_path=args.db, rebuild=args.rebuild)
         print(json.dumps(stats, indent=2, ensure_ascii=False))
         if not args.query:
             return 0

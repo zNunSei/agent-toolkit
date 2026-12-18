@@ -1,6 +1,6 @@
 ---
 name: agent-setup
-description: Analyze a codebase and recommend tailored Google Antigravity automations (rules/GEMINI.md, skills, hooks, MCP servers, subagents/swarms, and marketplace plugins). Use when user asks for automation recommendations, wants to set up or optimize Antigravity for a project, asks what Antigravity features to use, or wants to tailor Antigravity workflows to their stack.
+description: Analyze a codebase and recommend Antigravity automations (rules, skills, hooks, MCPs, subagents, plugins). Use when setting up or optimizing Antigravity for a project.
 ---
 
 # Agent Setup

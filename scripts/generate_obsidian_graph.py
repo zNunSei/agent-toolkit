@@ -39,23 +39,36 @@ def _discover_skills() -> dict[str, dict]:
     for skill_md in TOOLKIT_DIR.rglob("SKILL.md"):
         if ".git" in skill_md.parts or "node_modules" in skill_md.parts:
             continue
+        # Ignore nested vendor/sub-plugin SKILL.md files (e.g. graphify/skill.md, video-director/tools/directory)
+        rel_parts = skill_md.relative_to(TOOLKIT_DIR).parts
+        if "tools" in rel_parts or ("plugin" in rel_parts and "plugins" in rel_parts):
+            continue
+        if len(rel_parts) >= 2 and rel_parts[-2] in ("graphify", "directory"):
+            continue
         name = skill_md.parent.name
         text = skill_md.read_text(encoding="utf-8", errors="replace")
         plugin = None
-        if "plugins" in skill_md.parts:
-            idx = skill_md.parts.index("plugins")
-            if idx + 1 < len(skill_md.parts):
-                plugin = skill_md.parts[idx + 1]
+        if "plugins" in rel_parts:
+            idx = rel_parts.index("plugins")
+            if idx + 3 < len(rel_parts) and rel_parts[idx + 2] == "themes":
+                plugin = rel_parts[idx + 3]
+            elif idx + 1 < len(rel_parts):
+                plugin = rel_parts[idx + 1]
         skills[name] = {"name": name, "path": skill_md, "text": text, "plugin": plugin}
     return skills
 
 
 def _discover_plugins() -> dict[str, dict]:
     plugins: dict[str, dict] = {}
-    for root in (TOOLKIT_DIR / "plugins", GLOBAL_PLUGINS_DIR):
+    scan_patterns = [
+        (TOOLKIT_DIR / "plugins", "*/plugin.json", "workspace"),
+        (TOOLKIT_DIR / "plugins", "*/themes/*/plugin.json", "workspace"),
+        (GLOBAL_PLUGINS_DIR, "*/plugin.json", "global"),
+    ]
+    for root, pattern, source in scan_patterns:
         if not root.exists():
             continue
-        for pj in root.glob("*/plugin.json"):
+        for pj in sorted(root.glob(pattern)):
             name = pj.parent.name
             try:
                 data = json.loads(pj.read_text(encoding="utf-8", errors="replace"))
@@ -65,7 +78,7 @@ def _discover_plugins() -> dict[str, dict]:
                 "name": name,
                 "displayName": data.get("displayName", name),
                 "description": data.get("description", ""),
-                "source": "workspace" if root == TOOLKIT_DIR / "plugins" else "global",
+                "source": source,
             }
     return plugins
 
@@ -77,6 +90,10 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
 
     (out_dir / "skills").mkdir(parents=True, exist_ok=True)
     (out_dir / "plugins").mkdir(parents=True, exist_ok=True)
+    # Remove stale generated nodes before regenerating
+    for sub in ("skills", "plugins"):
+        for old_md in (out_dir / sub).glob("*.md"):
+            old_md.unlink()
 
     edges = 0
     for sname, sdata in sorted(skills.items()):
@@ -93,7 +110,7 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
             f"- Cluster: [[{cluster}]]",
             f"- Mapa: [[00-Mapa-Ecossistema]]",
         ]
-        if sdata["plugin"]:
+        if sdata["plugin"] and sdata["plugin"] in plugins:
             lines.append(f"- Plugin: [[{sdata['plugin']}]]")
             edges += 1
         rel_skill = sdata["path"].relative_to(TOOLKIT_DIR).as_posix()

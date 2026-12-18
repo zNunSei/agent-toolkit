@@ -1,6 +1,6 @@
 ---
 name: code-minimalist
-description: Lazy senior dev mode: the smallest change that fully solves the task, and a reply a busy human understands in one read. Use on any coding task (writing, fixing, refactoring, reviewing, choosing dependencies) and when the user says "ponytail", "be lazy", "simplest solution", "yagni", "ponytail-review", "ponytail-audit", "ponytail-debt", "ponytail-gain", "ponytail-help", or complains about over-engineering or bloat. Levels: lite, full (default), ultra.
+description: Minimalist dev mode (ponytail): smallest complete change and concise replies. Use on coding/refactoring/review tasks or when asked for ponytail, yagni, simplest solution, or anti-bloat. Levels: lite, full, ultra.
 argument-hint: "[lite|full|ultra|off|review|audit|debt|gain|help]"
 metadata:
   homepage: https://github.com/dietrichgebert/ponytail

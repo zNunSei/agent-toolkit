@@ -1,6 +1,6 @@
 ---
 name: llm-router
-description: Delegate heavy LLM reasoning, code generation, summarization, translation, or batch analysis to the local FreeLLMAPI router (http://localhost:3001/v1) enhanced with Headroom + RTK + Caveman stacked compression to save Gemini Pro quota.
+description: Delega tarefas de volume (resumos, revisões, traduções, código extenso) ao FreeLLMAPI local (:3001) com compressão stacked para economizar cota.
 ---
 
 # LLM Router (FreeLLMAPI)

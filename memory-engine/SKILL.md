@@ -1,9 +1,6 @@
 ---
 name: memory-engine
-description: >-
-  Motor de memória declarativa e destilação de heurísticas entre sessões para agentes de código (100% local e gratuito, com ranking BM25 + recência + uso, deduplicação por hash SHA-256 e frontmatter tipado em Markdown como fonte única de verdade).
-  Use para resgatar histórico de decisões ("já corrigimos isso?", "como foi configurado X?"), consultar camadas L0/L1/L2
-  em C:\Agentes\bank-memory, inicializar bancos de memória de projetos ou destilar trajetórias de raciocínio via FreeLLMAPI.
+description: Memória local em Markdown (C:\Agentes\bank-memory) com camadas L0/L1/L2, busca BM25/vetorial e destilação de trajetórias via FreeLLMAPI. Use para consultar decisões passadas e histórico de projetos.
 allowed-tools:
   - run_command
   - read_file

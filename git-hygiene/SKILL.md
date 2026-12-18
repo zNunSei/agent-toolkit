@@ -1,6 +1,6 @@
 ---
 name: git-hygiene
-description: Automate git commits and hygiene following Conventional Commits, RTK token compression, Ponytail minimalism, and human-writer anti-slop principles. Inspects git diffs, detects accidental leaks of sensitive files, and creates clean, single-purpose commits.
+description: Automação de commits limpos (Conventional Commits), checagem de vazamento de segredos e higiene de diffs seguindo Ponytail e anti-slop.
 ---
 
 # Git Hygiene

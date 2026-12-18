@@ -1,6 +1,6 @@
 ---
 name: token-compressor
-description: Context optimization and token compression layer for LLMs and AI coding agents. Intercepts tool outputs, logs, JSON, code, RAG chunks, and long chat histories to cut 20-95% of input tokens while preserving critical data, errors, and reversibility via local CCR store. Provides in-process Python SDK, HTTP reverse proxy, CLI tools, and MCP server for Antigravity/Claude Code/Cursor.
+description: Camada de compressão de contexto e tokens (Headroom/CCR) para saídas de ferramentas, logs, JSON e RAG, reduzindo 20-95% dos tokens de entrada.
 ---
 
 # Token Compressor (Headroom)

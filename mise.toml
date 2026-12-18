@@ -2,6 +2,7 @@
 # Run: mise install
 
 [tools]
+# Versoes minimas recomendadas (ambiente atual: Python 3.12, Node 26, Rust 1.100)
 python = "3.12"
 node = "22"
 rust = "1.82"
@@ -17,7 +18,7 @@ SOPS_AGE_KEY_FILE = { source = "env", default = "" }
 # Task runner integrado (substitui npm scripts, Makefile, justfile)
 dev = "python C:/Agentes/tools/cli-generator/scripts/ecosystem.py server start"
 check = "python -m py_compile scripts/audit_ecosystem.py scripts/token_logger.py scripts/lazy_skill_loader.py"
-test = "python -m pytest"
+test = "python -m unittest discover -s tests -p 'test_*.py'"
 lint = "ruff check ."
 fmt = "ruff format ."
 sync = "powershell -ExecutionPolicy Bypass -File setup.ps1"

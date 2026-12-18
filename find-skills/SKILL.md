@@ -1,6 +1,6 @@
 ---
 name: find-skills
-description: Localização, avaliação e integração de skills abertas do ecossistema skills.sh e GitHub. Use quando o usuário perguntar "como fazer X com agente", "existe uma skill para X", "encontre uma skill de X" ou desejar estender as capacidades do workspace com pacotes comunitários pré-auditados.
+description: Busca, avaliação e instalação auditada de skills comunitárias (skills.sh e GitHub). Use quando o usuário pedir para encontrar ou adicionar uma skill para X.
 ---
 
 # Find Skills

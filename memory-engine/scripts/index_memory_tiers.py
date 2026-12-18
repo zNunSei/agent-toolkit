@@ -17,6 +17,7 @@ Usage:
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -31,8 +32,36 @@ if sys.platform == "win32":
 DEFAULT_BANK_ROOT = Path(r"C:\Agentes\bank-memory")
 ROUTER_SCRIPT = Path(r"C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py")
 GENERATED_NAMES = {".abstract.md", ".overview.md"}
-IGNORED_DIRS = {".git", "_template", "__pycache__", "node_modules"}
+IGNORED_DIRS = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados", "__pycache__", "node_modules"}
 USAGE_FILENAME = ".memory-usage.json"
+
+
+def _is_link_or_junction(path: Path) -> bool:
+    """Return True if path is a symlink or Windows NTFS junction."""
+    if path.is_symlink():
+        return True
+    isj = getattr(os.path, "isjunction", None)
+    return bool(isj and isj(path))
+
+
+def _iter_md_files(root: Path, include_generated: bool = False) -> list[Path]:
+    """Walk Markdown files safely without following symlinks/junctions or ignored dirs."""
+    found: list[Path] = []
+    for cur_root, dirs, files in os.walk(root, followlinks=False):
+        cur_path = Path(cur_root)
+        dirs[:] = sorted(
+            d for d in dirs
+            if d not in IGNORED_DIRS and not _is_link_or_junction(cur_path / d)
+        )
+        for fn in sorted(files):
+            if not fn.lower().endswith(".md"):
+                continue
+            if not include_generated and fn in GENERATED_NAMES:
+                continue
+            fp = cur_path / fn
+            if not _is_link_or_junction(fp):
+                found.append(fp)
+    return found
 VALID_TYPES = ("decision", "error", "pattern", "learning")
 VALID_OUTCOMES = ("pending", "confirmed", "revised", "reversed", "inconclusive")
 STOPWORDS = {
@@ -127,10 +156,7 @@ def update_frontmatter_preserving(file_path: Path, updates: dict[str, str | list
 
 def validate_wikilinks(bank_root: Path) -> dict:
     """Scan Markdown files for [[wikilinks]] and report broken or ambiguous targets."""
-    all_md = [
-        p for p in bank_root.rglob("*.md")
-        if not any(part in IGNORED_DIRS for part in p.relative_to(bank_root).parts)
-    ]
+    all_md = _iter_md_files(bank_root, include_generated=True)
     by_rel: dict[str, str] = {}
     by_stem: dict[str, list[str]] = {}
     for p in all_md:
@@ -168,6 +194,8 @@ def validate_wikilinks(bank_root: Path) -> dict:
                 if key.endswith(".md"):
                     key = key[:-3]
                 if key in by_rel:
+                    continue
+                if (bank_root / raw_target).exists() or (bank_root / f"{raw_target}.md").exists():
                     continue
                 if "/" not in key:
                     matches = by_stem.get(key, [])
@@ -323,12 +351,7 @@ def build_deterministic_abstract(folder_name: str, entries: list[tuple[str, dict
 
 def index_directory(target_dir: Path, use_llm: bool = False, model: str = "fast") -> dict:
     """Generate .abstract.md (L0) and .overview.md (L1) for a project memory folder."""
-    md_files = sorted(
-        p
-        for p in target_dir.rglob("*.md")
-        if p.name not in GENERATED_NAMES
-        and not any(part in IGNORED_DIRS for part in p.relative_to(target_dir).parts)
-    )
+    md_files = _iter_md_files(target_dir, include_generated=False)
 
     entries: list[tuple[str, dict]] = []
     for md_path in md_files:
@@ -429,12 +452,7 @@ def rank_memory(
     tag_norm = " ".join(tokenize(tag)) if tag else None
     today = date.today()
     docs: list[dict] = []
-    for md_path in sorted(search_root.rglob("*.md")):
-        if md_path.name in GENERATED_NAMES:
-            continue
-        rel_parts = md_path.relative_to(bank_root).parts
-        if any(part in IGNORED_DIRS for part in rel_parts):
-            continue
+    for md_path in _iter_md_files(search_root, include_generated=False):
         summary = extract_file_summary(md_path)
         if mem_type and summary["mem_type"] != mem_type.lower():
             continue
@@ -732,7 +750,10 @@ def main() -> int:
             return 1
         targets = [target]
     else:
-        targets = sorted(d for d in bank_root.iterdir() if d.is_dir() and d.name not in IGNORED_DIRS and not d.name.startswith("."))
+        targets = sorted(
+            d for d in bank_root.iterdir()
+            if d.is_dir() and d.name not in IGNORED_DIRS and not d.name.startswith(".") and not _is_link_or_junction(d)
+        )
     summaries = [index_directory(t, use_llm=args.use_llm, model=args.model) for t in targets]
     if not args.project:
         index_root(bank_root, summaries)

@@ -12,4 +12,4 @@ Painel de observabilidade custo zero para acompanhar consumo de tokens e saúde 
 - Chame `open_quota_watch` para exibir árvore de contexto + métricas de `freeapi.db`, `tokens.db` e modelos ativos no Ollama.
 
 ## Integração automática (Handoffs)
-- **Telemetria**: consome `scripts/token_logger.py`, `team_state.db` (`agent_contexts`), transcripts em `.gemini/antigravity/brain/` e `C:\Agentes\tools\freellmapi\server\data\freeapi.db`.
+- **Telemetria**: consome `C:\Agentes\agent-toolkit\scripts\token_logger.py`, `team_state.db` (`agent_contexts`), transcripts em `.gemini/antigravity/brain/` e `C:\Agentes\tools\freellmapi\server\data\freeapi.db`.

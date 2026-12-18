@@ -1,6 +1,6 @@
 ---
 name: rtk
-description: Rust Token Killer (RTK) - Ultra-fast CLI proxy and Antigravity hook that intercepts and compresses shell command outputs (git, cargo, test, json, logs) by 60-90% to save LLM tokens and context window.
+description: Rust Token Killer (RTK): proxy CLI e hook que comprime saídas de shell (git, cargo, testes, logs) em 60-90% para poupar tokens.
 ---
 
 # Rust Token Killer (RTK)

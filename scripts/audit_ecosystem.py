@@ -254,6 +254,21 @@ def main():
         if not exists:
             all_passed = False
 
+    # Verificar sincronia e tamanho do AGENTS.md entre repos
+    try:
+        root_ag = Path("C:/Agentes/AGENTS.md").read_bytes()
+        tk_ag = (toolkit_dir / "AGENTS.md").read_bytes()
+        proj_ag = Path("C:/Projetos/AGENTS.md").read_bytes()
+        if root_ag == tk_ag == proj_ag:
+            print(f"  [OK] AGENTS.md sincronizado (3 copias identicas, {len(root_ag)} B)")
+        else:
+            print("  [WARN] AGENTS.md dessincronizado entre root, agent-toolkit e Projetos (rode setup.ps1)")
+            all_passed = False
+        if len(root_ag) > 4608:
+            print(f"  [WARN] AGENTS.md acima do alvo enxuto ({len(root_ag)} B > 4.5 KB)")
+    except OSError as exc:
+        print(f"  [WARN] Nao foi possivel comparar AGENTS.md: {exc}")
+
     print("\n[2] Skills:")
     try:
         with open(gems_dir / "skills.json", encoding="utf-8") as f:
@@ -308,14 +323,26 @@ def main():
 
     print("\n[6] Memory Engine:")
     if bank_memory_dir.exists():
-        banks = [d for d in bank_memory_dir.iterdir() if d.is_dir()]
-        print(f"  [OK] {len(banks)} bancos de memoria encontrados")
+        isj = getattr(os.path, "isjunction", lambda _: False)
+        ignored = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados"}
+        banks = [
+            d for d in bank_memory_dir.iterdir()
+            if d.is_dir() and d.name not in ignored and not d.is_symlink() and not isj(d)
+        ]
+        print(f"  [OK] {len(banks)} escopos reais de memoria encontrados (junctions isoladas)")
     else:
         print("  [MISSING] diretorio bank-memory nao encontrado")
         all_passed = False
 
     print("\n[7] Limpeza (athletics-hub):")
-    athletes_found = any("athletic" in d.lower() for _, dirs, _ in os.walk(bank_memory_dir) for d in dirs)
+    isj = getattr(os.path, "isjunction", lambda _: False)
+    athletes_found = False
+    for cur_root, dirs, _ in os.walk(bank_memory_dir, followlinks=False):
+        cur_p = Path(cur_root)
+        dirs[:] = [d for d in dirs if d not in {".git", ".obsidian", "_skills-toolkit", "_plugins-instalados"} and not (cur_p / d).is_symlink() and not isj(cur_p / d)]
+        if any("athletic" in d.lower() for d in dirs):
+            athletes_found = True
+            break
     print("  [OK] Zero athletics-hub" if not athletes_found else "  [MISSING] Encontrado athletics-hub")
     if athletes_found:
         all_passed = False
