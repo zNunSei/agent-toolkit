@@ -31,7 +31,7 @@ OUT_DIR = BANK_DIR / "ecosystem-graph"
 
 DOMAINS: dict[str, dict] = {
     "Dom-Core-Orquestracao": {
-        "title": "Core, Orquestração e Economia",
+        "title": "Core, orquestração e economia",
         "desc": "Roteamento de modelos, compressão de tokens, observabilidade de cota e aceleração de ferramentas.",
         "members": {
             "llm-router", "rtk", "token-compressor", "quota-watch", "time-ia",
@@ -40,7 +40,7 @@ DOMAINS: dict[str, dict] = {
         "projects": ["agent-toolkit"],
     },
     "Dom-Memoria-Curadoria": {
-        "title": "Memória, Trajetórias e Curadoria",
+        "title": "Memória, trajetórias e curadoria",
         "desc": "Segundo cérebro em Markdown (L0/L1/L2), busca vetorial/BM25, destilação e curadoria de skills.",
         "members": {
             "memory-engine", "memory-explorer", "curate-skills", "find-skills", "skill-security",
@@ -48,7 +48,7 @@ DOMAINS: dict[str, dict] = {
         "projects": ["agent-toolkit"],
     },
     "Dom-Qualidade-Dev": {
-        "title": "Qualidade, Código e Desenvolvimento",
+        "title": "Qualidade, código e desenvolvimento",
         "desc": "Minimalismo Ponytail, redação anti-slop, higiene Git, arquitetura, frontend, Rust e segurança.",
         "members": {
             "code-minimalist", "human-writer", "git-hygiene", "agent-setup",
@@ -60,7 +60,7 @@ DOMAINS: dict[str, dict] = {
         "projects": ["pato-software"],
     },
     "Dom-Engenharia-Civil": {
-        "title": "Engenharia Civil, BIM e Infraestrutura",
+        "title": "Engenharia civil, BIM e infraestrutura",
         "desc": "Loteamentos, rodovias DNIT, drenagem, saneamento, estruturas, OAE, SINAPI/TCU, CAD/BIM e DDC.",
         "members": {
             "civil-suite", "civil-infra", "civil-cad-bim", "civil-estruturas",
@@ -69,7 +69,7 @@ DOMAINS: dict[str, dict] = {
         "projects": ["civil-core", "UTFPR"],
     },
     "Dom-Midia-Pesquisa-Office": {
-        "title": "Mídia, Pesquisa e Escritório",
+        "title": "Mídia, pesquisa e escritório",
         "desc": "Produção audiovisual, direção de vídeo, distribuição social, pesquisa profunda, extração web e documentos.",
         "members": {
             "media-artes-imagem", "media-video", "media-distribuicao",
@@ -79,7 +79,7 @@ DOMAINS: dict[str, dict] = {
         "projects": [],
     },
     "Dom-Infra-Integracoes": {
-        "title": "Windows, Workspace e Integrações Externas",
+        "title": "Windows, workspace e integrações externas",
         "desc": "Otimização Windows, Google Workspace, Obsidian e conectores externos sob demanda.",
         "members": {
             "windows-optimizer", "limpar", "win-audit-diagnostics", "win-memory-storage-cleanup",
@@ -312,9 +312,11 @@ def generate_graph(out_dir: Path = OUT_DIR) -> dict[str, int]:
             f"tags: [{nd['status']}, {nd['kind']}]",
             "---",
             "",
-            f"# {nd['title']}",
+            f"# {nd['id']}",
             "",
         ]
+        if nd["title"] != nd["id"]:
+            lines.append(f"- Nome: {nd['title']}")
         if nd["desc"]:
             lines.extend([nd["desc"], ""])
         lines.append(f"- Domínio: [[{nd['domain']}]]")
