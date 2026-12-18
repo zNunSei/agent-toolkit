@@ -34,8 +34,10 @@ if sys.platform == "win32":
 
 BASELINE_FILENAME = ".quality-baseline.json"
 MAX_FILE_LINES = 500
+AGENTS_MD_MAX_BYTES = 13_500
 MAX_SCAN_BYTES = 512 * 1024
 SOURCE_EXTS = {".py", ".rs", ".ts", ".tsx", ".js", ".jsx", ".ps1"}
+SKILL_SCRIPT_REF_RE = re.compile(r"(?<![A-Za-z0-9_./\\-])(scripts/[A-Za-z0-9_.\-]+\.py)\b")
 IGNORED_PARTS = {
     ".git",
     "target",
@@ -190,6 +192,40 @@ def collect_metrics(
         if clippy_count is not None:
             metrics["rust_clippy_warnings"] = clippy_count
             details["rust_clippy_warnings"] = []
+
+    agents_md = repo / "AGENTS.md"
+    oversized_agents = 0
+    oversized_agents_details: list[str] = []
+    if agents_md.is_file():
+        try:
+            size_b = len(agents_md.read_text(encoding="utf-8", errors="replace").encode("utf-8"))
+            if size_b > AGENTS_MD_MAX_BYTES:
+                oversized_agents = 1
+                oversized_agents_details.append(f"AGENTS.md ({size_b} bytes > {AGENTS_MD_MAX_BYTES})")
+        except OSError as exc:
+            oversized_agents_details.append(f"AGENTS.md (read error: {exc})")
+    metrics["always_on_oversized"] = oversized_agents
+    details["always_on_oversized"] = oversized_agents_details
+
+    broken_refs = 0
+    broken_ref_details: list[str] = []
+    for skill_md in sorted(repo.rglob("SKILL.md")):
+        rel_parts = skill_md.relative_to(repo).parts
+        if any(part in IGNORED_PARTS or part == "archive" for part in rel_parts):
+            continue
+        try:
+            stext = skill_md.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for ref in SKILL_SCRIPT_REF_RE.findall(stext):
+            if any(tok in ref for tok in ("<", ">", "*", "example", "foo")):
+                continue
+            if not (skill_md.parent / ref).is_file() and not (repo / ref).is_file():
+                broken_refs += 1
+                if len(broken_ref_details) < 10:
+                    broken_ref_details.append(f"{skill_md.relative_to(repo).as_posix()} -> {ref}")
+    metrics["skill_broken_refs"] = broken_refs
+    details["skill_broken_refs"] = broken_ref_details
 
     return metrics, details
 

@@ -78,6 +78,50 @@ Output ONLY a valid JSON object matching this schema:
 }}"""
 
 
+def trim_head_tail_text(text: str, max_chars: int = 4000) -> str:
+    """Trim long trajectory context while protecting head (task), tail (resolution), and critical lines."""
+    clean = text.strip()
+    if max_chars <= 0 or len(clean) <= max_chars:
+        return clean
+    head_budget = int(max_chars * 0.30)
+    tail_budget = int(max_chars * 0.50)
+    middle = clean[head_budget : len(clean) - tail_budget]
+    crit_re = re.compile(r"\b(error|exception|traceback|fix|solution|decision|recall|resolved)\b", re.IGNORECASE)
+    crit_lines = [ln.strip() for ln in middle.splitlines() if crit_re.search(ln)]
+    crit_block = ""
+    if crit_lines:
+        rem = max(0, max_chars - head_budget - tail_budget - 40)
+        joined = "\n".join(crit_lines)[:rem].strip()
+        if joined:
+            crit_block = f"\n[... trechos críticos ...]\n{joined}\n"
+    omitted = max(0, len(clean) - head_budget - tail_budget - len(crit_block))
+    return f"{clean[:head_budget].rstrip()}\n[... {omitted} chars omitidos ...]{crit_block}{clean[-tail_budget:].lstrip()}"
+
+
+def find_semantic_similar(traj_dir: Path, text: str, threshold: float = 0.85) -> tuple[Path, float] | None:
+    """Return most similar existing trajectory note if cosine similarity >= threshold."""
+    if not traj_dir.is_dir() or threshold <= 0.0:
+        return None
+    try:
+        from semantic_recall import embed_text
+        import numpy as np
+    except Exception:
+        return None
+    q_vec = embed_text(text)
+    best: tuple[Path, float] | None = None
+    for md_path in sorted(traj_dir.glob("*.md")):
+        if md_path.name in (".abstract.md", ".overview.md"):
+            continue
+        try:
+            body = md_path.read_text(encoding="utf-8", errors="replace")[:1800]
+        except OSError:
+            continue
+        sim = float(np.dot(q_vec, embed_text(body)))
+        if sim >= threshold and (best is None or sim > best[1]):
+            best = (md_path, round(sim, 4))
+    return best
+
+
 def compute_content_hash(problem: str, solution: str) -> str:
     """Compute a deterministic 16-char SHA-256 hash of normalized problem+solution."""
     norm_problem = re.sub(r"\s+", " ", problem.strip().lower())
@@ -313,9 +357,9 @@ def main() -> int:
         if cp.exists():
             file_text = cp.read_text(encoding="utf-8", errors="replace")
             if not problem_text:
-                problem_text = file_text[:4000].strip()
+                problem_text = trim_head_tail_text(file_text, 4000)
             else:
-                solution_text = (solution_text + "\n\n" + file_text)[:4000].strip()
+                solution_text = trim_head_tail_text(solution_text + "\n\n" + file_text, 4000)
 
     if not problem_text and not solution_text:
         parser.error("Must provide --task and --solution, --correction, or --context-file")
@@ -336,6 +380,10 @@ def main() -> int:
         if existing is not None:
             print(f"[DUP] Trajetória idêntica já existe em {existing} (hash {content_hash}).")
             return 0
+        similar = find_semantic_similar(out_dir, f"{problem_text}\n{solution_text}")
+        if similar is not None:
+            sim_path, sim_score = similar
+            print(f"[SIMILAR] Nota parecida encontrada: {sim_path.name} (sim={sim_score:.2f}). Considere --supersedes {sim_path.name}.")
 
     extra_tags = [t.strip() for t in args.tags.split(",") if t.strip()]
     if correction_text:

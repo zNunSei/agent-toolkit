@@ -77,12 +77,121 @@ def parse_frontmatter(lines: list[str]) -> tuple[dict, int]:
     return (meta, end_idx) if end_idx > 0 else ({}, 0)
 
 
+def _format_fm_value(val: str | list[str]) -> str:
+    if isinstance(val, list):
+        items = []
+        for item in val:
+            s = str(item).strip()
+            if not s:
+                continue
+            items.append(f'"{s.replace(chr(34), chr(39))}"' if any(c in s for c in (":", ",", "[", "]", "#")) else s)
+        return "[" + ", ".join(items) + "]"
+    s = str(val).strip()
+    if any(c in s for c in (":", "#")) and not (s.startswith('"') and s.endswith('"')):
+        return f'"{s.replace(chr(34), chr(39))}"'
+    return s
+
+
+def update_frontmatter_preserving(file_path: Path, updates: dict[str, str | list[str]]) -> bool:
+    """Update YAML frontmatter keys in-place while preserving formatting of untouched lines."""
+    if not updates or not file_path.is_file():
+        return False
+    raw = file_path.read_text(encoding="utf-8", errors="replace")
+    newline = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.splitlines()
+    norm_updates = {k.strip().lower(): v for k, v in updates.items() if k.strip()}
+    remaining = dict(norm_updates)
+
+    if lines and lines[0].strip() == "---":
+        end_idx = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), -1)
+        if end_idx > 0:
+            new_fm: list[str] = [lines[0]]
+            for line in lines[1:end_idx]:
+                stripped = line.strip()
+                if stripped and not stripped.startswith("#") and not stripped.startswith("- ") and ":" in stripped:
+                    key = stripped.split(":", 1)[0].strip().lower()
+                    if key in remaining:
+                        new_fm.append(f"{stripped.split(':', 1)[0].strip()}: {_format_fm_value(remaining.pop(key))}")
+                        continue
+                new_fm.append(line)
+            for k, v in remaining.items():
+                new_fm.append(f"{k}: {_format_fm_value(v)}")
+            new_lines = new_fm + lines[end_idx:]
+            file_path.write_text(newline.join(new_lines) + (newline if raw.endswith(("\n", "\r\n")) else ""), encoding="utf-8")
+            return True
+
+    header = ["---", *(f"{k}: {_format_fm_value(v)}" for k, v in norm_updates.items()), "---", ""]
+    file_path.write_text(newline.join(header + lines) + (newline if raw.endswith(("\n", "\r\n")) else ""), encoding="utf-8")
+    return True
+
+
+def validate_wikilinks(bank_root: Path) -> dict:
+    """Scan Markdown files for [[wikilinks]] and report broken or ambiguous targets."""
+    all_md = [
+        p for p in bank_root.rglob("*.md")
+        if not any(part in IGNORED_DIRS for part in p.relative_to(bank_root).parts)
+    ]
+    by_rel: dict[str, str] = {}
+    by_stem: dict[str, list[str]] = {}
+    for p in all_md:
+        rel = p.relative_to(bank_root).as_posix()
+        rel_no_ext = rel[:-3] if rel.lower().endswith(".md") else rel
+        by_rel[rel_no_ext.lower()] = rel
+        by_rel[rel.lower()] = rel
+        by_stem.setdefault(p.stem.lower(), []).append(rel)
+
+    broken: list[dict] = []
+    ambiguous: list[dict] = []
+    total_links = 0
+    link_re = re.compile(r"(?<!!)\[\[([^\[\]\n]+)\]\]")
+    inline_code_re = re.compile(r"`[^`\n]+`")
+
+    for p in all_md:
+        rel_parts = p.relative_to(bank_root).parts
+        if "_plugins-instalados" in rel_parts or p.name in GENERATED_NAMES:
+            continue
+        rel_src = p.relative_to(bank_root).as_posix()
+        in_fence = False
+        for lineno, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+            if line.strip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            cleaned = inline_code_re.sub("", line)
+            for match in link_re.finditer(cleaned):
+                raw_target = match.group(1).split("|", 1)[0].split("#", 1)[0].strip()
+                if not raw_target:
+                    continue
+                total_links += 1
+                key = raw_target.replace("\\", "/").lstrip("./").lower()
+                if key.endswith(".md"):
+                    key = key[:-3]
+                if key in by_rel:
+                    continue
+                if "/" not in key:
+                    matches = by_stem.get(key, [])
+                    if len(matches) == 1:
+                        continue
+                    if len(matches) > 1:
+                        ambiguous.append({"source": rel_src, "line": lineno, "target": raw_target, "matches": matches})
+                        continue
+                broken.append({"source": rel_src, "line": lineno, "target": raw_target})
+
+    return {"total_links": total_links, "broken": broken, "ambiguous": ambiguous}
+
+
 def tokenize(text: str) -> list[str]:
     """Fold accents, lowercase, and filter short/stopword tokens."""
     folded = "".join(
         ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch)
     ).lower()
     return [tok for tok in re.findall(r"[a-z0-9_]+", folded) if len(tok) >= 2 and tok not in STOPWORDS]
+
+
+def compute_utility_score(hits: int, successes: int) -> float:
+    """Beta(1,1) Laplace-smoothed utility score: (succ + 1) / (hits + 2)."""
+    return round((float(successes) + 1.0) / (float(hits) + 2.0), 4)
 
 
 def load_usage(bank_root: Path) -> dict[str, dict]:
@@ -97,19 +206,42 @@ def load_usage(bank_root: Path) -> dict[str, dict]:
         return {}
 
 
-def record_usage(bank_root: Path, rel_paths: list[str]) -> None:
-    """Increment hit count and update last_used date for recalled notes."""
+def _save_usage(bank_root: Path, usage: dict[str, dict]) -> None:
+    usage_path = bank_root / USAGE_FILENAME
+    usage_path.write_text(json.dumps(usage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def record_usage(bank_root: Path, rel_paths: list[str], success: bool | None = None) -> None:
+    """Increment hit count, optional success count, and update utility score."""
     if not rel_paths:
         return
     usage = load_usage(bank_root)
     today_str = date.today().isoformat()
     for rel in rel_paths:
         entry = usage.get(rel) if isinstance(usage.get(rel), dict) else {}
-        entry["hits"] = int(entry.get("hits", 0)) + 1
+        hits = int(entry.get("hits", 0)) + 1
+        succ = int(entry.get("succ", 0)) + (1 if success is True else 0)
+        entry["hits"] = hits
+        entry["succ"] = succ
+        entry["utility"] = compute_utility_score(hits, succ)
         entry["last_used"] = today_str
         usage[rel] = entry
-    usage_path = bank_root / USAGE_FILENAME
-    usage_path.write_text(json.dumps(usage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _save_usage(bank_root, usage)
+
+
+def record_feedback(bank_root: Path, rel_path: str, helpful: bool) -> dict:
+    """Record explicit outcome feedback for a recalled note and return updated stats."""
+    usage = load_usage(bank_root)
+    entry = usage.get(rel_path) if isinstance(usage.get(rel_path), dict) else {}
+    hits = max(1, int(entry.get("hits", 0))) if "hits" in entry else 1
+    succ = int(entry.get("succ", 0)) + (1 if helpful else 0)
+    entry["hits"] = hits
+    entry["succ"] = succ
+    entry["utility"] = compute_utility_score(hits, succ)
+    entry["last_used"] = date.today().isoformat()
+    usage[rel_path] = entry
+    _save_usage(bank_root, usage)
+    return entry
 
 
 def extract_file_summary(md_path: Path) -> dict:
@@ -374,21 +506,25 @@ def rank_memory(
 
         u_entry = usage.get(d["rel"]) if isinstance(usage.get(d["rel"]), dict) else {}
         hits = int(u_entry.get("hits", 0))
+        succ = int(u_entry.get("succ", 0))
+        utility = float(u_entry.get("utility", compute_utility_score(hits, succ)))
         doc_date = _parse_iso_date(d["summary"]["date"], today)
         if u_entry.get("last_used"):
             doc_date = max(doc_date, _parse_iso_date(str(u_entry["last_used"]), doc_date))
         age_days = max(0, (today - doc_date).days)
         recency_factor = 1.0 / (1.0 + age_days / 90.0)
         usage_factor = 1.0 + 0.15 * math.log1p(hits)
+        utility_factor = 0.7 + 0.6 * utility
         base_score = bm25 if query_tokens else 1.0
         outcome_factor = 0.65 if d["summary"]["outcome"] == "reversed" else 1.0
-        score = round(base_score * (0.75 + 0.25 * recency_factor) * usage_factor * outcome_factor, 4)
+        score = round(base_score * (0.75 + 0.25 * recency_factor) * usage_factor * utility_factor * outcome_factor, 4)
 
         line_no, snippet = _best_snippet(d["summary"], set(query_tokens))
         entry_out = {
             "rel": d["rel"], "score": score, "type": d["summary"]["mem_type"] or "L2",
-            "date": d["summary"]["date"], "hits": hits, "tags": d["summary"]["tags"],
-            "causes": d["summary"]["causes"], "line": line_no, "snippet": snippet,
+            "date": d["summary"]["date"], "hits": hits, "utility": utility,
+            "tags": d["summary"]["tags"], "causes": d["summary"]["causes"],
+            "line": line_no, "snippet": snippet,
         }
         for k in ("outcome", "review_after", "supersedes", "derived_from"):
             if d["summary"][k]:
@@ -402,10 +538,64 @@ def rank_memory(
     return top
 
 
+def adapt_recalled_memories(
+    results: list[dict], query: str, context: str = "", model: str = "fast", max_items: int = 5
+) -> list[dict]:
+    """Critique and reconstruct retrieved memories for the current context via FreeLLMAPI."""
+    if not results or not ROUTER_SCRIPT.exists():
+        return results
+    s_curr = (context or query).strip()[:800]
+    adapted_list: list[dict] = []
+    for item in results[:max_items]:
+        prompt = (
+            "You adapt a retrieved memory principle into concise imperative guidance for the CURRENT situation, "
+            "or output exactly <EMPTY> if it does not apply. Do NOT write chain-of-thought or first person.\n\n"
+            f"Initial task: {query[:400]}\n"
+            f"Current situation: {s_curr}\n"
+            f"Retrieved note ({item['rel']}): {item['snippet'][:600]}\n\n"
+            "Output ONLY one short adapted principle or <EMPTY>:"
+        )
+        proc = subprocess.run(
+            [sys.executable, str(ROUTER_SCRIPT), "--model", model, "--compress", "stacked", "--prompt", prompt, "--json"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=30,
+        )
+        if proc.returncode != 0:
+            adapted_list.append(item)
+            continue
+        try:
+            raw = json.loads(proc.stdout).get("content", "").strip()
+        except json.JSONDecodeError:
+            adapted_list.append(item)
+            continue
+        if not raw or raw.strip().upper() == "<EMPTY>" or "<EMPTY>" in raw.upper():
+            continue
+        updated = dict(item)
+        updated["adapted"] = re.sub(r"\s+", " ", raw).strip()[:280]
+        adapted_list.append(updated)
+    return adapted_list
+
+
+def list_low_utility(bank_root: Path, threshold: float = 0.35, min_uses: int = 3) -> list[dict]:
+    """Return recalled notes whose empirical utility fell below threshold after min_uses."""
+    usage = load_usage(bank_root)
+    flagged: list[dict] = []
+    for rel, entry in sorted(usage.items()):
+        if not isinstance(entry, dict):
+            continue
+        hits = int(entry.get("hits", 0))
+        succ = int(entry.get("succ", 0))
+        utility = float(entry.get("utility", compute_utility_score(hits, succ)))
+        if hits >= min_uses and utility < threshold:
+            flagged.append({"rel": rel, "hits": hits, "succ": succ, "utility": utility, "last_used": entry.get("last_used", "")})
+    flagged.sort(key=lambda x: (x["utility"], -x["hits"], x["rel"]))
+    return flagged
+
+
 def search_memory(
     bank_root: Path, query: str, scope: str | None = None, mem_type: str | None = None,
     tag: str | None = None, limit: int = 10, touch: bool = False, as_json: bool = False,
     outcome: str | None = None, due_reviews: bool = False,
+    adapt: bool = False, context: str = "", model: str = "fast",
 ) -> int:
     """Execute ranked memory search/recall and print formatted output."""
     try:
@@ -417,6 +607,9 @@ def search_memory(
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
 
+    if adapt and results:
+        results = adapt_recalled_memories(results, query=query, context=context, model=model)
+
     if as_json:
         print(json.dumps({"query": query, "count": len(results), "results": results}, ensure_ascii=False, indent=2))
         return 0
@@ -424,7 +617,9 @@ def search_memory(
         print(f"Nenhum resultado para '{query}'.")
         return 0
     for item in results:
-        print(f"[score={item['score']:.2f} | {item['type']}] {item['rel']}:{item['line']} -> {item['snippet']}")
+        print(f"[score={item['score']:.2f} | u={item.get('utility', 0.5):.2f} | {item['type']}] {item['rel']}:{item['line']} -> {item['snippet']}")
+        if item.get("adapted"):
+            print(f"   [adapted] {item['adapted']}")
         parts = [f"tags: {', '.join(item['tags'])}" if item["tags"] else "", f"causes: {', '.join(item['causes'])}" if item["causes"] else "", f"outcome: {item['outcome']}" if item.get("outcome") else "", f"review_after: {item['review_after']}" if item.get("review_after") else "", f"supersedes: {item['supersedes']}" if item.get("supersedes") else ""]
         meta_parts = [p for p in parts if p]
         if meta_parts:
@@ -462,18 +657,74 @@ def main() -> int:
     p.add_argument("--limit", type=int, default=10)
     p.add_argument("--touch", action="store_true")
     p.add_argument("--no-touch", action="store_true")
+    p.add_argument("--adapt", "--reconstruct", action="store_true", help="Critique and adapt hits to current context via FreeLLMAPI")
+    p.add_argument("--context", default="", help="Current situation text for --adapt reconstruction")
+    p.add_argument("--feedback", metavar="REL_PATH", help="Record outcome feedback for a recalled note")
+    p.add_argument("--helpful", action="store_true", help="Mark --feedback note as helpful (increments succ)")
+    p.add_argument("--unhelpful", action="store_true", help="Mark --feedback note as unhelpful")
+    p.add_argument("--low-utility", action="store_true", help="List notes with low empirical utility")
+    p.add_argument("--utility-threshold", type=float, default=0.35)
+    p.add_argument("--min-uses", type=int, default=3)
+    p.add_argument("--check-links", action="store_true", help="Validate [[wikilinks]] across bank-memory")
+    p.add_argument("--set-frontmatter", nargs="+", metavar="ARG", help="FILE KEY=VALUE ... preserving untouched YAML")
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
     bank_root = args.root.resolve()
     if not bank_root.exists():
         print(f"Erro: diretório bank-memory não encontrado em {bank_root}", file=sys.stderr)
         return 1
+    if args.check_links:
+        report = validate_wikilinks(bank_root)
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(f"[LINKS] {report['total_links']} wikilinks verificados | quebrados: {len(report['broken'])} | ambíguos: {len(report['ambiguous'])}")
+            for item in report["broken"][:20]:
+                print(f"  [BROKEN] {item['source']}:{item['line']} -> [[{item['target']}]]")
+            for item in report["ambiguous"][:10]:
+                print(f"  [AMBIG]  {item['source']}:{item['line']} -> [[{item['target']}]] ({', '.join(item['matches'])})")
+        return 1 if report["broken"] else 0
+    if args.set_frontmatter:
+        if len(args.set_frontmatter) < 2:
+            print("Uso: --set-frontmatter FILE KEY=VALUE [KEY=VALUE ...]", file=sys.stderr)
+            return 2
+        target_note = Path(args.set_frontmatter[0])
+        if not target_note.is_absolute():
+            target_note = bank_root / target_note
+        updates: dict[str, str | list[str]] = {}
+        for pair in args.set_frontmatter[1:]:
+            if "=" not in pair:
+                print(f"Par inválido '{pair}', esperado KEY=VALUE", file=sys.stderr)
+                return 2
+            k, v = pair.split("=", 1)
+            updates[k.strip()] = [x.strip() for x in v.split(",") if x.strip()] if "," in v else v.strip()
+        ok = update_frontmatter_preserving(target_note, updates)
+        if not ok:
+            print(f"Arquivo não encontrado: {target_note}", file=sys.stderr)
+            return 1
+        print(json.dumps({"updated": str(target_note), "fields": updates}, ensure_ascii=False) if args.json else f"[OK] Frontmatter atualizado em {target_note}")
+        return 0
+    if args.feedback:
+        helpful = args.helpful or not args.unhelpful
+        entry = record_feedback(bank_root, args.feedback, helpful=helpful)
+        print(json.dumps({"rel": args.feedback, **entry}, ensure_ascii=False) if args.json else f"[OK] {args.feedback}: hits={entry['hits']} succ={entry['succ']} utility={entry['utility']:.4f}")
+        return 0
+    if args.low_utility:
+        flagged = list_low_utility(bank_root, threshold=args.utility_threshold, min_uses=args.min_uses)
+        if args.json:
+            print(json.dumps({"count": len(flagged), "low_utility": flagged}, ensure_ascii=False, indent=2))
+        elif not flagged:
+            print("Nenhuma nota abaixo do limiar de utilidade.")
+        else:
+            for item in flagged:
+                print(f"[u={item['utility']:.2f} | {item['succ']}/{item['hits']}] {item['rel']} (last_used={item['last_used']})")
+        return 0
     if args.read_project:
         return read_tier(bank_root, args.read_project, args.tier)
     if args.recall is not None:
-        return search_memory(bank_root, args.recall, args.scope, args.mem_type, args.tag, args.limit, touch=not args.no_touch, as_json=args.json, outcome=args.outcome, due_reviews=args.due_reviews)
+        return search_memory(bank_root, args.recall, args.scope, args.mem_type, args.tag, args.limit, touch=not args.no_touch, as_json=args.json, outcome=args.outcome, due_reviews=args.due_reviews, adapt=args.adapt, context=args.context, model=args.model)
     if args.search is not None or args.mem_type or args.tag or args.outcome or args.due_reviews:
-        return search_memory(bank_root, args.search or "", args.scope, args.mem_type, args.tag, args.limit, touch=args.touch, as_json=args.json, outcome=args.outcome, due_reviews=args.due_reviews)
+        return search_memory(bank_root, args.search or "", args.scope, args.mem_type, args.tag, args.limit, touch=args.touch, as_json=args.json, outcome=args.outcome, due_reviews=args.due_reviews, adapt=args.adapt, context=args.context, model=args.model)
     if args.project:
         target = bank_root / args.project
         if not target.is_dir():

@@ -11,6 +11,7 @@ Usage:
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,11 +31,29 @@ def discover_eval_files(root: Path, skill_filter: str | None = None) -> list[Pat
     return [f for f in files if f.parent.parent.name == skill_filter]
 
 
+def _check_skill_frontmatter(skill_md: Path, eval_path: Path) -> list[str]:
+    """Ensure SKILL.md frontmatter has description and matching name (prevents silent drop)."""
+    text = skill_md.read_text(encoding="utf-8", errors="replace")[:800]
+    errs: list[str] = []
+    if not text.startswith("---"):
+        return [f"{eval_path}: {skill_md.name} sem frontmatter YAML"]
+    if not re.search(r"^description:\s*\S", text, re.M):
+        errs.append(f"{eval_path}: {skill_md.name} sem 'description:' no frontmatter")
+    m_name = re.search(r"^name:\s*(\S+)\s*$", text, re.M)
+    if m_name and m_name.group(1) != eval_path.parent.parent.name:
+        errs.append(
+            f"{eval_path}: frontmatter 'name: {m_name.group(1)}' diverge da pasta '{eval_path.parent.parent.name}'"
+        )
+    return errs
+
+
 def validate_eval_file(eval_path: Path) -> list[str]:
     errors: list[str] = []
     skill_md = eval_path.parent.parent / "SKILL.md"
     if not skill_md.is_file():
         errors.append(f"{eval_path}: SKILL.md pai ausente em {skill_md}")
+    else:
+        errors.extend(_check_skill_frontmatter(skill_md, eval_path))
     try:
         data = json.loads(eval_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:

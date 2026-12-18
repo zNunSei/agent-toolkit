@@ -42,10 +42,15 @@ ecosystem index-memory
 ecosystem index-memory --read agent-toolkit --tier l0
 ecosystem index-memory --read agent-toolkit --tier l1
 
-# Busca ranqueada (BM25 + recência + reforço local de uso)
+# Busca ranqueada (BM25 + recência + utilidade Beta(1,1))
 ecosystem recall "<termo>" --scope trajectories
 ecosystem recall "<termo>" --type decision --tag memory-engine --limit 5
+ecosystem recall "<termo>" --adapt --context "situação atual"
 ecosystem recall --due-reviews
+
+# Feedback de utilidade e detecção de notas para poda
+ecosystem index-memory --feedback trajectories/nota.md --helpful
+ecosystem index-memory --low-utility --min-uses 3
 
 # Busca vetorial semântica local (bank-memory + DDC_2ndEdition_Portuguese.md)
 ecosystem recall "<consulta semantica>" --semantic
