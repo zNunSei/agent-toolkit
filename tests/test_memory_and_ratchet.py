@@ -477,6 +477,57 @@ class TestMemoryTiersAndRatchet(unittest.TestCase):
             self.assertTrue(hits[0]["docid"].startswith("#"))
             self.assertIn("trajectories:", hits[0]["context"])
 
+    def test_indexers_ignore_junctions_and_excluded_dirs(self):
+        sys.path.insert(0, str(TOOLKIT / "memory-engine" / "scripts"))
+        import index_memory_tiers as imt
+        import semantic_recall as sr
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "bank"
+            ext = Path(tmp) / "external_vendor"
+            (root / "real-proj").mkdir(parents=True)
+            (root / "_skills-toolkit").mkdir(parents=True)
+            (root / "_plugins-instalados").mkdir(parents=True)
+            ext.mkdir(parents=True)
+
+            (root / "real-proj" / "MEMORY.md").write_text("# Real Project\n\nConteudo valido para busca.\n", encoding="utf-8")
+            (root / "_skills-toolkit" / "noise.md").write_text("# Noise Toolkit\n\nRuido que nao deve ser indexado.\n", encoding="utf-8")
+            (root / "_plugins-instalados" / "noise.md").write_text("# Noise Plugin\n\nRuido de plugin externo.\n", encoding="utf-8")
+            (ext / "vendor_changelog.md").write_text("# Vendor Changelog\n\nTexto externo atras de junction.\n", encoding="utf-8")
+
+            junc = root / "linked-vendor"
+            if sys.platform == "win32":
+                subprocess.run(["cmd", "/c", "mklink", "/J", str(junc), str(ext)], capture_output=True, check=False)
+
+            found_imt = [p.name for p in imt._iter_md_files(root)]
+            self.assertEqual(found_imt, ["MEMORY.md"])
+            self.assertFalse((ext / ".overview.md").exists())
+
+            db_path = Path(tmp) / "sem.db"
+            stats = sr.build_index(sources=[root], db_path=db_path, rebuild=True)
+            self.assertEqual(stats["files"], 1)
+            self.assertGreaterEqual(stats["total_chunks"], 1)
+
+    def test_obsidian_graph_zero_broken_and_zero_ambiguous_links(self):
+        sys.path.insert(0, str(TOOLKIT / "memory-engine" / "scripts"))
+        sys.path.insert(0, str(TOOLKIT / "scripts"))
+        import generate_obsidian_graph as gog
+        import index_memory_tiers as imt
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_out = Path(tmp) / "ecosystem-graph"
+            stats = gog.generate_graph(out_dir=tmp_out)
+            self.assertEqual(stats["domains"], 6)
+            self.assertGreaterEqual(stats["nodes"], 50)
+            self.assertTrue((tmp_out / "00-Mapa-Ecossistema.md").is_file())
+            self.assertTrue((tmp_out / "dominios" / "Dom-Core-Orquestracao.md").is_file())
+
+        bank_dir = Path(r"C:\Agentes\bank-memory")
+        if bank_dir.is_dir():
+            report = imt.validate_wikilinks(bank_dir)
+            self.assertEqual(report["broken"], [], f"Broken wikilinks: {report['broken'][:5]}")
+            self.assertEqual(report["ambiguous"], [], f"Ambiguous wikilinks: {report['ambiguous'][:5]}")
+
 
 if __name__ == "__main__":
     unittest.main()

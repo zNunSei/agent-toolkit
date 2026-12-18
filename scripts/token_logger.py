@@ -32,9 +32,51 @@ def log_usage(skill, model, input_tokens, output_tokens, cost=0.0):
         con.commit()
 
 FREEAPI_DB_PATH = Path(r"C:\Agentes\tools\freellmapi\server\data\freeapi.db")
+BRAIN_DIR = Path.home() / ".gemini" / "antigravity" / "brain"
+
+
+def _scan_transcript_usage(since_days: int = 7) -> dict:
+    """Scan Antigravity transcripts modified within since_days for real skill and MCP usage."""
+    import re
+    import time
+    from collections import Counter
+
+    if not BRAIN_DIR.exists():
+        return {"conversations_scanned": 0, "top_skills": [], "top_mcps": []}
+
+    cutoff_ts = time.time() - (since_days * 86400)
+    skill_cnt: Counter[str] = Counter()
+    mcp_cnt: Counter[str] = Counter()
+    scanned = 0
+    skill_re = re.compile(r"([A-Za-z0-9_-]+)[/\\]SKILL\.md")
+    mcp_re = re.compile(r'"(?:tool_name|name)":\s*"(mcp_[A-Za-z0-9_-]+)"|"ServerName":\s*"([^"]+)"')
+
+    for tr in BRAIN_DIR.glob("*/.system_generated/logs/transcript.jsonl"):
+        try:
+            if tr.stat().st_mtime < cutoff_ts:
+                continue
+            txt = tr.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        scanned += 1
+        for m in skill_re.finditer(txt):
+            skill_cnt[m.group(1)] += 1
+        for m in mcp_re.finditer(txt):
+            if m.group(1):
+                srv = m.group(1).split("_", 2)[1] if "_" in m.group(1) else m.group(1)
+                mcp_cnt[srv] += 1
+            elif m.group(2):
+                mcp_cnt[m.group(2)] += 1
+
+    return {
+        "conversations_scanned": scanned,
+        "top_skills": [{"skill": k, "mentions": v} for k, v in skill_cnt.most_common(15)],
+        "top_mcps": [{"server": k, "calls": v} for k, v in mcp_cnt.most_common(10)],
+    }
+
 
 def get_stats(since_days=7):
-    """Get usage statistics for the last N days across tokens.db and freeapi.db"""
+    """Get unified usage statistics for the last N days across tokens.db, freeapi.db, and transcripts."""
     import datetime as dt
     cutoff = (dt.datetime.now() - dt.timedelta(days=since_days)).isoformat()
     result = {
@@ -47,6 +89,8 @@ def get_stats(since_days=7):
         "top_skills": [],
         "freellmapi_requests": 0,
         "freellmapi_tokens": 0,
+        "freellmapi_top_models": [],
+        "transcripts": {},
     }
 
     if DB_PATH.exists():
@@ -66,17 +110,29 @@ def get_stats(since_days=7):
         try:
             with sqlite3.connect(f"file:{FREEAPI_DB_PATH}?mode=ro", uri=True) as fcon:
                 fcur = fcon.cursor()
+                cutoff_sql = cutoff[:19].replace("T", " ")
                 fcur.execute(
                     "SELECT COUNT(*), COALESCE(SUM(input_tokens), 0), COALESCE(SUM(output_tokens), 0) "
                     "FROM requests WHERE created_at >= ?",
-                    (cutoff[:19].replace("T", " "),),
+                    (cutoff_sql,),
                 )
                 frow = fcur.fetchone()
                 result["freellmapi_requests"] = frow[0] or 0
                 result["freellmapi_tokens"] = (frow[1] or 0) + (frow[2] or 0)
+                fcur.execute(
+                    "SELECT COALESCE(platform, ''), COALESCE(model_id, ''), COUNT(*) as c, "
+                    "COALESCE(SUM(COALESCE(input_tokens, 0) + COALESCE(output_tokens, 0)), 0) as tok "
+                    "FROM requests WHERE created_at >= ? GROUP BY platform, model_id ORDER BY c DESC LIMIT 8",
+                    (cutoff_sql,),
+                )
+                result["freellmapi_top_models"] = [
+                    {"platform": r[0], "model": r[1], "requests": r[2], "tokens": r[3]}
+                    for r in fcur.fetchall()
+                ]
         except sqlite3.Error:
             pass
 
+    result["transcripts"] = _scan_transcript_usage(since_days=since_days)
     return result
 
 if __name__ == "__main__":
