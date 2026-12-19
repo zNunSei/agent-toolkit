@@ -87,7 +87,7 @@
   "tools": {
     "cli-generator": "C:/Agentes/tools/cli-generator",
     "freellmapi": "C:/Agentes/tools/freellmapi",
-    "omnibridge-mcp": "C:\\Agentes/tools/omnibridge-mcp",
+    "omnibridge-mcp": "C:/Agentes/tools/omnibridge-mcp",
     "bin": "C:/Agentes/tools/bin"
   }
 }

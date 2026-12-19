@@ -10,6 +10,25 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python C:/Agentes/agent-toolkit/skill-security/scripts/validate_tool_call.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "session-health": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python C:/Agentes/agent-toolkit/skill-security/scripts/session_start_check.py",
+        "timeout": 5
       }
     ]
   }
