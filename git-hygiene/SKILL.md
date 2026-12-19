@@ -9,7 +9,8 @@ Automates git commits and repository hygiene with zero bloat, RTK token compress
 
 ## Operating Principles
 
-- **Security First**: Never stage or commit credentials, `.env` files, service account keys, or heavy binaries.
+- **Security First**: Never stage or commit credentials, `.env` files, service account keys, `supabase/.temp/`, or heavy binaries. If a user pastes a live token in chat, use it ephemerally if needed, never persist it in `.git/config`/files, and immediately advise revocation.
+- **GitHub OAuth `workflow` Scope**: If pushing `.github/workflows/*` fails with missing `workflow` scope, split it into a separate commit/file so `main` deployments (e.g. Vercel) are not blocked.
 - **Anti-Slop Messages**: Direct, declarative commit titles without conversational fluff (*streamline*, *enhance*, *bolster*).
 - **Atomic Changes**: One clear technical concern per commit.
 
