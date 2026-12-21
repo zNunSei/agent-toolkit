@@ -288,13 +288,27 @@ def main():
         with open(gems_dir / "plugins.json", encoding="utf-8") as f:
             plugins = json.load(f)
         discovered = 0
+        unsafe_defaults = []
         for entry in plugins.get("entries", []):
             p = Path(entry.get("path", ""))
+            manifests = []
             if (p / "plugin.json").exists():
-                discovered += 1
+                manifests.append(p / "plugin.json")
             elif p.is_dir():
-                discovered += sum(1 for d in p.iterdir() if d.is_dir() and (d / "plugin.json").exists())
+                manifests.extend(d / "plugin.json" for d in p.iterdir() if d.is_dir() and (d / "plugin.json").exists())
+            discovered += len(manifests)
+            for mf in manifests:
+                pname = mf.parent.name
+                if pname == "cua-desktop" or pname.startswith(("dev-", "media-")):
+                    mdata = json.loads(mf.read_text(encoding="utf-8"))
+                    if not mdata.get("disabled", False):
+                        unsafe_defaults.append(pname)
         print(f"  {'[OK]' if discovered >= 7 else '[PARTIAL]'} Total: {discovered} plugins descobertos (base >= 7)")
+        if unsafe_defaults:
+            print(f"  [FAIL] Plugins pesados sem disabled=true: {', '.join(sorted(unsafe_defaults))}")
+            all_passed = False
+        else:
+            print("  [OK] Defaults seguros em plugins pesados (dev-*, media-*, cua-desktop)")
     except Exception as e:
         print(f"  [ERROR] Erro lendo plugins.json: {e}")
         all_passed = False

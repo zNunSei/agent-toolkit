@@ -2,6 +2,7 @@
   "name": "dev-qa",
   "displayName": "Dev — QA, Testes & Debugging",
   "version": "1.0.0",
+  "disabled": true,
   "description": "Plugin sob demanda para debugging sistemático, TDD, testes E2E com Playwright e padrões de testes em Python.",
   "skills": ["qa-testing"],
   "compat": {

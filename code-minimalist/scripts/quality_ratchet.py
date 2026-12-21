@@ -49,6 +49,7 @@ IGNORED_PARTS = {
     "__pycache__",
     "vendor",
     "third_party",
+    "archive",
 }
 
 DEBT_RE = re.compile(r"(?:#|//|/\*|--)[ \t]*(?:TODO|FIXME|HACK|XXX|shortcut:|ponytail:)\b", re.IGNORECASE)

@@ -2,6 +2,7 @@
   "name": "media-growth",
   "displayName": "Mídia — Marketing, SEO & Copy",
   "version": "1.0.0",
+  "disabled": true,
   "description": "Plugin sob demanda para copywriting de conversão, auditoria SEO/AI-SEO e psicologia de marketing/posicionamento.",
   "skills": ["growth-marketing"],
   "compat": {
