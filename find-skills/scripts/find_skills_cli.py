@@ -24,6 +24,7 @@ PACKAGE_DESCRIPTOR_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*(?:@[A-Za-z0-9]
 SKILL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 APPROVE_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}APPROVE\b", re.I)
 BLOCK_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}(?:BLOCKED|REJECT|MANUAL_REVIEW_REQUIRED|CAUTION)\b", re.I)
+ANSI_ESCAPE_RE = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
 
 
 def is_valid_package_descriptor(pkg: str) -> bool:
@@ -41,6 +42,8 @@ def audit_passed(returncode: int, stdout: str) -> bool:
 
 
 def _npx_executable() -> str:
+    if os.name == "nt":
+        return shutil.which("npx.cmd") or shutil.which("npx") or "npx.cmd"
     return shutil.which("npx") or shutil.which("npx.cmd") or "npx"
 
 
@@ -69,7 +72,7 @@ def cmd_find(args: argparse.Namespace) -> int:
     current_pkg = None
 
     for line in lines:
-        line_clean = line.strip()
+        line_clean = ANSI_ESCAPE_RE.sub("", line).strip()
         if not line_clean or line_clean.startswith("Install with") or line_clean.startswith("npm "):
             continue
 
@@ -196,7 +199,7 @@ def main():
     p_find.add_argument("query", help="Search terms or keywords")
     p_find.add_argument("--owner", help="Filter by GitHub owner (e.g. vercel-labs, anthropics)")
     p_find.add_argument("--limit", type=int, default=15, help="Maximum number of results to display")
-    p_find.add_argument("--timeout", type=int, default=30, help="CLI timeout in seconds")
+    p_find.add_argument("--timeout", type=int, default=45, help="CLI timeout in seconds")
     p_find.add_argument("--json", action="store_true", help="Output raw JSON")
 
     # install

@@ -584,5 +584,42 @@
   ],
   "nano banana": [
     "nano-banana-parallax"
+  ],
+  "qa": [
+    "qa-testing"
+  ],
+  "teste": [
+    "qa-testing"
+  ],
+  "testes": [
+    "qa-testing"
+  ],
+  "tdd": [
+    "qa-testing"
+  ],
+  "debugging": [
+    "qa-testing"
+  ],
+  "playwright": [
+    "qa-testing"
+  ],
+  "pytest": [
+    "qa-testing"
+  ],
+  "marketing": [
+    "growth-marketing"
+  ],
+  "seo": [
+    "growth-marketing"
+  ],
+  "copywriting": [
+    "growth-marketing"
+  ],
+  "landing page": [
+    "growth-marketing",
+    "design-suite"
+  ],
+  "conversão": [
+    "growth-marketing"
   ]
 }

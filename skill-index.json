@@ -82,6 +82,12 @@
     ],
     "quota-watch": [
       "quota-watch"
+    ],
+    "dev-qa": [
+      "qa-testing"
+    ],
+    "media-growth": [
+      "growth-marketing"
     ]
   },
   "tools": {

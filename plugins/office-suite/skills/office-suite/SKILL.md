@@ -13,6 +13,7 @@ Headless manipulation and automated generation of Word documents, Excel spreadsh
 - **Dense document extraction**: [extraction-pipeline.md](references/extraction-pipeline.md)
 - **ABNT academic and technical standards**: [abnt-document-standards.md](references/abnt-document-standards.md)
 - **Background removal CLI (`rembg` via `uvx`)**: [rembg-cli.md](references/rembg-cli.md)
+- **Document QA checklist (`.xlsx`, `.pptx`, `.pdf`)**: [document-quality-checklist.md](references/document-quality-checklist.md)
 
 ## Fast-Path CLI Tools
 
