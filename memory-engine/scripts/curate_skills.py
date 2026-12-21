@@ -88,8 +88,8 @@ def load_state() -> dict:
     if STATE_FILE.is_file():
         try:
             return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            pass
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[WARN] Estado de curadoria invalido ({STATE_FILE.name}): {exc}", file=sys.stderr)
     return {"processed_hashes": []}
 
 

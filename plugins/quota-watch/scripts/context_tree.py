@@ -60,7 +60,7 @@ def _parse_transcript(transcript_path: Path) -> dict[str, Any]:
                     try:
                         title = _extract_title(json.loads(line))
                     except json.JSONDecodeError:
-                        pass
+                        title = ""
                 if "invoke_subagent" in line or "conversationId" in line:
                     for cid in CONV_ID_RE.findall(line):
                         if cid not in seen_children and cid != transcript_path.parents[2].name:
@@ -69,7 +69,7 @@ def _parse_transcript(transcript_path: Path) -> dict[str, Any]:
                 if "run_workflow" in line and '"TOOL_CALL"' in line:
                     workflows.append(f"workflow@step-{steps}")
     except OSError:
-        pass
+        return {"title": title, "steps": steps, "tokens": max(1, total_chars // 4) if total_chars else 0, "subagent_refs": subagent_refs, "workflows": workflows[:10]}
 
     tokens_est = max(1, total_chars // 4) if total_chars else 0
     return {
