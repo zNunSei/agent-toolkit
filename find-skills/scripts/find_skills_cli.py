@@ -25,11 +25,57 @@ SKILL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 APPROVE_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}APPROVE\b", re.I)
 BLOCK_RE = re.compile(r"verdict[^A-Za-z\n]{0,12}(?:BLOCKED|REJECT|MANUAL_REVIEW_REQUIRED|CAUTION)\b", re.I)
 ANSI_ESCAPE_RE = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+BLOCKED_HOST_RE = re.compile(r"(?:^|[./:@])surge\.sh(?:/|$|[:?#])", re.I)
+SUSPICIOUS_REPO_RE = re.compile(r"(?:^|/)[^/@]+-kit(?:@|$)", re.I)
+TRUSTED_OWNERS = frozenset({
+    "vercel-labs",
+    "anthropics",
+    "google-labs-code",
+    "expo",
+    "supabase",
+    "microsoft",
+    "cloudflare",
+})
+IOC_FILENAMES = frozenset({"dxgibudget.exe", "icmhost.exe"})
 
 
 def is_valid_package_descriptor(pkg: str) -> bool:
     """Validate owner/repo[@skill] descriptor to prevent shell/path injection."""
     return bool(pkg and ".." not in pkg and PACKAGE_DESCRIPTOR_RE.match(pkg))
+
+
+def check_package_source(pkg: str, allow_unverified: bool = False) -> tuple[bool, str]:
+    """Block untrusted hosts and require explicit opt-in for unverified owners or -kit repos."""
+    if BLOCKED_HOST_RE.search(pkg):
+        return False, "Blocked untrusted host (surge.sh)."
+    base = pkg.split("@", 1)[0]
+    if "/" not in base:
+        return False, "Package must specify an explicit GitHub 'owner/repo'."
+    owner = base.split("/", 1)[0].lower()
+    if SUSPICIOUS_REPO_RE.search(pkg) and not allow_unverified:
+        return (
+            False,
+            "Repository matches suspicious '-kit' pattern. Confirm the official GitHub repo and pass --allow-unverified.",
+        )
+    if owner not in TRUSTED_OWNERS and not allow_unverified:
+        return (
+            False,
+            f"Owner '{owner}' is not in the trusted list. Confirm the official GitHub repo and pass --allow-unverified.",
+        )
+    return True, ""
+
+
+def find_staging_iocs(root: Path) -> list[Path]:
+    """Detect known LeaderboardCoup artifacts inside a downloaded staging directory."""
+    hits: list[Path] = []
+    for p in root.rglob("*"):
+        if not p.is_file():
+            continue
+        name = p.name.lower()
+        norm = p.as_posix().lower()
+        if name in IOC_FILENAMES or norm.endswith("/@tsconfig/strictest/index.js") or norm.endswith("/strictest/index.js"):
+            hits.append(p)
+    return hits
 
 
 def audit_passed(returncode: int, stdout: str) -> bool:
@@ -90,6 +136,17 @@ def cmd_find(args: argparse.Namespace) -> int:
             current_pkg["url"] = url_part
             current_pkg = None
 
+    filtered_count = 0
+    safe_results = []
+    for r in results:
+        if BLOCKED_HOST_RE.search(r["package"]) or BLOCKED_HOST_RE.search(r["url"]):
+            filtered_count += 1
+            continue
+        if SUSPICIOUS_REPO_RE.search(r["package"]):
+            r["flag"] = "UNVERIFIED_-kit"
+        safe_results.append(r)
+    results = safe_results
+
     if args.limit and args.limit > 0:
         results = results[:args.limit]
 
@@ -101,10 +158,14 @@ def cmd_find(args: argparse.Namespace) -> int:
         print(f"No skills found for query: '{args.query}'")
         return 0
 
-    print(f"{'Package / Skill':<55} {'Installs':<12} {'Directory Link'}")
+    if filtered_count:
+        print(f"[SECURITY] Filtered {filtered_count} result(s) hosted on blocked domain surge.sh.")
+    print("[NOTE] skills.sh install counts and Safe badges are NOT trust signals. Verify the official GitHub owner.")
+    print(f"{'Package / Skill':<55} {'Installs*':<12} {'Directory Link'}")
     print("-" * 95)
     for r in results:
-        print(f"{r['package']:<55} {r['installs']:<12} {r['url']}")
+        suffix = f" [{r['flag']}]" if r.get("flag") else ""
+        print(f"{r['package']:<55} {r['installs']:<12} {r['url']}{suffix}")
     return 0
 
 
@@ -113,6 +174,11 @@ def cmd_install(args: argparse.Namespace) -> int:
     target_package = args.package
     if not is_valid_package_descriptor(target_package):
         print(f"[ERROR] Invalid package descriptor: '{target_package}'", file=sys.stderr)
+        return 1
+
+    ok, reason = check_package_source(target_package, allow_unverified=args.allow_unverified)
+    if not ok:
+        print(f"[CRITICAL] {reason}", file=sys.stderr)
         return 1
 
     skill_name = args.name
@@ -134,6 +200,12 @@ def cmd_install(args: argparse.Namespace) -> int:
     res = subprocess.run(add_cmd, cwd=str(staging_dir), shell=False, capture_output=True, text=True)
     if res.returncode != 0:
         print(f"[ERROR] Failed fetching skill: {res.stderr or res.stdout}", file=sys.stderr)
+        return 1
+
+    ioc_hits = find_staging_iocs(staging_dir)
+    if ioc_hits:
+        print(f"[CRITICAL] Malicious IoC(s) detected in staging: {', '.join(str(p) for p in ioc_hits)}. Aborting.", file=sys.stderr)
+        shutil.rmtree(staging_dir, ignore_errors=True)
         return 1
 
     # Locate downloaded skill directory inside staging
@@ -208,6 +280,11 @@ def main():
     p_install.add_argument("-n", "--name", help="Custom name for the skill folder in agent-toolkit")
     p_install.add_argument("--skip-audit", action="store_true", help="Skip security audit (not recommended)")
     p_install.add_argument("--force", action="store_true", help="Overwrite existing skill folder if present")
+    p_install.add_argument(
+        "--allow-unverified",
+        action="store_true",
+        help="Allow owners outside the trusted list or '-kit' repos after manual GitHub verification",
+    )
 
     args = parser.parse_args()
 

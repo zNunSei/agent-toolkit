@@ -9,7 +9,8 @@
     "rtk",
     "skill-security",
     "token-compressor",
-    "find-skills"
+    "find-skills",
+    "strategic-mirror"
   ],
   "plugins": {
     "civil-infra": [

@@ -141,6 +141,17 @@ class TestSafetyAndDesign(unittest.TestCase):
         for good in ("vercel-labs/agent-skills@react-best-practices", "multica-ai/andrej-karpathy-skills"):
             self.assertTrue(mod.is_valid_package_descriptor(good), f"Expected accept for {good!r}")
 
+    def test_find_skills_source_guard(self):
+        mod = _load_module("find_skills_cli", FIND_SKILLS_SCRIPT)
+        self.assertFalse(mod.check_package_source("evil.surge.sh/skill")[0])
+        self.assertFalse(mod.check_package_source("evil.surge.sh/skill", allow_unverified=True)[0])
+        self.assertFalse(mod.check_package_source("random-user/react-kit@foo")[0])
+        self.assertTrue(mod.check_package_source("random-user/react-kit@foo", allow_unverified=True)[0])
+        self.assertFalse(mod.check_package_source("unknown-org/some-skill")[0])
+        self.assertTrue(mod.check_package_source("unknown-org/some-skill", allow_unverified=True)[0])
+        self.assertTrue(mod.check_package_source("vercel-labs/agent-skills@react-best-practices")[0])
+        self.assertFalse(mod.check_package_source("no-owner-here")[0])
+
     def test_audit_parse_verdict(self):
         mod = _load_module("audit_with_freellmapi", AUDIT_SCRIPT)
         self.assertEqual(mod.parse_verdict("- **Verdict**: APPROVE"), "APPROVE")

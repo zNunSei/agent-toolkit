@@ -9,7 +9,8 @@ Busca, avalia e instala pacotes de skills abertas do ecossistema comunitário (`
 
 ## Diretrizes de Operação
 
-- **Consulta Transparente**: Apresente volume de downloads, organização de origem e objetivo prático.
+- **Consulta Transparente**: Apresente organização de origem e objetivo prático. Não use contagem de instalações nem selos `Safe` do `skills.sh` como critério de confiança.
+- **Bloqueio de Origem**: `surge.sh` é bloqueado por padrão e donos fora da lista confiável (ou repositórios `-kit`) exigem confirmação manual do repositório oficial no GitHub (`--allow-unverified`).
 - **Segurança Obrigatória**: Nenhuma skill externa é instalada diretamente; toda inclusão passa pelo `skill-security`.
 - **Arquitetura Hub**: Skills baixadas são reorganizadas no padrão enxuto (Hub & Modular References).
 
@@ -24,7 +25,7 @@ Busca, avalia e instala pacotes de skills abertas do ecossistema comunitário (`
 python C:\Agentes\agent-toolkit\find-skills\scripts\find_skills_cli.py find <termo> [--limit 10]
 
 # Instalação assistida com auditoria semântica integrada
-python C:\Agentes\agent-toolkit\find-skills\scripts\find_skills_cli.py install <owner/repo@skill>
+python C:\Agentes\agent-toolkit\find-skills\scripts\find_skills_cli.py install <owner/repo@skill> [--allow-unverified]
 ```
 
 ## Integração automática (Handoffs)
