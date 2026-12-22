@@ -203,7 +203,10 @@ def call_freellmapi_connector(
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip() or f"FreeLLMAPI falhou (code {proc.returncode})")
     res = json.loads(proc.stdout)
-    return str(res.get("content", "")).strip(), int(res.get("prompt_tokens", 0)), int(res.get("completion_tokens", 0)), str(res.get("model", model_tier))
+    usage = res.get("usage") or {}
+    ti = int(usage.get("prompt_tokens", res.get("prompt_tokens", 0)) or 0)
+    to = int(usage.get("completion_tokens", res.get("completion_tokens", 0)) or 0)
+    return str(res.get("content", "")).strip(), ti, to, str(res.get("model", model_tier))
 
 
 def rank_connectors_by_outcome(
@@ -344,9 +347,10 @@ def invoke_connector(
 
 
 def invoke_with_fallback(
-    cfg: dict[str, Any], primary: str, system_prompt: str, user_prompt: str, confidential: bool, route_level: int, invoke_fn: Callable[..., tuple[str, int, int, str]]
+    cfg: dict[str, Any], primary: str, system_prompt: str, user_prompt: str, confidential: bool, route_level: int, invoke_fn: Callable[..., tuple[str, int, int, str]], allow_handoff_fallback: bool = True
 ) -> tuple[str, int, int, str, str]:
-    order = [primary] + [c for c in ("freellmapi", "ollama", "antigravity") if c != primary]
+    pool = ("freellmapi", "ollama", "antigravity") if allow_handoff_fallback else ("freellmapi", "ollama")
+    order = [primary] + [c for c in pool if c != primary]
     if confidential:
         order = [c for c in order if c != "freellmapi"]
     last_err: Exception | None = None
@@ -357,7 +361,7 @@ def invoke_with_fallback(
             return text, ti, to, model, candidate
         except Exception as exc:
             last_err = exc
-    raise RuntimeError(f"Todos os conectores gratuitos falharam: {last_err}")
+    raise RuntimeError(f"Conector(es) falharam ({', '.join(order)}): {last_err}")
 
 
 def dispatch_notification(cfg: dict[str, Any], con: sqlite3.Connection, task_id: str, status: str, summary: str) -> None:

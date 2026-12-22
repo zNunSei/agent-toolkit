@@ -37,7 +37,7 @@
       "privacy_tier": "public_only",
       "capabilities": ["code", "review", "research", "draft", "architecture"],
       "max_context_chars": 24000,
-      "timeout_sec": 90
+      "timeout_sec": 45
     },
     "antigravity": {
       "enabled": true,

@@ -85,7 +85,8 @@ def run_deterministic_checks(output_text: str, verify_cmd: str | None = None) ->
             capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
         )
         if proc.returncode != 0:
-            notes.append(f"Anti-slop: {(proc.stdout or proc.stderr).strip()[:300]}")
+            raw_lines = [ln.strip() for ln in (proc.stdout or proc.stderr).splitlines() if ln.strip() and not set(ln.strip()) <= {"=", "-", ":"}]
+            notes.append(f"Anti-slop: {' ; '.join(raw_lines)[:260]}")
     if verify_cmd:
         proc = subprocess.run(verify_cmd, shell=True, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=60)
         if proc.returncode != 0:
@@ -173,6 +174,7 @@ def execute_task(
         con.commit()
         emit_event(con, tid, "task_started", {"executor": executor, "reviewer": reviewer, "skills": skills})
 
+    exec_strict, rev_strict = executor_override is not None, reviewer_override is not None
     rounds_limit = nexus_contracts.resolve_mode_rounds(mode, max_rounds, int(cfg.get("routing", {}).get("max_rounds", 3)))
     seconds_cap = nexus_contracts.resolve_mode_seconds(mode, max_seconds, int(cfg.get("routing", {}).get("max_seconds_per_task", 600)))
     started_mono = time.monotonic()
@@ -204,7 +206,7 @@ def execute_task(
                 break
             exec_prompt = f"{prompt}{rag_block}" if not feedback else f"Tarefa original:\n{prompt}{rag_block}\n\nApontamentos do revisor a corrigir:\n{feedback}\n\nSua entrega anterior:\n{current_output}"
             emit_event(con, tid, "step_started", {"round": rnd, "role": "executor", "connector": executor, "mode": mode})
-            current_output, ti, to, used_model, executor = invoke_with_fallback(cfg, executor, exec_sys, exec_prompt, confidential, route_level, invoke_fn)
+            current_output, ti, to, used_model, executor = invoke_with_fallback(cfg, executor, exec_sys, exec_prompt, confidential, route_level, invoke_fn, allow_handoff_fallback=not exec_strict)
             total_tokens += ti + to
             con.execute(
                 "INSERT OR REPLACE INTO steps (task_id, round_num, role, connector, model, status, idempotency_key, input_summary, output_text, tokens_in, tokens_out, created_at) VALUES (?, ?, 'executor', ?, ?, 'completed', ?, ?, ?, ?, ?, ?)",
@@ -237,15 +239,21 @@ def execute_task(
             emit_event(con, tid, "task_paused_budget", {"reason": "wall_clock", "seconds_cap": seconds_cap, "round": rnd})
             break
         else:
+            rev_sys = (
+                'Você é o Revisor rápido (modo micro). Avalie apenas se a entrega atende ao objetivo pedido de forma direta, factual e sem invenções ou clichês. Não exija benchmarks, testes ou logs quando a tarefa for textual ou triagem. Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...]} ou iniciando com [PASS]/[FLAG].'
+                if mode == "micro"
+                else 'Você é o Revisor Adversarial Goldfish (postura padrão: NEEDS WORK até haver prova concreta; diferencie estado visual de comportamento verificado; marque escopo não checado como NOT TESTED). Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...],"not_tested":[...]} ou iniciando com [PASS]/[FLAG].'
+            )
             rev_prompt = adversarial_review.build_review_prompt(content=current_output[:16000], evidence_output=f"Deterministic check: {det_note}", goldfish=True, goal_block=f"\nOBJETIVO DECLARADO: {prompt}\n")
             review_out, rti, rto, r_model, reviewer = invoke_with_fallback(
                 cfg,
                 reviewer,
-                'Você é o Revisor Adversarial Goldfish (postura padrão: NEEDS WORK até haver prova concreta; diferencie estado visual de comportamento verificado; marque escopo não checado como NOT TESTED). Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...],"not_tested":[...]} ou iniciando com [PASS]/[FLAG].',
+                rev_sys,
                 rev_prompt,
                 confidential,
                 route_level,
                 invoke_fn,
+                allow_handoff_fallback=not rev_strict,
             )
             total_tokens += rti + rto
             con.execute(
@@ -295,7 +303,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd")
 
     p_run = sub.add_parser("run", help="Executar tarefa com roteamento e revisão adversarial")
-    p_run.add_argument("prompt")
+    p_run.add_argument("prompt", nargs="?", default="", help="Texto do prompt ou '-' para ler de stdin")
+    p_run.add_argument("--prompt-file", default=None, help="Ler prompt UTF-8 de arquivo (evita truncamento do cmd.exe)")
     p_run.add_argument("--confidential", action="store_true")
     p_run.add_argument("--max-rounds", type=int, default=None)
     p_run.add_argument("--max-seconds", type=int, default=None)
@@ -371,10 +380,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd in ("run", "resume"):
+        run_prompt = ""
+        if args.cmd == "run":
+            if args.prompt_file:
+                run_prompt = Path(args.prompt_file).read_text(encoding="utf-8")
+            elif args.prompt == "-":
+                run_prompt = sys.stdin.read()
+            else:
+                run_prompt = args.prompt
+            if not run_prompt.strip():
+                print("Erro: forneça prompt posicional, '-' (stdin) ou --prompt-file.", file=sys.stderr)
+                return 2
         con = init_db(Path(cfg["db_path"]))
         try:
             res = execute_task(
-                cfg, con, "" if args.cmd == "resume" else args.prompt,
+                cfg, con, run_prompt,
                 confidential=getattr(args, "confidential", False),
                 max_rounds=getattr(args, "max_rounds", None),
                 max_seconds=getattr(args, "max_seconds", None),
