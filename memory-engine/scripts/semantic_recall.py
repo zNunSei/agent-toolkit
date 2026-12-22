@@ -31,6 +31,7 @@ DIM = 384
 DEFAULT_DB = Path(r"C:\Agentes\monitoring\memory-index\semantic.db")
 DDC_CANDIDATES = [
     Path(r"C:\Agentes\archive\ddc-books\DDC_2ndEdition_Portuguese.md"),
+    Path(r"C:\Agentes\bank-memory\private-refs\ddc\DDC_2ndEdition_Portuguese.md"),
     Path(r"C:\Agentes\agent-toolkit\plugins\civil-suite\skills\civil-suite\references\ddc\DDC_2ndEdition_Portuguese.md"),
 ]
 IGNORED_DIRS = {".git", ".obsidian", "_template", "_skills-toolkit", "_plugins-instalados", "__pycache__", "node_modules", "upstream", "bootstrap", "configs", "secrets", "private-refs"}
@@ -114,7 +115,7 @@ def chunk_markdown(path: Path, max_chars: int = 1200) -> list[dict[str, str]]:
     return chunks
 
 
-def _resolve_dir_context(fp: Path, max_depth: int = 3) -> str:
+def _resolve_dir_context(fp: Path, max_depth: int = 4) -> str:
     """Collect hierarchical directory context from .abstract.md ancestors (QMD-style tree context)."""
     parts: list[str] = []
     cur = fp.parent
@@ -126,9 +127,11 @@ def _resolve_dir_context(fp: Path, max_depth: int = 3) -> str:
                 if clean and not clean.startswith(("|", "---", "<!--")):
                     parts.append(f"{cur.name}: {clean[:100]}")
                     break
-        if cur.name in ("bank-memory", "archive") or cur.parent == cur:
+        if cur.name in ("bank-memory", "archive", "private-refs") or cur.parent == cur:
             break
         cur = cur.parent
+    if not parts:
+        return f"{fp.parent.name}: {fp.stem}" if fp.parent.name else fp.stem
     return " | ".join(reversed(parts))
 
 
@@ -218,12 +221,15 @@ def build_index(sources: list[Path] | None = None, db_path: Path = DEFAULT_DB, r
             con.execute("DELETE FROM chunks_fts")
             con.commit()
         _sync_fts_if_needed(con)
-        existing_hashes = {r[0] for r in con.execute("SELECT content_hash FROM chunks").fetchall()}
+        existing = {r[0]: r[1] for r in con.execute("SELECT content_hash, dir_context FROM chunks").fetchall()}
         for fp in md_files:
             dir_ctx = _resolve_dir_context(fp)
             for ch in chunk_markdown(fp):
                 ch_hash = hashlib.sha256(f"{fp}|{ch['text']}".encode("utf-8")).hexdigest()
-                if ch_hash in existing_hashes:
+                if ch_hash in existing:
+                    if not existing[ch_hash] and dir_ctx:
+                        con.execute("UPDATE chunks SET dir_context = ? WHERE content_hash = ?", (dir_ctx, ch_hash))
+                        existing[ch_hash] = dir_ctx
                     skipped += 1
                     continue
                 vec = embed_text(f"{dir_ctx}\n{ch['heading']}\n{ch['text']}")
@@ -236,7 +242,7 @@ def build_index(sources: list[Path] | None = None, db_path: Path = DEFAULT_DB, r
                         "INSERT INTO chunks_fts (chunk_id, doc_text) VALUES (?, ?)",
                         (cur.lastrowid, _normalize(f"{dir_ctx} {ch['heading']} {ch['text']}")),
                     )
-                existing_hashes.add(ch_hash)
+                existing[ch_hash] = dir_ctx
                 inserted += 1
         con.commit()
         total = con.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
