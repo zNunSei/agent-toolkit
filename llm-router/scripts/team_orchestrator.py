@@ -188,95 +188,100 @@ def execute_task(
     rounds_used = 0
     escalation_reason = "Limite de rodadas atingido sem aprovacao"
 
-    for rnd in range(1, rounds_limit + 1):
-        rounds_used = rnd
-        exec_key = f"{tid}:r{rnd}:exec"
-        done_exec = con.execute("SELECT output_text FROM steps WHERE idempotency_key = ? AND status = 'completed'", (exec_key,)).fetchone()
-        if done_exec:
-            current_output = done_exec["output_text"] or ""
-        else:
-            if total_tokens >= token_cap:
-                final_status = "paused"
-                escalation_reason = "Limite de tokens por tarefa atingido"
-                break
-            if (time.monotonic() - started_mono) >= seconds_cap:
+    try:
+        for rnd in range(1, rounds_limit + 1):
+            rounds_used = rnd
+            exec_key = f"{tid}:r{rnd}:exec"
+            done_exec = con.execute("SELECT output_text FROM steps WHERE idempotency_key = ? AND status = 'completed'", (exec_key,)).fetchone()
+            if done_exec:
+                current_output = done_exec["output_text"] or ""
+            else:
+                if total_tokens >= token_cap:
+                    final_status = "paused"
+                    escalation_reason = "Limite de tokens por tarefa atingido"
+                    break
+                if (time.monotonic() - started_mono) >= seconds_cap:
+                    final_status = "paused"
+                    escalation_reason = f"Limite de tempo ({seconds_cap}s) atingido"
+                    emit_event(con, tid, "task_paused_budget", {"reason": "wall_clock", "seconds_cap": seconds_cap, "round": rnd})
+                    break
+                exec_prompt = f"{prompt}{rag_block}" if not feedback else f"Tarefa original:\n{prompt}{rag_block}\n\nApontamentos do revisor a corrigir:\n{feedback}\n\nSua entrega anterior:\n{current_output}"
+                emit_event(con, tid, "step_started", {"round": rnd, "role": "executor", "connector": executor, "mode": mode})
+                current_output, ti, to, used_model, executor = invoke_with_fallback(cfg, executor, exec_sys, exec_prompt, confidential, route_level, invoke_fn, allow_handoff_fallback=not exec_strict)
+                total_tokens += ti + to
+                con.execute(
+                    "INSERT OR REPLACE INTO steps (task_id, round_num, role, connector, model, status, idempotency_key, input_summary, output_text, tokens_in, tokens_out, created_at) VALUES (?, ?, 'executor', ?, ?, 'completed', ?, ?, ?, ?, ?, ?)",
+                    (tid, rnd, executor, used_model, exec_key, exec_prompt[:240], current_output, ti, to, now_iso()),
+                )
+                handoff_exec = nexus_contracts.build_handoff_payload(
+                    tid, mode, rnd, executor, reviewer, prompt, current_output[:300], f"verify_cmd={verify_cmd or 'none'}"
+                )
+                con.execute(
+                    "INSERT INTO messages (task_id, sender, recipient, kind, body, created_at) VALUES (?, ?, ?, 'handoff', ?, ?)",
+                    (tid, executor, reviewer, json.dumps(handoff_exec, ensure_ascii=False), now_iso()),
+                )
+                con.execute("UPDATE tasks SET rounds_used = ?, total_tokens = ?, updated_at = ? WHERE id = ?", (rnd, total_tokens, now_iso(), tid))
+                con.commit()
+                emit_event(con, tid, "step_completed", {"round": rnd, "role": "executor", "connector": executor, "tokens": ti + to})
+
+            det_ok, det_note = run_deterministic_checks(current_output, verify_cmd=verify_cmd)
+            if structured_output:
+                ok_json, _ = parse_structured_executor_output(current_output)
+                if not ok_json:
+                    det_ok, det_note = False, f"{det_note} | Schema JSON inválido (esperado summary + result)".strip(" |")
+
+            rev_key = f"{tid}:r{rnd}:review"
+            done_rev = con.execute("SELECT output_text FROM steps WHERE idempotency_key = ? AND status = 'completed'", (rev_key,)).fetchone()
+            if done_rev:
+                review_out = done_rev["output_text"] or ""
+            elif (time.monotonic() - started_mono) >= seconds_cap:
                 final_status = "paused"
                 escalation_reason = f"Limite de tempo ({seconds_cap}s) atingido"
                 emit_event(con, tid, "task_paused_budget", {"reason": "wall_clock", "seconds_cap": seconds_cap, "round": rnd})
                 break
-            exec_prompt = f"{prompt}{rag_block}" if not feedback else f"Tarefa original:\n{prompt}{rag_block}\n\nApontamentos do revisor a corrigir:\n{feedback}\n\nSua entrega anterior:\n{current_output}"
-            emit_event(con, tid, "step_started", {"round": rnd, "role": "executor", "connector": executor, "mode": mode})
-            current_output, ti, to, used_model, executor = invoke_with_fallback(cfg, executor, exec_sys, exec_prompt, confidential, route_level, invoke_fn, allow_handoff_fallback=not exec_strict)
-            total_tokens += ti + to
-            con.execute(
-                "INSERT OR REPLACE INTO steps (task_id, round_num, role, connector, model, status, idempotency_key, input_summary, output_text, tokens_in, tokens_out, created_at) VALUES (?, ?, 'executor', ?, ?, 'completed', ?, ?, ?, ?, ?, ?)",
-                (tid, rnd, executor, used_model, exec_key, exec_prompt[:240], current_output, ti, to, now_iso()),
-            )
-            handoff_exec = nexus_contracts.build_handoff_payload(
-                tid, mode, rnd, executor, reviewer, prompt, current_output[:300], f"verify_cmd={verify_cmd or 'none'}"
-            )
-            con.execute(
-                "INSERT INTO messages (task_id, sender, recipient, kind, body, created_at) VALUES (?, ?, ?, 'handoff', ?, ?)",
-                (tid, executor, reviewer, json.dumps(handoff_exec, ensure_ascii=False), now_iso()),
-            )
-            con.execute("UPDATE tasks SET rounds_used = ?, total_tokens = ?, updated_at = ? WHERE id = ?", (rnd, total_tokens, now_iso(), tid))
-            con.commit()
-            emit_event(con, tid, "step_completed", {"round": rnd, "role": "executor", "connector": executor, "tokens": ti + to})
+            else:
+                rev_sys = (
+                    'Você é o Revisor rápido (modo micro). Avalie apenas se a entrega atende ao objetivo pedido de forma direta, factual e sem invenções ou clichês. Não exija benchmarks, testes ou logs quando a tarefa for textual ou triagem. Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...]} ou iniciando com [PASS]/[FLAG].'
+                    if mode == "micro"
+                    else 'Você é o Revisor Adversarial Goldfish (postura padrão: NEEDS WORK até haver prova concreta; diferencie estado visual de comportamento verificado; marque escopo não checado como NOT TESTED). Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...],"not_tested":[...]} ou iniciando com [PASS]/[FLAG].'
+                )
+                rev_prompt = adversarial_review.build_review_prompt(content=current_output[:16000], evidence_output=f"Deterministic check: {det_note}", goldfish=True, goal_block=f"\nOBJETIVO DECLARADO: {prompt}\n")
+                review_out, rti, rto, r_model, reviewer = invoke_with_fallback(
+                    cfg,
+                    reviewer,
+                    rev_sys,
+                    rev_prompt,
+                    confidential,
+                    route_level,
+                    invoke_fn,
+                    allow_handoff_fallback=not rev_strict,
+                )
+                total_tokens += rti + rto
+                con.execute(
+                    "INSERT OR REPLACE INTO steps (task_id, round_num, role, connector, model, status, idempotency_key, input_summary, output_text, tokens_in, tokens_out, created_at) VALUES (?, ?, 'reviewer', ?, ?, 'completed', ?, ?, ?, ?, ?, ?)",
+                    (tid, rnd, reviewer, r_model, rev_key, det_note[:240], review_out, rti, rto, now_iso()),
+                )
+                con.execute("INSERT INTO messages (task_id, sender, recipient, kind, body, created_at) VALUES (?, ?, ?, 'review', ?, ?)", (tid, reviewer, executor, review_out, now_iso()))
+                con.execute("UPDATE tasks SET total_tokens = ?, updated_at = ? WHERE id = ?", (total_tokens, now_iso(), tid))
+                con.commit()
+                emit_event(con, tid, "step_completed", {"round": rnd, "role": "reviewer", "connector": reviewer, "tokens": rti + rto})
 
-        det_ok, det_note = run_deterministic_checks(current_output, verify_cmd=verify_cmd)
-        if structured_output:
-            ok_json, _ = parse_structured_executor_output(current_output)
-            if not ok_json:
-                det_ok, det_note = False, f"{det_note} | Schema JSON inválido (esperado summary + result)".strip(" |")
-
-        rev_key = f"{tid}:r{rnd}:review"
-        done_rev = con.execute("SELECT output_text FROM steps WHERE idempotency_key = ? AND status = 'completed'", (rev_key,)).fetchone()
-        if done_rev:
-            review_out = done_rev["output_text"] or ""
-        elif (time.monotonic() - started_mono) >= seconds_cap:
-            final_status = "paused"
-            escalation_reason = f"Limite de tempo ({seconds_cap}s) atingido"
-            emit_event(con, tid, "task_paused_budget", {"reason": "wall_clock", "seconds_cap": seconds_cap, "round": rnd})
-            break
-        else:
-            rev_sys = (
-                'Você é o Revisor rápido (modo micro). Avalie apenas se a entrega atende ao objetivo pedido de forma direta, factual e sem invenções ou clichês. Não exija benchmarks, testes ou logs quando a tarefa for textual ou triagem. Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...]} ou iniciando com [PASS]/[FLAG].'
-                if mode == "micro"
-                else 'Você é o Revisor Adversarial Goldfish (postura padrão: NEEDS WORK até haver prova concreta; diferencie estado visual de comportamento verificado; marque escopo não checado como NOT TESTED). Responda em JSON {"verdict":"PASS"|"FLAG","issues":[...],"not_tested":[...]} ou iniciando com [PASS]/[FLAG].'
-            )
-            rev_prompt = adversarial_review.build_review_prompt(content=current_output[:16000], evidence_output=f"Deterministic check: {det_note}", goldfish=True, goal_block=f"\nOBJETIVO DECLARADO: {prompt}\n")
-            review_out, rti, rto, r_model, reviewer = invoke_with_fallback(
-                cfg,
-                reviewer,
-                rev_sys,
-                rev_prompt,
-                confidential,
-                route_level,
-                invoke_fn,
-                allow_handoff_fallback=not rev_strict,
-            )
-            total_tokens += rti + rto
-            con.execute(
-                "INSERT OR REPLACE INTO steps (task_id, round_num, role, connector, model, status, idempotency_key, input_summary, output_text, tokens_in, tokens_out, created_at) VALUES (?, ?, 'reviewer', ?, ?, 'completed', ?, ?, ?, ?, ?, ?)",
-                (tid, rnd, reviewer, r_model, rev_key, det_note[:240], review_out, rti, rto, now_iso()),
-            )
-            con.execute("INSERT INTO messages (task_id, sender, recipient, kind, body, created_at) VALUES (?, ?, ?, 'review', ?, ?)", (tid, reviewer, executor, review_out, now_iso()))
-            con.execute("UPDATE tasks SET total_tokens = ?, updated_at = ? WHERE id = ?", (total_tokens, now_iso(), tid))
-            con.commit()
-            emit_event(con, tid, "step_completed", {"round": rnd, "role": "reviewer", "connector": reviewer, "tokens": rti + rto})
-
-        rev_passed, _ = parse_review_verdict(review_out)
-        if det_ok and rev_passed:
-            final_status = "completed"
-            break
-        failure_history.append({"round": rnd, "det_ok": det_ok, "det_note": det_note[:200], "review": review_out[:300]})
-        sig = hashlib.sha256(review_out.encode("utf-8", errors="ignore")).hexdigest()[:12]
-        stagnant_count = stagnant_count + 1 if sig == prev_flag_sig else 0
-        prev_flag_sig, feedback = sig, f"{det_note}\n{review_out}".strip()
-        if stagnant_count >= 1:
-            final_status = "escalated"
-            escalation_reason = "Estagnacao: revisor repetiu o mesmo apontamento"
-            break
+            rev_passed, _ = parse_review_verdict(review_out)
+            if det_ok and rev_passed:
+                final_status = "completed"
+                break
+            failure_history.append({"round": rnd, "det_ok": det_ok, "det_note": det_note[:200], "review": review_out[:300]})
+            sig = hashlib.sha256(review_out.encode("utf-8", errors="ignore")).hexdigest()[:12]
+            stagnant_count = stagnant_count + 1 if sig == prev_flag_sig else 0
+            prev_flag_sig, feedback = sig, f"{det_note}\n{review_out}".strip()
+            if stagnant_count >= 1:
+                final_status = "escalated"
+                escalation_reason = "Estagnacao: revisor repetiu o mesmo apontamento"
+                break
+    except Exception as exc:
+        con.execute("UPDATE tasks SET status = 'failed', error = ?, updated_at = ? WHERE id = ?", (str(exc)[:400], now_iso(), tid))
+        con.commit()
+        raise
 
     escalation_report: dict[str, Any] | None = None
     if final_status == "escalated":
