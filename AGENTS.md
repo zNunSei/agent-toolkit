@@ -36,7 +36,7 @@
 - Repos `zNunSei/*` sem IDs Drive, paths legados ou creds. `sccache` global Rust; `tailscale serve` só tailnet.
 
 ## 6. Arquitetura híbrida
-- `zNunSei/agent-toolkit` (público): 11 core + plugins (`civil-suite`, `windows-optimizer`, `dev-suite`, `dev-qa`, `media-studio`, `media-growth`, `deep-research`, `web-extractor`, `office-suite`, `time-ia`, `memory-explorer`, `quota-watch`).
+- `zNunSei/agent-toolkit` (público): 11 core + plugins (`civil-suite`, `windows-optimizer`, `dev-suite`, `dev-qa`, `media-studio`, `media-growth`, `deep-research`, `web-extractor`, `office-suite`, `time-ia`, `memory-explorer`, `quota-watch`, `anatomy`).
 - `zNunSei/tools` (público): `freellmapi`, `agx`, `omnibridge-mcp`, `cli-generator`, `gemini-app2api`, `bin/`.
 - `zNunSei/bank-memory` (privado): ADRs, projetos, mapa Drive (`agent-toolkit/details/drive-map.md`), trajetórias.
 - Google Drive `Projetos`: entregas via `gdrive`/`gdocs`/`gsheets`. Push sem Syncthing/Restic/Rclone.

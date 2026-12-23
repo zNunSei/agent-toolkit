@@ -1,0 +1,18 @@
+{
+  "name": "anatomy",
+  "displayName": "Anatomy — Figuras Isométricas Interativas",
+  "version": "1.0.0",
+  "disabled": true,
+  "logo": "assets/logo.svg",
+  "description": "Plugin sob demanda para criar figuras técnicas isométricas interativas (SVG, WebGL e 3D) que explicam sistemas como máquinas físicas reais, com exportação A4 em PDF.",
+  "author": {
+    "name": "Ryan (@wheresryan22)",
+    "url": "https://github.com/wheresryan22/anatomy"
+  },
+  "repository": "https://github.com/wheresryan22/anatomy",
+  "suggestedPrompts": [
+    "/anatomy explique como funciona um rate limiter token bucket como máquina física interativa em HTML standalone (tema claro)",
+    "/anatomy crie uma figura isométrica em React explicando connection pooling de banco de dados com 10 conexões",
+    "/anatomy gere um pôster técnico A4 em PDF a partir da figura isométrica atual"
+  ]
+}
