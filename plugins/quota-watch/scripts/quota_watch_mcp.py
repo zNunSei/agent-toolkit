@@ -23,7 +23,6 @@ import mcp_app_common as ui  # noqa: E402
 import token_logger  # noqa: E402
 
 APP_URI = "ui://quota-watch/app.html"
-CONTEXT_URI = "ui://quota-watch/context.html"
 APP_ONLY = {"ui": {"visibility": ["app"]}}
 FREEAPI_DB = Path(r"C:\Agentes\tools\freellmapi\server\data\freeapi.db")
 
@@ -58,31 +57,70 @@ function renderTreeNode(n, depth) {
 """
 
 BODY_HTML = """
-<div class="card">
-  <h2>Árvore de Contexto — Zona de Genialidade (&lt; 300k/agente)</h2>
-  <div id="ctxSummary" class="sub" style="margin-bottom:8px">Carregando...</div>
-  <div id="ctxOrch"></div>
-  <div id="ctxAgy" style="margin-top:8px"></div>
+<div class="row" style="gap:6px;margin-bottom:10px" role="tablist">
+  <button id="tabQuota" role="tab" aria-selected="true" style="font-weight:600;border-color:var(--color-accent,#8fbcbb)">Cotas &amp; VRAM</button>
+  <button id="tabContext" role="tab" aria-selected="false">Contexto &amp; Agentes <span id="ctxBadge" class="sub"></span></button>
 </div>
-<div class="card">
-  <h2>Resumo (últimos 30 dias — custo $0.00)</h2>
-  <div id="summary">Carregando...</div>
+<div id="paneQuota">
+  <div class="card">
+    <h2>Resumo (últimos 30 dias — custo $0.00)</h2>
+    <div id="summary">Carregando...</div>
+  </div>
+  <div class="card">
+    <h2>Top Modelos no FreeLLMAPI</h2>
+    <div id="models">Carregando...</div>
+  </div>
+  <div class="card">
+    <h2>Ollama Local (RTX 5050)</h2>
+    <div id="ollama">Carregando...</div>
+  </div>
 </div>
-<div class="card">
-  <h2>Top Modelos no FreeLLMAPI</h2>
-  <div id="models">Carregando...</div>
-</div>
-<div class="card">
-  <h2>Ollama Local (RTX 5050)</h2>
-  <div id="ollama">Carregando...</div>
+<div id="paneContext" style="display:none">
+  <div class="card">
+    <h2>Resumo da Janela de Contexto (&lt; 300k/agente)</h2>
+    <div id="ctxSummary" class="sub">Carregando...</div>
+  </div>
+  <div class="card">
+    <h2>Time IA (Orquestrador → Implementador → Revisor → Crítico)</h2>
+    <div id="ctxOrch">Carregando...</div>
+  </div>
+  <div class="card">
+    <h2>Antigravity (Orquestrador → Workflows → Subagentes)</h2>
+    <div id="ctxAgy">Carregando...</div>
+  </div>
 </div>
 """
 
 CLIENT_JS = TREE_CSS_AND_JS + """
+function setActiveTab(name) {
+  const isQuota = name === 'quota';
+  document.getElementById('paneQuota').style.display = isQuota ? '' : 'none';
+  document.getElementById('paneContext').style.display = isQuota ? 'none' : '';
+  const bq = document.getElementById('tabQuota');
+  const bc = document.getElementById('tabContext');
+  bq.setAttribute('aria-selected', String(isQuota));
+  bc.setAttribute('aria-selected', String(!isQuota));
+  bq.style.fontWeight = isQuota ? '600' : '400';
+  bc.style.fontWeight = isQuota ? '400' : '600';
+  bq.style.borderColor = isQuota ? 'var(--color-accent,#8fbcbb)' : '';
+  bc.style.borderColor = isQuota ? '' : 'var(--color-accent,#8fbcbb)';
+}
+document.getElementById('tabQuota').addEventListener('click', () => setActiveTab('quota'));
+document.getElementById('tabContext').addEventListener('click', () => setActiveTab('context'));
+
 window.onAppData = (d) => {
   if (!d) return;
   const ctx = d.context || {};
   const cs = ctx.summary || {};
+  const badge = document.getElementById('ctxBadge');
+  if (cs.over_300k > 0) {
+    badge.innerHTML = `<span style="color:#bf616a;font-weight:700">(${cs.total_agents||0} · ${cs.over_300k}!)</span>`;
+  } else if (cs.needs_compact > 0) {
+    badge.innerHTML = `<span style="color:#ebcb8b">(${cs.total_agents||0} · /compact)</span>`;
+  } else {
+    badge.textContent = cs.total_agents ? `(${cs.total_agents})` : '';
+  }
+
   document.getElementById('ctxSummary').innerHTML =
     `Agentes rastreados: <strong>${cs.total_agents||0}</strong> | ` +
     `<span style="color:#8fbcbb">Zona (&lt;300k): ${cs.in_genius_zone||0}</span> | ` +
@@ -92,12 +130,12 @@ window.onAppData = (d) => {
 
   const orch = ctx.orchestrator_trees || [];
   document.getElementById('ctxOrch').innerHTML = orch.length
-    ? `<div class="sub" style="margin-bottom:4px">Time IA (Orquestrador → Implementador → Revisor → Crítico)</div>` + orch.map(n => renderTreeNode(n, 0)).join('')
+    ? orch.map(n => renderTreeNode(n, 0)).join('')
     : '<span class="sub">Sem ciclos Time IA recentes.</span>';
 
   const agy = ctx.antigravity_trees || [];
   document.getElementById('ctxAgy').innerHTML = agy.length
-    ? `<div class="sub" style="margin-bottom:4px">Antigravity (Orquestrador → Workflows → Subagentes)</div>` + agy.map(n => renderTreeNode(n, 0)).join('')
+    ? agy.map(n => renderTreeNode(n, 0)).join('')
     : '<span class="sub">Sem sessões Antigravity detectadas.</span>';
 
   const s = d.stats || {};
@@ -117,44 +155,6 @@ window.onAppData = (d) => {
 };
 async function refresh(){
   const res = await callHost('tools/call', {name:'app_get_quota_stats', arguments:{days:30}});
-  window.onAppData(res?.structuredContent);
-}
-document.getElementById('refreshBtn').addEventListener('click', refresh);
-bootApp(() => { refresh(); setInterval(refresh, 3000); });
-"""
-
-CONTEXT_BODY_HTML = """
-<div class="card">
-  <h2>Resumo da Janela de Contexto (&lt; 300k Zona de Genialidade)</h2>
-  <div id="ctxSummary">Carregando...</div>
-</div>
-<div class="card">
-  <h2>Orquestrador Time IA (Implementador → Revisor → Crítico)</h2>
-  <div id="ctxOrch">Carregando...</div>
-</div>
-<div class="card">
-  <h2>Antigravity (Orquestrador → Workflows → Subagentes)</h2>
-  <div id="ctxAgy">Carregando...</div>
-</div>
-"""
-
-CONTEXT_CLIENT_JS = TREE_CSS_AND_JS + """
-window.onAppData = (ctx) => {
-  if (!ctx) return;
-  const cs = ctx.summary || {};
-  document.getElementById('ctxSummary').innerHTML =
-    `Agentes: <strong>${cs.total_agents||0}</strong> | ` +
-    `<span style="color:#8fbcbb">Zona (&lt;300k): ${cs.in_genius_zone||0}</span> | ` +
-    `<span style="color:#ebcb8b">Compactar (&gt;=150k): ${cs.needs_compact||0}</span> | ` +
-    `<span style="color:#bf616a">Acima 300k: ${cs.over_300k||0}</span> | ` +
-    `Pico: ${(cs.max_tokens||0).toLocaleString()} tokens`;
-  const orch = ctx.orchestrator_trees || [];
-  document.getElementById('ctxOrch').innerHTML = orch.length ? orch.map(n => renderTreeNode(n, 0)).join('') : '<span class="sub">Sem ciclos Time IA recentes.</span>';
-  const agy = ctx.antigravity_trees || [];
-  document.getElementById('ctxAgy').innerHTML = agy.length ? agy.map(n => renderTreeNode(n, 0)).join('') : '<span class="sub">Sem sessões Antigravity detectadas.</span>';
-};
-async function refresh(){
-  const res = await callHost('tools/call', {name:'app_get_context_tree', arguments:{}});
   window.onAppData(res?.structuredContent);
 }
 document.getElementById('refreshBtn').addEventListener('click', refresh);
@@ -198,19 +198,14 @@ def _snapshot(days: int = 30) -> dict:
     }
 
 
-@mcp.resource(APP_URI, name="Cotas & Tokens", mime_type="text/html;profile=mcp-app", meta={"ui": {"prefersBorder": False}})
+@mcp.resource(APP_URI, name="Cotas & Contexto", mime_type="text/html;profile=mcp-app", meta={"ui": {"prefersBorder": False}})
 def watch_html() -> str:
-    return ui.render_mcp_app_html("Cotas, Contexto & VRAM", "Árvore de Contexto (<300k), FreeLLMAPI e Ollama", BODY_HTML, CLIENT_JS)
-
-
-@mcp.resource(CONTEXT_URI, name="Contexto & Agentes", mime_type="text/html;profile=mcp-app", meta={"ui": {"prefersBorder": False}})
-def context_html() -> str:
-    return ui.render_mcp_app_html("Contexto & Agentes", "Orquestrador, Workflows e Subagentes (<300k)", CONTEXT_BODY_HTML, CONTEXT_CLIENT_JS)
+    return ui.render_mcp_app_html("Cotas & Contexto", "Cotas/VRAM e Árvore de Contexto (<300k/agente)", BODY_HTML, CLIENT_JS)
 
 
 @mcp.tool(name="open_quota_watch", title="Cotas & Contexto", meta=ui.build_pane_meta("Cotas & Contexto", APP_URI))
 def open_quota_watch() -> types.CallToolResult:
-    """Abre o painel de cotas, árvore de contexto (<300k) e Ollama na barra lateral."""
+    """Abre o painel unificado (abas: Cotas & VRAM | Contexto & Agentes) na barra lateral."""
     snap = _snapshot(30)
     s = snap["stats"]
     cs = snap["context"]["summary"]
@@ -220,27 +215,10 @@ def open_quota_watch() -> types.CallToolResult:
     )
 
 
-@mcp.tool(name="open_context_tracker", title="Contexto & Agentes", meta=ui.build_pane_meta("Contexto & Agentes", CONTEXT_URI))
-def open_context_tracker() -> types.CallToolResult:
-    """Abre o rastreador recursivo de janela de contexto do orquestrador, workflows e subagentes."""
-    ctx = context_tree.build_context_snapshot()
-    cs = ctx["summary"]
-    return types.CallToolResult(
-        content=[types.TextContent(type="text", text=f"Rastreador de Contexto: {cs['total_agents']} agentes ({cs['in_genius_zone']} na Zona de Genialidade <300k, pico {cs['max_tokens']}).")],
-        structured_content=ctx,
-    )
-
-
 @mcp.tool(meta=APP_ONLY)
 def app_get_quota_stats(days: int = 30) -> types.CallToolResult:
     snap = _snapshot(days)
     return types.CallToolResult(content=[types.TextContent(type="text", text="ok")], structured_content=snap)
-
-
-@mcp.tool(meta=APP_ONLY)
-def app_get_context_tree() -> types.CallToolResult:
-    ctx = context_tree.build_context_snapshot()
-    return types.CallToolResult(content=[types.TextContent(type="text", text="ok")], structured_content=ctx)
 
 
 if __name__ == "__main__":
