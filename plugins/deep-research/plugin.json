@@ -2,8 +2,11 @@
   "name": "deep-research",
   "displayName": "Pesquisa Profunda Multi-Agente",
   "version": "1.0.0",
+  "logo": "assets/logo.svg",
   "description": "Pesquisa profunda com subagentes paralelos, busca acadêmica (OpenAlex, arXiv, Crossref), verificação de citações e síntese baseada em evidências.",
-  "skills": ["deep-research"],
+  "skills": [
+    "deep-research"
+  ],
   "entry_points": {
     "cli": "skills/deep-research/scripts/scholar_cli.py"
   },

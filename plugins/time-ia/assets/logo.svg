@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Time IA Orchestrator plugin logo">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#181a1f" stroke="#c8cdd6" stroke-width="2.5"/>
+  <!-- Orchestration ring -->
+  <circle cx="64" cy="64" r="30" fill="none" stroke="#475569" stroke-width="2.2" stroke-dasharray="4 4"/>
+  <!-- Connector spokes -->
+  <g stroke="#eab308" stroke-width="2.6" stroke-linecap="round">
+    <line x1="64" y1="48" x2="64" y2="34"/>
+    <line x1="80" y1="64" x2="94" y2="64"/>
+    <line x1="64" y1="80" x2="64" y2="94"/>
+    <line x1="48" y1="64" x2="34" y2="64"/>
+  </g>
+  <!-- Worker agent nodes -->
+  <circle cx="64" cy="30" r="7.5" fill="#38bdf8" stroke="#181a1f" stroke-width="2"/>
+  <circle cx="98" cy="64" r="7.5" fill="#34d399" stroke="#181a1f" stroke-width="2"/>
+  <circle cx="64" cy="98" r="7.5" fill="#c084fc" stroke="#181a1f" stroke-width="2"/>
+  <circle cx="30" cy="64" r="7.5" fill="#fb923c" stroke="#181a1f" stroke-width="2"/>
+  <!-- Central coordinator hub -->
+  <polygon points="64,48 78,56 78,72 64,80 50,72 50,56" fill="#eab308" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="5" fill="#181a1f"/>
+</svg>

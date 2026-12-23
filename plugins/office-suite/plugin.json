@@ -2,8 +2,11 @@
   "name": "office-suite",
   "displayName": "ArtCraft Office & Documentos",
   "version": "1.0.0",
+  "logo": "assets/logo.svg",
   "description": "Geração e leitura de Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PDF/OCR, relatórios ABNT e processamento de imagens via ArtCraft.",
-  "skills": ["office-suite"],
+  "skills": [
+    "office-suite"
+  ],
   "entry_points": {
     "cli": "skills/office-suite/scripts/artcraft_bridge.py"
   },

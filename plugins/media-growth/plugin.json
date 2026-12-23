@@ -3,8 +3,11 @@
   "displayName": "Mídia — Marketing, SEO & Copy",
   "version": "1.0.0",
   "disabled": true,
+  "logo": "assets/logo.svg",
   "description": "Plugin sob demanda para copywriting de conversão, auditoria SEO/AI-SEO e psicologia de marketing/posicionamento.",
-  "skills": ["growth-marketing"],
+  "skills": [
+    "growth-marketing"
+  ],
   "compat": {
     "agent-toolkit": ">=1.0.0",
     "python": ">=3.11",

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Web Extractor plugin logo">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#181a1f" stroke="#c8cdd6" stroke-width="2.5"/>
+  <!-- Minimal globe wireframe -->
+  <circle cx="56" cy="58" r="26" fill="#0f172a" stroke="#34d399" stroke-width="2.8"/>
+  <ellipse cx="56" cy="58" rx="12" ry="26" fill="none" stroke="#34d399" stroke-width="2"/>
+  <line x1="30" y1="58" x2="82" y2="58" stroke="#34d399" stroke-width="2"/>
+  <path d="M35 44 Q56 50 77 44" fill="none" stroke="#10b981" stroke-width="1.8"/>
+  <path d="M35 72 Q56 66 77 72" fill="none" stroke="#10b981" stroke-width="1.8"/>
+  <!-- Extraction beam & structured output card -->
+  <path d="M72 68 L94 82" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="74" y="72" width="26" height="26" rx="5" fill="#f8fafc" stroke="#34d399" stroke-width="2.4"/>
+  <line x1="80" y1="80" x2="94" y2="80" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="80" y1="86" x2="92" y2="86" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="80" y1="92" x2="88" y2="92" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

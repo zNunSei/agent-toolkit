@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Dev QA plugin logo">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#181a1f" stroke="#c8cdd6" stroke-width="2.5"/>
+  <!-- Verification shield -->
+  <path d="M64 26 L94 38 V63 C94 82 81 95 64 102 C47 95 34 82 34 63 V38 Z" fill="#1e293b" stroke="#10b981" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M64 34 L86 43 V63 C86 77 76 87 64 93 C52 87 42 77 42 63 V43 Z" fill="#064e3b" fill-opacity="0.55"/>
+  <!-- Crisp PASS check -->
+  <polyline points="49,63 59,74 80,52" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Test probe nodes -->
+  <circle cx="96" cy="92" r="5" fill="#f8fafc" stroke="#10b981" stroke-width="2.2"/>
+  <circle cx="32" cy="92" r="3.5" fill="#10b981"/>
+</svg>

@@ -3,8 +3,11 @@
   "displayName": "Dev — QA, Testes & Debugging",
   "version": "1.0.0",
   "disabled": true,
+  "logo": "assets/logo.svg",
   "description": "Plugin sob demanda para debugging sistemático, TDD, testes E2E com Playwright e padrões de testes em Python.",
-  "skills": ["qa-testing"],
+  "skills": [
+    "qa-testing"
+  ],
   "compat": {
     "agent-toolkit": ">=1.0.0",
     "python": ">=3.11",

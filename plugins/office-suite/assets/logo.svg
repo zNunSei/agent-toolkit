@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Office Suite plugin logo">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#181a1f" stroke="#c8cdd6" stroke-width="2.5"/>
+  <!-- Back slide card (PPTX coral) -->
+  <rect x="46" y="28" width="52" height="58" rx="6" fill="#7c2d12" stroke="#fb923c" stroke-width="2.4"/>
+  <!-- Middle sheet card (XLSX emerald) -->
+  <rect x="38" y="36" width="52" height="58" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="2.4"/>
+  <!-- Front doc card (DOCX ivory + blue accent) -->
+  <rect x="30" y="44" width="52" height="56" rx="6" fill="#f8fafc" stroke="#60a5fa" stroke-width="2.6"/>
+  <!-- Document header and structured lines -->
+  <rect x="38" y="53" width="20" height="7" rx="2" fill="#3b82f6"/>
+  <line x1="38" y1="68" x2="74" y2="68" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+  <line x1="38" y1="77" x2="70" y2="77" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+  <line x1="38" y1="86" x2="60" y2="86" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+  <!-- Corner accent dots for XLSX/PPTX -->
+  <circle cx="82" cy="44" r="3" fill="#34d399"/>
+  <circle cx="90" cy="36" r="3" fill="#fb923c"/>
+</svg>

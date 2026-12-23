@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Deep Research plugin logo">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#181a1f" stroke="#c8cdd6" stroke-width="2.5"/>
+  <!-- Citation constellation edges -->
+  <g stroke="#475569" stroke-width="2.4" stroke-linecap="round">
+    <line x1="36" y1="42" x2="58" y2="58"/>
+    <line x1="88" y1="38" x2="58" y2="58"/>
+    <line x1="38" y1="86" x2="58" y2="58"/>
+    <line x1="36" y1="42" x2="88" y2="38" stroke-dasharray="3 4"/>
+  </g>
+  <!-- Source nodes -->
+  <circle cx="36" cy="42" r="6.5" fill="#93c5fd" stroke="#181a1f" stroke-width="2"/>
+  <circle cx="88" cy="38" r="6.5" fill="#93c5fd" stroke="#181a1f" stroke-width="2"/>
+  <circle cx="38" cy="86" r="6.5" fill="#60a5fa" stroke="#181a1f" stroke-width="2"/>
+  <!-- Central magnifying glass -->
+  <circle cx="62" cy="60" r="20" fill="#1e293b" fill-opacity="0.82" stroke="#60a5fa" stroke-width="4.5"/>
+  <circle cx="62" cy="60" r="7" fill="#f8fafc"/>
+  <line x1="77" y1="75" x2="95" y2="93" stroke="#60a5fa" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="77" y1="75" x2="95" y2="93" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+</svg>

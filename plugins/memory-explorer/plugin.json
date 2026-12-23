@@ -2,6 +2,7 @@
   "name": "memory-explorer",
   "displayName": "Memória & RAG (bank-memory)",
   "version": "1.0.0",
+  "logo": "assets/logo.svg",
   "description": "Explorador visual de memórias L0/L1/L2, busca vetorial semântica em bank-memory e DDC, e destilação rápida de aprendizados.",
   "suggestedPrompts": [
     "Abrir o explorador de memória e RAG na barra lateral",

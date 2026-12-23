@@ -2,8 +2,11 @@
   "name": "web-extractor",
   "displayName": "Extração Web & Documentação",
   "version": "1.0.0",
+  "logo": "assets/logo.svg",
   "description": "Extração de sites/SPAs via Obscura, leitura de conteúdo via Agent Reach e consulta de documentação de bibliotecas via Context7.",
-  "skills": ["web-extractor"],
+  "skills": [
+    "web-extractor"
+  ],
   "entry_points": {
     "cli": "skills/web-extractor/scripts/reach_and_analyze.py"
   },

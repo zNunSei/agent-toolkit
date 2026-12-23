@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Memory Explorer plugin logo">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#181a1f" stroke="#c8cdd6" stroke-width="2.5"/>
+  <!-- Three L0/L1/L2 stacked isometric memory layers -->
+  <polygon points="64,74 98,87 64,100 30,87" fill="#4c1d95" stroke="#a855f7" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="64,54 98,67 64,80 30,67" fill="#6b21a8" stroke="#c084fc" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="64,34 98,47 64,60 30,47" fill="#f3e8ff" stroke="#c084fc" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Vector semantic nodes -->
+  <line x1="48" y1="47" x2="64" y2="41" stroke="#7e22ce" stroke-width="2"/>
+  <line x1="64" y1="41" x2="80" y2="47" stroke="#7e22ce" stroke-width="2"/>
+  <line x1="64" y1="41" x2="64" y2="53" stroke="#7e22ce" stroke-width="2"/>
+  <circle cx="48" cy="47" r="3.2" fill="#7e22ce"/>
+  <circle cx="64" cy="41" r="3.8" fill="#a855f7"/>
+  <circle cx="80" cy="47" r="3.2" fill="#7e22ce"/>
+  <circle cx="64" cy="53" r="3.2" fill="#7e22ce"/>
+</svg>
