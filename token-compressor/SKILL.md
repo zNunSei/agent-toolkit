@@ -24,6 +24,9 @@ Local-first context optimization and token compression engine sitting between AI
 # Compress a file or JSON payload with metrics
 python C:\Agentes\agent-toolkit\token-compressor\scripts\compress_payload.py --file data.json --json-output
 
+# Deterministic reversible prefix-reference table compression (CBM rows_refs style)
+python C:\Agentes\agent-toolkit\token-compressor\scripts\prefix_ref_table.py --file rows.json --max-output-tokens 1200
+
 # Check proxy and engine health
 headroom doctor
 

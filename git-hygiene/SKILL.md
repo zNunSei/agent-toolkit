@@ -29,9 +29,10 @@ python C:\Agentes\agent-toolkit\git-hygiene\scripts\smart_commit.py
 # Run pre-commit gate check on staged files
 python C:\Agentes\agent-toolkit\git-hygiene\scripts\pre_commit_gate.py
 
-# RTK-compressed git inspection
+# RTK-compressed git inspection & CBM blast radius
 rtk git status
 rtk git diff
+ecosystem impact --repo .
 ```
 
 ## Integração automática (Handoffs)

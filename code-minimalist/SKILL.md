@@ -36,8 +36,12 @@ Applies radical minimalism: the smallest complete change that solves the problem
 ## Fast-Path CLI Tools
 
 ```bash
-# Audit project coupling and detect god nodes
-python C:\Agentes\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py <caminho>
+# Audit project coupling, dead code and git blast radius (CBM Hybrid LSP)
+python C:\Agentes\agent-toolkit\code-minimalist\scripts\ponytail_graph_audit.py <caminho> [--reindex]
+
+# Fast change-impact & call-path tracing via ecosystem CLI
+ecosystem impact --repo <caminho>
+ecosystem trace <simbolo> --repo <caminho> --direction both
 
 # Verify changes against scope and anti-drift gate
 python C:\Agentes\agent-toolkit\code-minimalist\scripts\verify_subagent_drift.py --repo <caminho> [--staged]
