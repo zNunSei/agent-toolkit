@@ -11,9 +11,16 @@ Usage:
 """
 
 import sys
+import json
 import argparse
 import subprocess
 from pathlib import Path
+
+CBM_BIN = Path(r"C:\Agentes\tools\bin\codebase-memory-mcp.exe")
+CODE_EXTS = {
+    ".py", ".ts", ".tsx", ".js", ".jsx", ".rs", ".go", ".c", ".cpp", ".h", ".hpp",
+    ".cs", ".java", ".kt", ".php", ".rb", ".sh", ".ps1", ".sql",
+}
 
 FORBIDDEN_FILES = [
     ".env",
@@ -55,6 +62,47 @@ def get_staged_entries(repo_path: Path) -> list[tuple[str, str]]:
         return entries
     except Exception:
         return []
+
+def _print_cbm_blast_radius(repo: Path, staged_entries: list[tuple[str, str]]) -> None:
+    """Non-blocking blast radius notice via codebase-memory-mcp CLI if repo is already indexed."""
+    if not CBM_BIN.is_file():
+        return
+    has_code = any(
+        status != "D" and Path(f).suffix.lower() in CODE_EXTS
+        for status, f in staged_entries
+    )
+    if not has_code:
+        return
+    try:
+        lp = subprocess.run(
+            [str(CBM_BIN), "cli", "--quiet", "list_projects", "--format", "json"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=5, check=False,
+        )
+        if lp.returncode != 0 or not lp.stdout.strip():
+            return
+        repo_norm = str(repo).replace("\\", "/").rstrip("/").lower()
+        proj_name = None
+        for p in json.loads(lp.stdout).get("projects", []):
+            if p.get("root_path", "").replace("\\", "/").rstrip("/").lower() == repo_norm:
+                proj_name = p.get("name")
+                break
+        if not proj_name:
+            return
+        dc = subprocess.run(
+            [str(CBM_BIN), "cli", "--quiet", "detect_changes", "--project", proj_name, "--limit", "15"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=8, check=False,
+        )
+        if dc.returncode == 0 and dc.stdout.strip():
+            lines = [ln for ln in dc.stdout.splitlines() if ln.strip() and not ln.startswith("level=")]
+            if lines:
+                print("\n[~] Blast radius (CBM - aviso nao bloqueante):")
+                for ln in lines[:12]:
+                    print(f"  {ln}")
+    except Exception:
+        return
+
 
 def main():
     if hasattr(sys.stdout, "reconfigure"):
@@ -135,6 +183,7 @@ def main():
         print("\nCorrija os problemas acima antes de realizar o commit.\n")
         return 1
 
+    _print_cbm_blast_radius(repo, staged_entries)
     print(f"[OK] Gate Aprovado: {len(staged_entries)} arquivo(s) verificado(s) com sucesso.")
     return 0
 
