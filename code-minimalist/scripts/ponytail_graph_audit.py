@@ -98,10 +98,13 @@ def _audit_with_cbm(exe: str, target_dir: Path, reindex: bool, skip_impact: bool
         except (json.JSONDecodeError, ValueError, TypeError):
             print(out[:600])
 
-    # 2. Dead Code Candidates (0 inbound CALLS via Hybrid LSP)
+    # 2. Dead Code Candidates (0 inbound CALLS / CALL_REFERENCE / USAGE via Hybrid LSP)
     cypher = (
-        "MATCH (f:Function) WHERE NOT EXISTS { (f)<-[:CALLS]-() } "
-        "RETURN f.name, f.file_path LIMIT 40"
+        "MATCH (f:Function) "
+        "WHERE NOT EXISTS { (f)<-[:CALLS]-() } "
+        "AND NOT EXISTS { (f)<-[:CALL_REFERENCE]-() } "
+        "AND NOT EXISTS { (f)<-[:USAGE]-() } "
+        "RETURN f.name, f.file_path LIMIT 60"
     )
     rc, out, _ = _run_cbm(exe, "query_graph", ["--project", proj, "--query", cypher, "--format", "json"])
     dead: list[tuple[str, str]] = []
@@ -111,8 +114,18 @@ def _audit_with_cbm(exe: str, target_dir: Path, reindex: bool, skip_impact: bool
                 name = str(row[0]) if len(row) > 0 else ""
                 fpath = str(row[1]) if len(row) > 1 else ""
                 low = name.lower()
-                if not any(k in low for k in ("main", "test", "setup", "init", "run_", "cli")):
-                    dead.append((name, fpath))
+                fpath_low = fpath.replace("\\", "/").lower()
+                if any(t in fpath_low for t in ("/__tests__/", "/tests/", ".test.", ".spec.")):
+                    continue
+                if any(k in low for k in ("main", "test", "setup", "init", "run_", "cli")):
+                    continue
+                if fpath_low.endswith((".tsx", ".jsx")) and (
+                    name.endswith("View")
+                    or name.startswith("handle")
+                    or (name.startswith("on") and len(name) > 2 and name[2].isupper())
+                ):
+                    continue
+                dead.append((name, fpath))
         except json.JSONDecodeError:
             pass
 
