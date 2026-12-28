@@ -1,0 +1,17 @@
+{
+  "name": "dev-gamedev-perf",
+  "displayName": "Dev — Gamedev, Performance & Binários Windows",
+  "version": "1.0.0",
+  "disabled": true,
+  "logo": "assets/logo.svg",
+  "description": "Plugin sob demanda para desenvolvimento e otimização de jogos/apps nativos no Windows: análise de logs de frame time/VRAM, lockdown local de binários (ACL RX, SHA-256, Firewall) e criação de launchers .ps1 + atalhos .lnk oficiais.",
+  "skills": [
+    "frame-log-analyzer",
+    "binary-lockdown",
+    "windows-launcher-builder"
+  ],
+  "compat": {
+    "agent-toolkit": ">=1.0.0",
+    "powershell": ">=5.1"
+  }
+}

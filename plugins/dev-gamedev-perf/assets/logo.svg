@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Dev Gamedev Perf plugin logo">
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="#181a1f" stroke="#c8cdd6" stroke-width="2.5"/>
+  <!-- Performance monitor frame -->
+  <rect x="26" y="34" width="76" height="54" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="3.5"/>
+  <!-- Subtle inner screen glow -->
+  <rect x="32" y="40" width="64" height="42" rx="6" fill="#064e3b" fill-opacity="0.45"/>
+  <!-- Crisp frame-time / FPS waveform -->
+  <polyline points="35,64 47,64 54,48 63,75 72,54 79,64 93,64" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom stand -->
+  <line x1="50" y1="98" x2="78" y2="98" stroke="#c8cdd6" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="64" y1="88" x2="64" y2="98" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Telemetry probe nodes -->
+  <circle cx="96" cy="94" r="5" fill="#f8fafc" stroke="#10b981" stroke-width="2.2"/>
+  <circle cx="32" cy="94" r="3.5" fill="#10b981"/>
+</svg>
