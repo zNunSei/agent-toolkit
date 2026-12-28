@@ -80,7 +80,7 @@ Os painéis UI nativos (MCP Apps) `time-ia`, `memory-explorer`, `quota-watch` e 
 | `ratchet` / `drift` / `evals` | Não-regressão de qualidade, anti-drift e evals |
 | `lint` / `commit` | Anti-slop (`human-writer`) e commit convencional local |
 | `docs` / `scholar` | Context7 CLI e pesquisa acadêmica (OpenAlex/arXiv/Crossref) |
-| `server` / `net` / `stats --usage` | Ciclo FreeLLMAPI, Tailscale Serve e telemetria unificada (`tokens.db` + `freeapi.db` + transcripts) |
+| `server` / `stats --usage` | Ciclo FreeLLMAPI e telemetria unificada (`tokens.db` + `freeapi.db` + transcripts) |
 
 ## 6. Licença
 

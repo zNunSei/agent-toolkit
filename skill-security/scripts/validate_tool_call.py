@@ -77,11 +77,6 @@ BLOCK_RULES: list[tuple[str, re.Pattern[str], str]] = [
         "C:\\Agentes\\skills é obsoleto. Use apenas C:\\Agentes\\agent-toolkit.",
     ),
     (
-        "tailscale-funnel",
-        re.compile(r"\btailscale\b[^\n]*\bfunnel\b", re.IGNORECASE),
-        "tailscale funnel (exposição pública) bloqueado. Use ecosystem net expose (tailscale serve).",
-    ),
-    (
         "remote-pipe-to-shell",
         re.compile(
             r"(?:irm|invoke-restmethod|iwr|invoke-webrequest|curl|wget)\b[^\n]*\|\s*(?:iex|invoke-expression|bash|sh|pwsh|powershell)\b",

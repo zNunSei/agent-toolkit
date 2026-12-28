@@ -26,14 +26,14 @@
 - **L2 (sob demanda)**: `references/*.md`, `scripts/`, `MEMORY.md`.
 
 ## 4. `ecosystem` CLI e toolchain
-- `tools/cli-generator/scripts/ecosystem.py`: `audit`, `commit`, `review`, `distill`, `index-memory`, `recall`, `ratchet`, `lint`, `drift`, `sync`, `stats --tokens`, `server`, `net`, `docs`, `scholar`, `council`, `evals`, `team`.
+- `tools/cli-generator/scripts/ecosystem.py`: `audit`, `commit`, `review`, `distill`, `index-memory`, `recall`, `ratchet`, `lint`, `drift`, `sync`, `stats --tokens`, `server`, `docs`, `scholar`, `council`, `evals`, `team`.
 - Toolchain: `agent-toolkit/mise.toml`. Auditoria: `python C:\Agentes\agent-toolkit\scripts\audit_ecosystem.py --quick`.
 
 ## 5. Segurança, cache e Git
 - Secrets: SOPS + Age (`.sops.yaml` em `agent-toolkit`, `tools`, `bank-memory`). Chave privada fora do Git.
 - `.githooks/pre-commit`: bloqueia `.env*`, `*secret*`, `*token*`, `service-account*.json`, `.session_email`, `*.key`.
 - `hooks.json`: `PreToolUse` bloqueia `rm -rf /`, formatação, `--no-verify`, stop `FreeLLMAPI` e PDF > 20 MB sem `extract_doc.py`; `SessionStart` checa `:3001`.
-- Repos `zNunSei/*` sem IDs Drive, paths legados ou creds. `sccache` global Rust; `tailscale serve` só tailnet.
+- Repos `zNunSei/*` sem IDs Drive, paths legados ou creds. `sccache` global Rust.
 
 ## 6. Arquitetura híbrida
 - `zNunSei/agent-toolkit` (público): 11 core + plugins (`civil-suite`, `windows-optimizer`, `dev-suite`, `dev-qa`, `media-studio`, `media-growth`, `deep-research`, `web-extractor`, `office-suite`, `time-ia`, `memory-explorer`, `quota-watch`, `anatomy`).

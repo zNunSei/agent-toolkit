@@ -37,7 +37,7 @@ COUNCIL_SCRIPT = Path(r"C:\Agentes\agent-toolkit\code-minimalist\scripts\council
 LEVEL_3_PATTERNS = re.compile(
     r"\b(auth|token|secret|password|passwd|credentials|private_key|api_key|drop\s+table|"
     r"alter\s+table|migration|schema|rmtree|unlink|remove-item|del\s+/f|format|kill|taskkill|"
-    r"subprocess|popen|eval\(|exec\(|iptables|tailscale\s+down|firewall)\b",
+    r"subprocess|popen|eval\(|exec\(|iptables|firewall)\b",
     re.IGNORECASE,
 )
 

@@ -29,9 +29,6 @@ python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --model sm
 # Check server status and healthy providers
 python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --status
 
-# Call a remote FreeLLMAPI gateway inside the private Tailscale tailnet
-python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --base-url http://<host>.tailnet.ts.net:3001 --model smart --prompt "<prompt>"
-
 # Explicit server stop (only when user asks)
 python C:\Agentes\agent-toolkit\llm-router\scripts\call_freellmapi.py --stop
 

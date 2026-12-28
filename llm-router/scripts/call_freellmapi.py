@@ -197,18 +197,14 @@ MODEL_ALIASES = {
     "balanced": "auto",
 }
 
-_TS_V4_NET = ipaddress.ip_network("100.64.0.0/10")
-_TS_V6_NET = ipaddress.ip_network("fd7a:115c:a1e0::/48")
-
-
 def is_safe_http_host(host: str) -> bool:
-    """Allow plain HTTP only on loopback or private Tailscale addresses."""
+    """Allow plain HTTP only on loopback addresses."""
     h = host.strip().lower().strip("[]")
-    if h in ("localhost", "127.0.0.1", "::1") or h.endswith((".localhost", ".ts.net")):
+    if h in ("localhost", "127.0.0.1", "::1") or h.endswith(".localhost"):
         return True
     try:
         ip = ipaddress.ip_address(h)
-        return ip.is_loopback or (ip in _TS_V4_NET if ip.version == 4 else ip in _TS_V6_NET)
+        return ip.is_loopback
     except ValueError:
         return False
 
@@ -220,7 +216,7 @@ def normalize_base_url(raw_url: str) -> tuple[str, bool]:
         raise ValueError(f"URL inválida para FreeLLMAPI: {raw_url}")
     host = parsed.hostname.lower()
     if parsed.scheme == "http" and not is_safe_http_host(host):
-        raise ValueError("HTTP sem TLS permitido apenas para loopback ou rede privada Tailscale (*.ts.net / 100.64.0.0/10)")
+        raise ValueError("HTTP sem TLS permitido apenas para endereços loopback (localhost / 127.0.0.1 / ::1)")
     is_local = host in ("127.0.0.1", "localhost", "::1")
     path = parsed.path.rstrip("/")
     if not path.endswith("/v1"):
@@ -281,7 +277,7 @@ def main() -> int:
     parser.add_argument("--temperature", type=float, default=None, help="Override temperature for self-consistency sampling (0.0-1.0, default: 0.6 for SC, 0.0 for deterministic)")
     args = parser.parse_args()
 
-    # Determine target port and optional remote tailnet URL
+    # Determine target port and optional custom base URL
     port_str = load_env_value("PORT") or str(DEFAULT_PORT)
     port = int(port_str)
     raw_base_url = args.base_url or load_env_value("FREELLMAPI_BASE_URL")
