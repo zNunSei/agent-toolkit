@@ -1,0 +1,2 @@
+#!/bin/sh
+python C:/Agentes/agent-toolkit/git-hygiene/scripts/post_commit_reindex.py --repo .

@@ -8,3 +8,8 @@ __pycache__/
 *.dll
 *.rgba
 *.ico
+
+# --- code-graph census ---
+uv.lock
+**/fixtures/
+package-lock.json
